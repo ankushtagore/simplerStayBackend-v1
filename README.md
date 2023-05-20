@@ -1,12 +1,1 @@
-### Prerequisites ###
 
-* Editors needed vs code / sublime
-
-* Node/NPM should be installed on machine
-* Node version 14.3.0 is needed (latest) 
-
-### Installation command ###
-
-* Take the clone from git repository   https://nashikasingh@bitbucket.org/algoworks-dev/soberbackend.git
-* Run the command 'npm install'
-* Postgresql should be installed on 
