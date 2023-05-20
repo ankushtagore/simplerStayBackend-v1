@@ -17,8 +17,8 @@
 // import favoutieRoute from "./favouriteRoute";
 // import playlistRoute from "./playlistRoutes";
 // const ROUTE_PREFIX = process.env.ROUTE_PREFIX;
-// module.exports = function (app) {
-//   app.use(`${ROUTE_PREFIX}/admin`, adminRoute);
+module.exports = function (app) {
+  app.use(`${ROUTE_PREFIX}/admin`, adminRoute);
 //   app.use(`${ROUTE_PREFIX}/user`, userRoute);
 //   app.use(`${ROUTE_PREFIX}/counselor`, counselorRoute);
 //   app.use(`${ROUTE_PREFIX}/meeting`, meetingRoute);
@@ -37,21 +37,21 @@
 //   app.use(`${ROUTE_PREFIX}/favourite`, favoutieRoute);
 //   app.use(`${ROUTE_PREFIX}/playlist`, playlistRoute);
 
-// };
+};
 
-import express from "express";
-const legalServiceRoute = express.Router();
-// import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
-// import * as auth from "../middleware/auth";
-// import { AddictionManagementController } from "../controllers/legalServicesController";
-// import { addAddiction } from "../apiSchema/propertySchema";
+// import express from "express";
+// const legalServiceRoute = express.Router();
+// // import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
+// // import * as auth from "../middleware/auth";
+// // import { AddictionManagementController } from "../controllers/legalServicesController";
+// // import { addAddiction } from "../apiSchema/propertySchema";
 
-// const addictionManagementController = new AddictionManagementController();
+// // const addictionManagementController = new AddictionManagementController();
 
 
 
-legalServiceRoute.post("/", () => console.log("dwdwdwd"));
-// addictionRoute.get("/list", addictionManagementController.listAddiction);
+// legalServiceRoute.post("/", () => console.log("dwdwdwd"));
+// // addictionRoute.get("/list", addictionManagementController.listAddiction);
 
-// export default addictionRoute
+// // export default addictionRoute
 

@@ -3,7 +3,7 @@ import express from "express";
 dotenv.config();
 const app = express();
 import bodyParser from "body-parser";
-const port: any = 8002;
+const port: any = 8003;
 import swaggerUi from "swagger-ui-express";   // import swagger package for documentation
 import swaggerDocument from "./swagger.json";
 import cors from 'cors';
@@ -55,7 +55,7 @@ app.get('/api', (req, res) => {
 
 
 //setup swagger for documentation
-app.use(`${process.env.ROUTE_PREFIX}/api-swagger`, swaggerUi.serve, swaggerUi.setup(swaggerDocument, { swaggerOptions: { docExpansion: "none" } }));
+app.use(`${process.env.ROUTE_PREFIX}/api`, swaggerUi.serve, swaggerUi.setup(swaggerDocument, { swaggerOptions: { docExpansion: "none" } }));
 
 if (!fs.existsSync(path.join(__dirname, 'uploads'))) {
   fs.mkdirSync(path.join(__dirname, 'uploads'))
@@ -64,7 +64,7 @@ if (!fs.existsSync(path.join(__dirname, 'uploads'))) {
 
 // for adding more route and api
 // AdminRoutes(app)
-// require("./routes")(app)
+require("./routes")(app)
 
 
 /*Initialize Listner*/

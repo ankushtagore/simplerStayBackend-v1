@@ -4,34 +4,42 @@
 // import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
 // import * as auth from "../middleware/auth";
 
-// import * as OnboardingController from "../controllers/onboarding";
+import * as OnboardingController from "../controllers/onboarding";
 // import * as ContentManagementController from "../controllers/contentManagementController";
 // import * as AdminProfileController from "../controllers/adminProfileController";
 // import { AdminQuestionController } from "../controllers/adminQuestionController";
 // import { notificationText } from "../apiSchema/userSchema";
 // import { activeSoberCount, celebrationList, deleteCelebrationGif, deleteSoberCountGif, soberCountList, soberCountOrCelebration, updateCelebration, viewGif } from "../apiSchema/contentManagementSchema";
 
-// const adminRoute = express.Router();
+const adminRoute = express.Router();
 // const adminProfileController = new AdminProfileController.AdminProfileController()
-// const onboardingController = new OnboardingController.OnboardingController();
+const onboardingController = new OnboardingController.OnboardingController();
 // const contentManagementController = new ContentManagementController.ContentManagementController();
 // const adminQuestionController = new AdminQuestionController()
 
-// /* onBoarding */
-// adminRoute.post("/login",
-//    onboardingController.login
-// );
-// adminRoute.post("/forgotPassword",
-//    onboardingController.SendforgotPasswordToken
-// );
-// adminRoute.put("/setNewPassword",
-//    onboardingController.setNewPassword
-// );
+/* onBoarding */
+adminRoute.post("/login",
+   onboardingController.login
+);
+adminRoute.post("/forgotPassword",
+   onboardingController.SendforgotPasswordToken
+);
+adminRoute.put("/setNewPassword",
+   onboardingController.setNewPassword
+);
 
 // /* admin profile */
 // adminRoute.get("/viewProfile", auth.validateAdminToken, adminProfileController.viewProfile);
 // adminRoute.put("/updateProfile", auth.validateAdminToken, adminProfileController.updateProfile);
 // /* content management */
+
+
+
+
+
+
+
+
 
 // adminRoute.put("/privacyPolicy", auth.validateAdminToken, contentManagementController.privacyPolicy);
 // adminRoute.get("/getPrivacyPolicy", auth.validateAdminToken, contentManagementController.getPrivacyPolicy);

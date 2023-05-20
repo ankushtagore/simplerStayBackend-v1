@@ -39,55 +39,5 @@ export class OnboardingController {
         }
     }
 
-    public async addSubadmin(req: any, res: any) {
-        try {
-            const responseFromService = await onboardingService.addSubAdmin(req.body);
-            appUtils.successRes(res, responseFromService, msg.SUB_ADMIN_ADDED);
-        } catch (error) {
-            appUtils.errorRes(res, error, constants.code.error_code);
-        }
-    }
-    public async emailNotificationToUser(req: any, res: any) {
-        try {
-            const responseFromService = await onboardingService.emailNotificationToUser(req.body, req.user);
-            appUtils.successRes(res, responseFromService, msg.NOTIFICATION_SENT);
-        } catch (error) {
-            appUtils.errorRes(res, error, constants.code.error_code);
-        }
-    }
-
-    public async viewSubAdmin(req: any, res: any) {
-        try {
-            const responseFromService = await onboardingService.viewSubAdmin(req.query, req.user);
-            appUtils.successRes(res, responseFromService, msg.SUB_AMDIN_FETCHED);
-        } catch (error) {
-            appUtils.errorRes(res, error, constants.code.error_code);
-        }
-    }
-    public async deactivateSubAdmin(req: any, res: any) {
-        try {
-            const responseFromService = await onboardingService.deactivateSubAdmin(req.query, req.user);
-            appUtils.successRes(res, responseFromService, msg.DEACTIVATE_SUB_ADMIN);
-        } catch (error) {
-            appUtils.errorRes(res, error, constants.code.error_code);
-        }
-    }
-    public async deleteSubAdmin(req: any, res: any) {
-        try {
-            const responseFromService = await onboardingService.deleteSubAdmin(req.query, req.user);
-            appUtils.successRes(res, responseFromService, msg.DELETE_SUB_ADMIN);
-        } catch (error) {
-            appUtils.errorRes(res, error, constants.code.error_code);
-        }
-    }
-
-    public async subAdminList(req: any, res: any) {
-        try {
-            const responseFromService = await onboardingService.subAdminList(req.query);
-            appUtils.successRes(res, responseFromService, msg.SUB_ADMIN_LIST_FETCHED);
-        } catch (error) {
-            appUtils.errorRes(res, error, constants.code.error_code);
-        }
-    }
 
 }
