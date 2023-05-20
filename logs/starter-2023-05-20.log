@@ -1,0 +1,20 @@
+{"level":"info","message":"Listening on port: -  {\"port\":\"5003\"}","timestamp":"2023-05-19T20:46:10.156Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":\"5003\"}","timestamp":"2023-05-19T20:47:00.293Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:47:24.612Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:48:43.314Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:48:46.397Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:13.131Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:16.932Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:22.992Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:31.121Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:32.430Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:34.221Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:35.456Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:42.587Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:49.232Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:49:54.175Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:50:00.387Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:50:16.718Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:50:20.678Z"}
+{"level":"info","message":"Listening on port: -  {\"port\":8002}","timestamp":"2023-05-19T20:50:28.697Z"}
+{"level":"info","message":"Listening on port: -  listen EADDRINUSE: address already in use :::8002","timestamp":"2023-05-20T05:58:59.260Z"}

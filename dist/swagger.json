@@ -1,0 +1,4240 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "version": "1.0.0",
+        "title": "SoberApp Api"
+    },
+    "basePath": "/api",
+    "schemes": [
+        "http",
+        "https"
+    ],
+    "consumes": [
+        "application/json",
+        "application/x-www-form-urlencoded",
+        "multipart/form-data"
+    ],
+    "produces": [
+        "application/json"
+    ],
+    "tags": [
+        {
+            "name": "Admin",
+            "description": "Admin related api's"
+        },
+        {
+            "name": "Admin Content Managment",
+            "description": "Content related Api's"
+        },
+        {
+            "name": "Admin sub-admin",
+            "description": "sub admin features"
+        },
+        {
+            "name": "Admin user Managment",
+            "description": "user related Api's"
+        },
+        {
+            "name": "Admin question Managment",
+            "description": "question related Api's for admin"
+        },
+        {
+            "name": "Admin counselor Management",
+            "description": "question related Api's for admin"
+        },
+        {
+            "name": "Admin meeting managment",
+            "description": "admin meeting managment api's"
+        },
+        {
+            "name": "Admin events and contents",
+            "description": "event and content related Api's for admin"
+        },
+        {
+            "name": "Admin content creator",
+            "description": "content creator related Api's for admin"
+        },
+        {
+            "name": "Admin Cast management",
+            "description": "cast related Api's for admin"
+        },
+        {
+            "name": "Admin sos mangement",
+            "description": "sos realted Api's"
+        },
+        {
+            "name": "Admin Challenge Management",
+            "description": "challenge related Api's for user"
+        },
+        {
+            "name": "Admin Addiction management",
+            "description": "Addiction related apis for admin"
+        },
+        {
+            "name": "User SOS",
+            "description": "sos related Api's for user"
+        },
+        {
+            "name": "User Onboarding",
+            "description": "user onboarding related Api's"
+        },
+        {
+            "name": "User And Collaborator Addresses",
+            "description": "user and collaborators address related Api's"
+        },
+        {
+            "name": "User Addiction",
+            "description": "Addiction related apis User"
+        },
+        {
+            "name": "Counselor Home",
+            "description": "counsellor home api's"
+        },
+        {
+            "name": "Counselor Booking",
+            "description": "Booking api's for counsellor"
+        },
+        {
+            "name": "Media Upload",
+            "description": "Media upload"
+        },
+        {
+            "name": "User Home",
+            "description": "user home related Api's"
+        },
+        {
+            "name": "User content Managment",
+            "description": "user content related Api's"
+        },
+        {
+            "name": "User Recent Search Managment",
+            "description": "user recent search related Api's"
+        }
+    ],
+    "paths": {
+        "/admin/login": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "description": "Admin Login",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "password",
+                        "in": "formData",
+                        "description": "password",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/forgotPassword": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "description": "Admin forgetPassword",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/setNewPassword": {
+            "put": {
+                "tags": [
+                    "Admin"
+                ],
+                "description": "Admin set new password",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "forgotPasswordToken",
+                        "in": "formData",
+                        "description": "Enter forgot password token",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "password",
+                        "in": "formData",
+                        "description": "password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "confirm_Password",
+                        "in": "formData",
+                        "description": "confirm_Password",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/soberDayQuote": {
+            "put": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "sober Day Quoteupdate",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "sober_days_quote",
+                        "in": "formData",
+                        "description": "privacy_Policy",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/privacyPolicy": {
+            "put": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "Privacy policy update",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "privacy_Policy",
+                        "in": "formData",
+                        "description": "privacy_Policy",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/aboutUs": {
+            "put": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "About us update",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "about_Us",
+                        "in": "formData",
+                        "description": "about_Us",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/termAndCondition": {
+            "put": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "Term and condition update",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "term_Use",
+                        "in": "formData",
+                        "description": "term_Use",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/getPrivacyPolicy": {
+            "get": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "get privacy policy",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/getAboutUs": {
+            "get": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "get Admin profile",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/getTermAndCondition": {
+            "get": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "get Admin profile",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/getSoberDayQuote": {
+            "get": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "update sober day quote",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/deleteSoberDayQuote": {
+            "delete": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "delete sober day quote",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/deleteTermAndCondition": {
+            "delete": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "delete Term And Condition",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/deleteAboutUs": {
+            "delete": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "delete About Us",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/deletePrivacyPolicy": {
+            "delete": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "delete Delete Privacy Policy",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/subAdmin": {
+            "post": {
+                "tags": [
+                    "Admin sub-admin"
+                ],
+                "description": "Admin Login",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "name",
+                        "in": "formData",
+                        "description": "sub admin name",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "phoneNumber",
+                        "in": "formData",
+                        "description": "phoneNumber",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "tempPassword",
+                        "in": "formData",
+                        "description": "Temprory password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "address",
+                        "in": "formData",
+                        "description": "address",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "city",
+                        "in": "formData",
+                        "description": "city",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "zipcode",
+                        "in": "formData",
+                        "description": "zipcode",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "dateOfBirth",
+                        "in": "formData",
+                        "description": "date of birth (MM-DD-YYYY)",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "moduleWisePermissions",
+                        "in": "formData",
+                        "description": "enter permissions in array ",
+                        "required": true,
+                        "type": "array"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/getSubAdmin": {
+            "get": {
+                "tags": [
+                    "Admin sub-admin"
+                ],
+                "description": "To get sub-admin",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "sub admin id to fetch info",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/subAdminDeactivate": {
+            "put": {
+                "tags": [
+                    "Admin sub-admin"
+                ],
+                "description": "To deactivate sub-admin",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "sub admin id for deactivation",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "0-> inactive , 1->active",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/subAdminDelete": {
+            "put": {
+                "tags": [
+                    "Admin sub-admin"
+                ],
+                "description": "To delete sub-admin",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "sub admin id for delete",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/viewProfile": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "description": "Admin view profile",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/subAdminList": {
+            "get": {
+                "tags": [
+                    "Admin sub-admin"
+                ],
+                "description": "Admin view subAdmin list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "searchKey",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "status,0---->inActive 1--->Active",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/userList": {
+            "get": {
+                "tags": [
+                    "Admin user Managment"
+                ],
+                "description": "Admin view user list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "searchKey",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "status,1--->Active,0--->inActive",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/meeting/history": {
+            "get": {
+                "tags": [
+                    "Admin user Managment"
+                ],
+                "description": "user meeting history from admin api's ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "meetingType",
+                        "in": "query",
+                        "description": "meetingType : 0-> virtual , 1-> local",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "userId",
+                        "in": "query",
+                        "description": "userId for user meeting history",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "search_key",
+                        "in": "query",
+                        "description": "search_key",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/history": {
+            "get": {
+                "tags": [
+                    "Admin user Managment"
+                ],
+                "description": "user events history from admin api's ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "eventType",
+                        "in": "query",
+                        "description": "eventType: 0-> virtual , 1-> local",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "userId",
+                        "in": "query",
+                        "description": "userId for user meeting history",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "search_key",
+                        "in": "query",
+                        "description": "search_key",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/viewProfile": {
+            "get": {
+                "tags": [
+                    "Admin user Managment"
+                ],
+                "description": "Admin view profile",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "userId",
+                        "in": "query",
+                        "description": "Enter the user id",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/deleteUser": {
+            "put": {
+                "tags": [
+                    "Admin user Managment"
+                ],
+                "description": "Admin delete user",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "enter the userid",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/activateOrDeActivateUser": {
+            "put": {
+                "tags": [
+                    "Admin user Managment"
+                ],
+                "description": "Admin view profile",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "status,0--->inActive 1---->active ",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "userid for deactivation",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/updateProfile": {
+            "put": {
+                "tags": [
+                    "Admin"
+                ],
+                "description": "Admin update profile",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "name",
+                        "in": "formData",
+                        "description": "name",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "profilePic",
+                        "in": "formData",
+                        "description": "please enter profile pic url",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/questions": {
+            "get": {
+                "tags": [
+                    "Admin question Managment"
+                ],
+                "description": "Admin get questions",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/deleteQuestion": {
+            "put": {
+                "tags": [
+                    "Admin question Managment"
+                ],
+                "description": "Admin delete question ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "enter question id for deletion",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/counselor/deleteCounselor/{id}": {
+            "delete": {
+                "tags": [
+                    "Admin counselor Management"
+                ],
+                "description": "Admin delete counselor ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "enter question id for deletion",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/counselor/booking/{id}": {
+            "get": {
+                "tags": [
+                    "Counselor Booking"
+                ],
+                "description": "booking details by id ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "enter booking id for details",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/counselor/requestList": {
+            "get": {
+                "tags": [
+                    "Admin counselor Management"
+                ],
+                "description": "Admin request list of conselors ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "searchKey",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/counselor/home/upcomingBooking": {
+            "get": {
+                "tags": [
+                    "Counselor Home"
+                ],
+                "description": "upcoming 5 bookings for Counselor Home",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/counselor/bookings": {
+            "get": {
+                "tags": [
+                    "Counselor Booking"
+                ],
+                "description": "counsellor booking list. ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "1.------>upcoming,2.----->past, 3---->canceled ",
+                        "required": false,
+                        "type": "integer",
+                        "comment": "1.----------->activated,2.--->deactivated"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/counselor/list": {
+            "get": {
+                "tags": [
+                    "Admin counselor Management"
+                ],
+                "description": "Admin conselor list. ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "1.----------->activated,0.--->deactivated",
+                        "required": false,
+                        "type": "integer",
+                        "comment": "1.----------->activated,0.--->deactivated"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "searchKey",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/counselor/updateStatus": {
+            "put": {
+                "tags": [
+                    "Admin counselor Management"
+                ],
+                "description": "Admin update counselor status ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "enter counselor id for deletion"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "0->inactive, 1->active , ",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/counselor/updateRequestListStatus": {
+            "put": {
+                "tags": [
+                    "Admin counselor Management"
+                ],
+                "description": "update counselor request status ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "requestId",
+                        "in": "query",
+                        "description": "enter Id for approval and disapproval of candidate",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "enter counselor status for updation 1->approved , 0->disapproved",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/changePassword": {
+            "put": {
+                "tags": [
+                    "Admin"
+                ],
+                "description": "User api",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "oldPassword",
+                        "in": "formData",
+                        "description": "Enter old password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "newPassword",
+                        "in": "formData",
+                        "description": "Enter new password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "confirmNewPassword",
+                        "in": "formData",
+                        "description": "Enter New password to confirm",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/cast/list": {
+            "get": {
+                "tags": [
+                    "Admin Cast management"
+                ],
+                "description": "admin cast listing api's ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "status :0=>inactive,1=>active",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "search_key",
+                        "in": "query",
+                        "description": "search_key",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/cast/request/list": {
+            "get": {
+                "tags": [
+                    "Admin Cast management"
+                ],
+                "description": "admin cast request listing api's ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "search_key",
+                        "in": "query",
+                        "description": "search_key",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/cast/add": {
+            "post": {
+                "tags": [
+                    "Admin Cast management"
+                ],
+                "description": "admin Add cast  api ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "name",
+                        "in": "formData",
+                        "description": "cast name",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "cast email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "image",
+                        "in": "formData",
+                        "description": "profile image of cast",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "phoneNumber",
+                        "in": "formData",
+                        "description": "phone no. of cast",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/cast/updateStatus": {
+            "put": {
+                "tags": [
+                    "Admin Cast management"
+                ],
+                "description": "admin cast status update api.",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "castId",
+                        "in": "query",
+                        "description": "cast id",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "cast status",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/cast/verification": {
+            "put": {
+                "tags": [
+                    "Admin Cast management"
+                ],
+                "description": "admin cast verification update api.",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "castId",
+                        "in": "formData",
+                        "description": "cast id",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "verified",
+                        "in": "formData",
+                        "description": "cast status(pass in Boolean)",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/cast/delete": {
+            "put": {
+                "tags": [
+                    "Admin Cast management"
+                ],
+                "description": "Admin delete cast",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "enter the castId",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/meeting/list": {
+            "get": {
+                "tags": [
+                    "Admin meeting managment"
+                ],
+                "description": "admin meeting managment api's ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "meetingType",
+                        "in": "query",
+                        "description": "meetingType : 0-> virtual , 1-> local",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "searchKey",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/meeting/addMeeting": {
+            "post": {
+                "tags": [
+                    "Admin meeting managment"
+                ],
+                "description": "admin add meeting managment",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "title",
+                        "in": "formData",
+                        "description": "meeting title",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "meetingLink",
+                        "in": "formData",
+                        "description": "meeting link / venue",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "meetingType",
+                        "in": "formData",
+                        "description": "meetingType : 0-> virtual , 1-> local",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "meetingStartTime",
+                        "in": "formData",
+                        "description": "start time",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "meetingEndTime",
+                        "in": "formData",
+                        "description": "end time",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "description",
+                        "in": "formData",
+                        "description": "enter meeting details",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "image",
+                        "in": "formData",
+                        "description": "add image",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/eventList": {
+            "get": {
+                "tags": [
+                    "Admin events and contents"
+                ],
+                "description": "Admin view event list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "searchKey",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "eventType",
+                        "in": "query",
+                        "description": "eventType",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/viewEvent": {
+            "get": {
+                "tags": [
+                    "Admin events and contents"
+                ],
+                "description": "Admin view event",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "sub admin id to fetch info",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/contentList": {
+            "get": {
+                "tags": [
+                    "Admin events and contents"
+                ],
+                "description": "Admin view content list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "searchKey",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/deleteContent": {
+            "put": {
+                "tags": [
+                    "Admin events and contents"
+                ],
+                "description": "Admin delete content",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "formData",
+                        "description": "content id",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/meeting/updateMeetingStatus": {
+            "put": {
+                "tags": [
+                    "Admin meeting managment"
+                ],
+                "description": "update counselor request status ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "meeting id",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": " enter meeting status 1->active , 0->cancel/inactive",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/meeting/info": {
+            "get": {
+                "tags": [
+                    "Admin meeting managment"
+                ],
+                "description": "get meeting info  ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "meeting id",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/challenge/add": {
+            "post": {
+                "tags": [
+                    "Admin Challenge Management"
+                ],
+                "description": "Add challenge",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "title",
+                        "in": "formData",
+                        "description": "Title",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "category",
+                        "in": "formData",
+                        "description": " 1--->Weakly, 2--->Monthly",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "description",
+                        "in": "formData",
+                        "description": "description",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "content",
+                        "in": "formData",
+                        "description": "content",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "thumbnail",
+                        "in": "formData",
+                        "description": "add thumbnail",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/challenge/update": {
+            "put": {
+                "tags": [
+                    "Admin Challenge Management"
+                ],
+                "description": "Update challenge",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "formData",
+                        "description": "id",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "title",
+                        "in": "formData",
+                        "description": "Title",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "category",
+                        "in": "formData",
+                        "description": " 1--->Weakly, 2--->Monthly",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "description",
+                        "in": "formData",
+                        "description": "description",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "content",
+                        "in": "formData",
+                        "description": "content",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/challenge/delete": {
+            "put": {
+                "tags": [
+                    "Admin Challenge Management"
+                ],
+                "description": "challenge delete api",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "formData",
+                        "description": "id",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/challenge/markAsComplete": {
+            "put": {
+                "tags": [
+                    "Admin Challenge Management"
+                ],
+                "description": "challenge mark as complete",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "formData",
+                        "description": "id",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/challenge/commentAdd": {
+            "post": {
+                "tags": [
+                    "Admin Challenge Management"
+                ],
+                "description": "Add comment",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "comment",
+                        "in": "formData",
+                        "description": "comment",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "addedByRole",
+                        "in": "formData",
+                        "description": "1=>user/2=>couselor/3=>Contentcreator/4=>admin",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "challengeId",
+                        "in": "formData",
+                        "description": "challengeId",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/challenge/upload": {
+            "post": {
+                "tags": [
+                    "Media Upload"
+                ],
+                "description": "API to Upload media on AWS",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "image",
+                        "in": "formData",
+                        "description": "comment",
+                        "required": true,
+                        "type": "file"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/challenge/list": {
+            "get": {
+                "tags": [
+                    "Admin Challenge Management"
+                ],
+                "description": "challenge list. ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "search_key",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "pass 1=>Weekly/2=>Monthly",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "pageSize",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/challenge/view": {
+            "get": {
+                "tags": [
+                    "Admin Challenge Management"
+                ],
+                "description": "Admin Challenge Detail. ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "id",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/challenge/commentList": {
+            "get": {
+                "tags": [
+                    "Admin Challenge Management"
+                ],
+                "description": "Admin Challenge comments list. ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "challengeId",
+                        "in": "query",
+                        "description": "challengeId",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/contentCreator/updateStatus": {
+            "put": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "Admin update status",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "status,  1---->active 0--->inActive",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "userid for deactivation",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/contentCreator/list": {
+            "get": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "Admin view list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "search_key",
+                        "in": "query",
+                        "description": "search_key",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "status,1--->Active,0--->inActive",
+                        "required": false,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/contentCreator/requestList": {
+            "get": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "Admin request list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "search_key",
+                        "in": "query",
+                        "description": "search_key",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/contentCreator/deleteCounselor/{id}": {
+            "put": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "Admin delete content creator",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "userid for deactivation",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/contentCreator/updateRequestListStatus": {
+            "put": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "Admin update status",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "status,  1---->active 0--->disapproved",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "requestId",
+                        "in": "query",
+                        "description": "userid for deactivation",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/contentCreator/contentCreatorProfile/{id}": {
+            "get": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "Admin update status",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Enter userid",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/contentCreator/activateDeActivate": {
+            "put": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "To deactivate sub-admin",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": " Enter id for active/deactive",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "1->active,0--->inActive",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/contentCreator/contentCreatorProfileRequest/{id}": {
+            "get": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "Admin update status",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Enter userId",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/signup": {
+            "post": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "Signup normal/anonymus User",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "formData",
+                        "description": "name",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "userName",
+                        "in": "formData",
+                        "description": "userName",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "password",
+                        "in": "formData",
+                        "description": "password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "anonymusUser",
+                        "in": "formData",
+                        "description": "anonymusUser(pass in Boolean)",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "userType",
+                        "in": "formData",
+                        "description": "pass userType as  2: counselor 3:ContentCreater",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/resendOtp": {
+            "post": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "Resend OTP For Email Verification",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "userType",
+                        "in": "formData",
+                        "description": "pass userType as  2: counselor 3:ContentCreater",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/verifyEmail": {
+            "post": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "verify OTP",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "otp",
+                        "in": "formData",
+                        "description": "otp",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "userType",
+                        "in": "formData",
+                        "description": "pass userType as  2: counselor 3:ContentCreater",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/signIn": {
+            "post": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "SignIn normal/anonymus User",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "password",
+                        "in": "formData",
+                        "description": "password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "userType",
+                        "in": "formData",
+                        "description": "pass userType as  2: counselor 3:ContentCreater",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/forgotPassword": {
+            "post": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "SignIn normal/anonymus User",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "userType",
+                        "in": "formData",
+                        "description": "pass userType as  2: counselor 3:ContentCreater",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/sos/messageList": {
+            "get": {
+                "tags": [
+                    "Admin sos mangement"
+                ],
+                "description": "Admin view user list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "search_key",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/sos/postList": {
+            "get": {
+                "tags": [
+                    "Admin sos mangement"
+                ],
+                "description": "Admin view user list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "search_key",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/sos/info": {
+            "get": {
+                "tags": [
+                    "Admin sos mangement"
+                ],
+                "description": "Admin view user list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "id to sos info",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/setNewPassword": {
+            "post": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "Set new password.",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "password",
+                        "in": "formData",
+                        "description": "password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "confirm_Password",
+                        "in": "formData",
+                        "description": "confirm_Password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "otp",
+                        "in": "formData",
+                        "description": "otp",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "userType",
+                        "in": "formData",
+                        "description": "pass userType as  2: counselor 3:ContentCreater",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/addAddress": {
+            "post": {
+                "tags": [
+                    "User And Collaborator Addresses"
+                ],
+                "description": "Set/Update a address.",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "latitude",
+                        "in": "formData",
+                        "description": "latitude",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "longitude",
+                        "in": "formData",
+                        "description": "address",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "address",
+                        "in": "formData",
+                        "description": "address",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "city",
+                        "in": "formData",
+                        "description": "city",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "state",
+                        "in": "formData",
+                        "description": "state",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "zipCode",
+                        "in": "formData",
+                        "description": "zipCode",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/getAddress": {
+            "get": {
+                "tags": [
+                    "User And Collaborator Addresses"
+                ],
+                "description": "Get a address.",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/deleteAddress": {
+            "put": {
+                "tags": [
+                    "User And Collaborator Addresses"
+                ],
+                "description": "delete rececent search of address.",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/setupProfile": {
+            "post": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "Setup Profile.",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "dateOfBirth",
+                        "in": "formData",
+                        "description": "date of birth (MM-DD-YYYY)",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "soberDate",
+                        "in": "formData",
+                        "description": " soberDate (MM-DD-YYYY)",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "gender",
+                        "in": "formData",
+                        "description": "0=>Male,1=>Female,2=>other,3=>declineToAnswer",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "addictionIds",
+                        "in": "formData",
+                        "description": "enter addiction Ids",
+                        "required": true,
+                        "type": "array"
+                    },
+                    {
+                        "name": "amountSpentOnAddictions",
+                        "in": "formData",
+                        "description": "amount Spent On Addictions",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "addictionStory",
+                        "in": "formData",
+                        "description": "addiction Story",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "profilePic",
+                        "in": "formData",
+                        "description": "profilePic",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/meeting/addMember": {
+            "get": {
+                "tags": [
+                    "Admin meeting managment"
+                ],
+                "description": " Add member in metting",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "enter keyword",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/sos/user/post": {
+            "post": {
+                "tags": [
+                    "User SOS"
+                ],
+                "description": " Add a sos post",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "title",
+                        "in": "formData",
+                        "description": "enter keyword",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "message",
+                        "in": "formData",
+                        "description": "enter keyword",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "image",
+                        "in": "formData",
+                        "description": "enter image link",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/sos/user/speakToCounsellor": {
+            "post": {
+                "tags": [
+                    "User SOS"
+                ],
+                "description": " Add a sos post",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "message",
+                        "in": "formData",
+                        "description": "enter keyword",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "gender",
+                        "in": "formData",
+                        "description": "enter 1->male , 2 ->female, 3->all",
+                        "required": true,
+                        "type": "integer"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/addiction/add": {
+            "post": {
+                "tags": [
+                    "Admin Addiction management"
+                ],
+                "description": " Add addiction",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "name",
+                        "in": "formData",
+                        "description": "enter name",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/addiction/list": {
+            "get": {
+                "tags": [
+                    "User Addiction"
+                ],
+                "description": " List of addictions",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [],
+                "responses": {}
+            }
+        },
+        "/user/verifyOtp": {
+            "post": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "verify OTP",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "otp",
+                        "in": "formData",
+                        "description": "otp",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "email",
+                        "in": "formData",
+                        "description": "email",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "userType",
+                        "in": "formData",
+                        "description": "pass userType as  2: counselor 3:ContentCreater",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/homeScreen/soberDayInc": {
+            "put": {
+                "tags": [
+                    "User SOS"
+                ],
+                "description": " Add a sos post",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/home": {
+            "get": {
+                "tags": [
+                    "User Home"
+                ],
+                "description": "User Home BIRTHDAY LIST",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "pass 1 for followings 2 for other",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/getPrivacyPolicy": {
+            "get": {
+                "tags": [
+                    "User content Managment"
+                ],
+                "description": "get privacy policy",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [],
+                "responses": {}
+            }
+        },
+        "/user/getAboutUs": {
+            "get": {
+                "tags": [
+                    "User content Managment"
+                ],
+                "description": "get About Us",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [],
+                "responses": {}
+            }
+        },
+        "/user/getTermAndCondition": {
+            "get": {
+                "tags": [
+                    "User content Managment"
+                ],
+                "description": "get terms and condition ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [],
+                "responses": {}
+            }
+        },
+        "/user/getSoberDayQuote": {
+            "get": {
+                "tags": [
+                    "User content Managment"
+                ],
+                "description": "get sober day quote",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [],
+                "responses": {}
+            }
+        },
+        "/contentCreator/contentCreatorEvent": {
+            "get": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "Admin update status",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "contentCreatorId",
+                        "in": "query",
+                        "description": "Enter contentCreatorId",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/contentCreator/contentCreatorContent": {
+            "get": {
+                "tags": [
+                    "Admin content creator"
+                ],
+                "description": "Admin update status",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "contentCreatorId",
+                        "in": "query",
+                        "description": "Enter contentCreatorId",
+                        "required": true,
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "createdByRole",
+                        "in": "query",
+                        "description": "pass createdBy role 2 for content creator",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/recentSearch/add": {
+            "post": {
+                "tags": [
+                    "User Recent Search Managment"
+                ],
+                "description": "Add recent search",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "tableName",
+                        "in": "formData",
+                        "description": "pass tableName i.e eventModel,peopleModel,contentModel,communityModel",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "tableId",
+                        "in": "formData",
+                        "description": "pass tableName id i.e 1",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "createdByRole",
+                        "in": "formData",
+                        "description": "pass user Role",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/recentSearch/list": {
+            "get": {
+                "tags": [
+                    "User Recent Search Managment"
+                ],
+                "description": "recent search list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "pass limit",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "createdByRole",
+                        "in": "query",
+                        "description": "pass user Role",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/recentSearch/clearRecent": {
+            "put": {
+                "tags": [
+                    "User Recent Search Managment"
+                ],
+                "description": "Clear recent search",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "createdByRole",
+                        "in": "query",
+                        "description": "pass user Role",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/recentSearch/searchByModel": {
+            "get": {
+                "tags": [
+                    "User Recent Search Managment"
+                ],
+                "description": "search on the baseis of model name",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey",
+                        "in": "query",
+                        "description": "pass search key",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "tableName",
+                        "in": "query",
+                        "description": "pass tableName i.e eventModel,peopleModel,contentModel,communityModel",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "pass limit",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/viewContent": {
+            "get": {
+                "tags": [
+                    "Admin events and contents"
+                ],
+                "description": "Admin view content",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "contentId",
+                        "in": "query",
+                        "description": "enter content id",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/paidFreeContent": {
+            "put": {
+                "tags": [
+                    "Admin events and contents"
+                ],
+                "description": "Admin view event",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "contentId",
+                        "in": "query",
+                        "description": "enter content id",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "paidContent",
+                        "in": "query",
+                        "description": "0--->free,1--->paid",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/counselor/conselorInfo": {
+            "get": {
+                "tags": [
+                    "Admin counselor Management"
+                ],
+                "description": "Admin update counselor status ",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "enter counselor id to fetch details"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/emailNotificationToUser": {
+            "post": {
+                "tags": [
+                    "Notification"
+                ],
+                "description": "Notification",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "role",
+                        "in": "formData",
+                        "description": "1-->user,2--->counselor,3--->contentCreator,otherwise all",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "notificationType",
+                        "in": "formData",
+                        "description": "1-->email,2--->push",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "notificationTitle",
+                        "in": "formData",
+                        "description": "Notification title",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "notificationBody",
+                        "in": "formData",
+                        "description": "Notification body",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/delete": {
+            "delete": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "delete user",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/user/changePassword": {
+            "put": {
+                "tags": [
+                    "User Onboarding"
+                ],
+                "description": "user change password",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "currentPassword",
+                        "in": "formData",
+                        "description": "enter current password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "newPassword",
+                        "in": "formData",
+                        "description": "enter new password",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "confirmPassword",
+                        "in": "formData",
+                        "description": "enter confirm password",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/eventNotify": {
+            "post": {
+                "tags": [
+                    "Admin events and contents"
+                ],
+                "description": "Admin send notification",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "role",
+                        "in": "formData",
+                        "description": "1-->users,2-->content creator,3-->users & content creator",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "id",
+                        "in": "formData",
+                        "description": "enter eventId",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/contentNotify": {
+            "post": {
+                "tags": [
+                    "Admin events and contents"
+                ],
+                "description": "Admin send notification",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "role",
+                        "in": "formData",
+                        "description": "1-->users,2-->content creator,3-->users & content creator",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "id",
+                        "in": "formData",
+                        "description": "enter contentId",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/meeting/meetingNotify": {
+            "post": {
+                "tags": [
+                    "Admin meeting managment"
+                ],
+                "description": "Admin send notification",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "role",
+                        "in": "formData",
+                        "description": "1-->users,2-->content creator,3-->users & content creator",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "id",
+                        "in": "formData",
+                        "description": "enter meetingId",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/celebrationList": {
+            "get": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "Celebration list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey1",
+                        "in": "query",
+                        "description": "search for title",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "searchKey2",
+                        "in": "query",
+                        "description": "search for date,YYYY-MM-DD",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/soberCountList": {
+            "get": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "soberCount list",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "curent page count to access",
+                        "required": false,
+                        "type": "number"
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "no of items per page",
+                        "required": false,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/soberCountOrCelebration": {
+            "post": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "create soberCountOrCelebration",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "type",
+                        "in": "formData",
+                        "description": "1-->soberCount, 2-->celebration",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "title",
+                        "in": "formData",
+                        "description": "enter title",
+                        "required": false,
+                        "type": "string"
+                    },
+                    {
+                        "name": "gif",
+                        "in": "formData",
+                        "description": "enter gif",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "gifDate",
+                        "in": "formData",
+                        "description": "date format -->2023-01-17T04:33:12.000Z",
+                        "required": false,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/deleteSoberCountGif": {
+            "put": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "Admin can delete sober count gif",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "Enter soberCountGif id",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/deleteCelebrationGif": {
+            "put": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "Admin can delete celebration gif",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "Enter celebrationGif id",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/updateCelebrationGif": {
+            "put": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "Admin can update celebration gif",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "formData",
+                        "description": "Enter celebrationGif id",
+                        "required": true,
+                        "type": "number"
+                    },
+                    {
+                        "name": "title",
+                        "in": "formData",
+                        "description": "enter gif's title",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "gif",
+                        "in": "formData",
+                        "description": "enter gif",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "gifDate",
+                        "in": "formData",
+                        "description": "2023-01-17T04:33:12.000Z",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/viewGif": {
+            "get": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "Admin can view Gif",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "Enter gif id",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/eventContent/deleteEvent": {
+            "put": {
+                "tags": [
+                    "Admin events and contents"
+                ],
+                "description": "Admin can delete event",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "event id",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/admin/activeSoberCount": {
+            "put": {
+                "tags": [
+                    "Admin Content Managment"
+                ],
+                "description": "Admin can active soberCount",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "Enter jwt token for authentication",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "description": "Enter gif id",
+                        "required": true,
+                        "type": "number"
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "definitions": {}
+    }
+}
