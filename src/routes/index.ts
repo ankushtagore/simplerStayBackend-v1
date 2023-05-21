@@ -1,4 +1,4 @@
-// import adminRoute from "./adminRoute";
+import adminRoute from "./adminRoute";
 // import userRoute from "./userRoute";
 // import counselorRoute from "./counselorRoute";
 // import challengeRoute from './challengesRoute';
@@ -18,7 +18,7 @@
 // import playlistRoute from "./playlistRoutes";
 // const ROUTE_PREFIX = process.env.ROUTE_PREFIX;
 module.exports = function (app) {
-  app.use(`${ROUTE_PREFIX}/admin`, adminRoute);
+  app.use(`localhost:3000/admin`, adminRoute);
 //   app.use(`${ROUTE_PREFIX}/user`, userRoute);
 //   app.use(`${ROUTE_PREFIX}/counselor`, counselorRoute);
 //   app.use(`${ROUTE_PREFIX}/meeting`, meetingRoute);

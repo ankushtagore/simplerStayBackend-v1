@@ -1,4 +1,4 @@
-// import express from "express";
+import express from "express";
 // import { subAdminList } from "../apiSchema/subAdminSchema";
 
 // import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
@@ -91,7 +91,7 @@ adminRoute.put("/setNewPassword",
 // adminRoute.get("/viewGif", auth.validateAdminToken, joiSchemaValidation.validateQueryParams(viewGif), contentManagementController.viewGif);
 // adminRoute.put("/activeSoberCount", auth.validateAdminToken, joiSchemaValidation.validateQueryParams(activeSoberCount), contentManagementController.activeSoberCount);
 
-// export default adminRoute;
+export default adminRoute;
 
 
 
