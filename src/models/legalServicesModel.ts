@@ -3,7 +3,7 @@ import { sequelize } from "../connection";
 const { DataTypes } = require('sequelize');
 
 // Define the LegalServices model
-const LegalServices = sequelize.define('legal_services', {
+export const legalServices:any = sequelize.define('legal_services', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -71,7 +71,6 @@ const LegalServices = sequelize.define('legal_services', {
 });
 
 // Export the LegalServices model
-module.exports = LegalServices;
 
 LegalServices.sync({ alter: false }).then(async () => {
     console.log('LegalServices model synchronized with the database.');

@@ -6,7 +6,8 @@
 // import { addBank } from "../apiSchema/bankSchema";
 
 
-// const bankController = new BankController();
-
-// reviewRoute.post("/add", joiSchemaValidation.validateBody(addBank), auth.validateTokenByRole, bankController.addBank)
-// export default reviewRoute
+router.get('/', tenantController.getAllTenants);
+router.get('/:id', tenantController.getTenantById);
+router.post('/', tenantController.createTenant);
+router.put('/:id', tenantController.updateTenant);
+router.delete('/:id', tenantController.deleteTenant);

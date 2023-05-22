@@ -1,63 +1,64 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
 
-export const Tenant: any = sequelize.define('tenant', {
+export const Tenant: any = sequelize.define('tenants', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true,
+    allowNull: false,
   },
   name: {
-    type: DataTypes.STRING(255),
+    type: DataTypes.STRING,
     allowNull: false,
   },
   email: {
-    type: DataTypes.STRING(255),
+    type: DataTypes.STRING,
     allowNull: false,
   },
   phone_number: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING,
   },
   address: {
-    type: DataTypes.STRING(255),
+    type: DataTypes.STRING,
   },
   occupation: {
-    type: DataTypes.STRING(255),
+    type: DataTypes.STRING,
   },
   monthly_rent: {
-    type: DataTypes.DECIMAL(10, 2),
+    type: DataTypes.DECIMAL,
   },
   move_in_date: {
-    type: DataTypes.DATE,
+    type: DataTypes.DATEONLY,
     allowNull: false,
   },
   move_out_date: {
-    type: DataTypes.DATE,
+    type: DataTypes.DATEONLY,
   },
   lease_term: {
-    type: DataTypes.STRING(255),
+    type: DataTypes.STRING,
   },
   emergency_contact_name: {
-    type: DataTypes.STRING(255),
+    type: DataTypes.STRING,
   },
   emergency_contact_phone: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING,
   },
   status: {
     type: DataTypes.INTEGER,
     defaultValue: 1,
   },
   created_at: {
-    type: DataTypes.DATE,
+    type: DataTypes.DATEONLY,
     defaultValue: DataTypes.NOW,
   },
   updated_at: {
-    type: DataTypes.DATE,
+    type: DataTypes.DATEONLY,
     defaultValue: DataTypes.NOW,
   },
 }, 
 {
-    tableName: "tenant",
+    tableName: "tenants",
 }
 );
 

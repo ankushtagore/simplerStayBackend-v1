@@ -1,4 +1,7 @@
 import adminRoute from "./adminRoute";
+const express = require('express');
+const router = express.Router();
+import * as tenantController from "./../controllers/tenantController"
 // import userRoute from "./userRoute";
 // import counselorRoute from "./counselorRoute";
 // import challengeRoute from './challengesRoute';
@@ -19,6 +22,12 @@ import adminRoute from "./adminRoute";
 // const ROUTE_PREFIX = process.env.ROUTE_PREFIX;
 module.exports = function (app) {
   app.use(`localhost:3000/admin`, adminRoute);
+
+  router.get('/', tenantController.getAllTenants);
+router.get('/:id', tenantController.getTenantById);
+router.post('/', tenantController.createTenant);
+router.put('/:id', tenantController.updateTenant);
+router.delete('/:id', tenantController.deleteTenant);
 //   app.use(`${ROUTE_PREFIX}/user`, userRoute);
 //   app.use(`${ROUTE_PREFIX}/counselor`, counselorRoute);
 //   app.use(`${ROUTE_PREFIX}/meeting`, meetingRoute);
