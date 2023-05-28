@@ -1,10 +1,10 @@
 const express = require('express');
-const Tenant = require('../models/tenantModel');
+import {Tenant} from '../models/tenantModel'
 
 
 export class TenantController {
   // Get all tenants
-  public async getAllTenants(req, res) {
+  public async getAllTenants(req:any, res:any) {
     try {
       const tenants = await Tenant.findAll();
       res.json(tenants);
@@ -14,7 +14,7 @@ export class TenantController {
   }
 
   // Get a specific tenant by ID
-  public async getTenantById(req, res) {
+  public async getTenantById(req:any, res:any) {
     const { id } = req.params;
     try {
       const tenant = await Tenant.findByPk(id);
@@ -29,7 +29,7 @@ export class TenantController {
   }
 
   // Create a new tenant
-  public async createTenant(req, res) {
+  public async createTenant(req:any, res:any) {
     const {
       name,
       email,
@@ -63,12 +63,13 @@ export class TenantController {
 
       res.status(201).json(tenant);
     } catch (error) {
-      res.status(500).json({ error: 'Failed to create tenant' });
+      console.log(error)
+      res.status(500).json({ error: 'Failed to create tenant',});
     }
   }
 
   // Update an existing tenant
- public async updateTenant(req, res) {
+ public async updateTenant(req:any, res:any) {
     const { id } = req.params;
     const {
       name,
@@ -112,7 +113,7 @@ export class TenantController {
   }
 
   // Delete a tenant
-  public async deleteTenant(req, res) {
+  public async deleteTenant(req:any, res:any) {
     const { id } = req.params;
     try {
       const tenant = await Tenant.findByPk(id);
@@ -128,11 +129,11 @@ export class TenantController {
   }
 }
 
-const router = express.Router();
-const tenantController = new TenantController();
+// const router = express.Router();
+// const tenantController = new TenantController();
 
-router.get('/', tenantController.getAllTenants);
-router.get('/:id', tenantController.getTenantById);
-router.post('/', tenantController.createTenant);
-router.put('/:id', tenantController.updateTenant);
-router.delete('/:id', tenantController.deleteTenant);
+// router.get('/', tenantController.getAllTenants);
+// router.get('/:id', tenantController.getTenantById);
+// router.post('/', tenantController.createTenant);
+// router.put('/:id', tenantController.updateTenant);
+// router.delete('/:id', tenantController.deleteTenant);

@@ -6,7 +6,7 @@ const axios = require('axios')
 import { AppLogger } from './app-logger';
 
 
-export const generateAuthToken = (user, userRole, time) => {
+export const generateAuthToken = (user, time) => {
     let obj;
     if (time) obj = {
         expiresIn: time
@@ -14,7 +14,6 @@ export const generateAuthToken = (user, userRole, time) => {
     return new Promise((resolve, reject) => {
         let token = jwt.sign({
             id: user.id,
-            role: userRole
             // moduleWisePermissions:user.moduleWisePermissions
         }, process.env.SECRET_KEY, obj).toString();
         resolve(token)

@@ -33,7 +33,7 @@ export class OnboardingService {
             if (!validPassword) {
                 throw new Error(msg.INVALID_CREDENTIALS);
             }
-            let token = await helperFunction.generateAuthToken(userExist, constants.ROLE.admin, '7d')
+            let token = await helperFunction.generateAuthToken(userExist, '7d')
             await adminModel.update({ token: token }, { where: { email: request.body.email } })
             return { userExist, token }
         }

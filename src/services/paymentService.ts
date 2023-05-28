@@ -1,0 +1,59 @@
+import { Payment } from "../models/paymentModal";
+
+export class PaymentService {
+  public async createPayment(paymentData: any) {
+    try {
+      const payment = await Payment.create(paymentData);
+      return payment;
+    } catch (error) {
+      throw new Error('Failed to create payment');
+    }
+  }
+
+  public async getPayment(paymentId: number) {
+    try {
+      const payment = await Payment.findByPk(paymentId);
+      if (!payment) {
+        throw new Error('Payment not found');
+      }
+      return payment;
+    } catch (error) {
+      throw new Error('Failed to fetch payment');
+    }
+  }
+
+  public async getAllPayments() {
+    try {
+      const payments = await Payment.findAll();
+      return payments;
+    } catch (error) {
+      throw new Error('Failed to fetch payments');
+    }
+  }
+
+  public async updatePayment(paymentId: number, paymentData: any) {
+    try {
+      const payment = await Payment.findByPk(paymentId);
+      if (!payment) {
+        throw new Error('Payment not found');
+      }
+      await payment.update(paymentData);
+      return payment;
+    } catch (error) {
+      throw new Error('Failed to update payment');
+    }
+  }
+
+  public async deletePayment(paymentId: number) {
+    try {
+      const payment = await Payment.findByPk(paymentId);
+      if (!payment) {
+        throw new Error('Payment not found');
+      }
+      await payment.destroy();
+      return { message: 'Payment deleted successfully' };
+    } catch (error) {
+      throw new Error('Failed to delete payment');
+    }
+  }
+}

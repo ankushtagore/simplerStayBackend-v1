@@ -2,7 +2,7 @@ import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
 
 
-const Payment = sequelize.define('payment', {
+export const Payment:any = sequelize.define('payments', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -29,33 +29,33 @@ const Payment = sequelize.define('payment', {
   payment_mode: {
     type: DataTypes.ENUM('0', '1', '2')
   },
-  property_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: 'Property',
-      key: 'id'
-    },
-    onDelete: 'CASCADE'
-  },
-  tenant_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: 'Tenant',
-      key: 'id'
-    },
-    onDelete: 'CASCADE'
-  },
-  owner_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: 'Owner',
-      key: 'id'
-    },
-    onDelete: 'CASCADE'
-  },
+  // property_id: {
+  //   type: DataTypes.INTEGER,
+  //   allowNull: false,
+  //   references: {
+  //     model: 'properties',
+  //     key: 'id'
+  //   },
+  //   onDelete: 'CASCADE'
+  // },
+  // tenant_id: {
+  //   type: DataTypes.INTEGER,
+  //   allowNull: false,
+  //   references: {
+  //     model: 'tenants',
+  //     key: 'id'
+  //   },
+  //   onDelete: 'CASCADE'
+  // },
+  // owner_id: {
+  //   type: DataTypes.INTEGER,
+  //   allowNull: false,
+  //   references: {
+  //     model: 'owners',
+  //     key: 'id'
+  //   },
+  //   onDelete: 'CASCADE'
+  // },
   created_at: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW
@@ -64,7 +64,6 @@ const Payment = sequelize.define('payment', {
     type: DataTypes.DATE
   }
 }, {
-  tableName: 'payment',
+  tableName: 'payments',
 });
 
-module.exports = Payment;

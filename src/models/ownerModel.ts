@@ -1,17 +1,13 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
 
-export const Owner: any = sequelize.define('owner', {
+export const Owner: any = sequelize.define('owners', {
   owner_id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true,
   },
-  first_name: {
-    type: DataTypes.STRING(50),
-    allowNull: false,
-  },
-  last_name: {
+  name: {
     type: DataTypes.STRING(50),
     allowNull: false,
   },
@@ -22,33 +18,42 @@ export const Owner: any = sequelize.define('owner', {
   },
   phone_number: {
     type: DataTypes.STRING(20),
-    allowNull: false,
+    allowNull: true,
   },
+  password: {
+    type: DataTypes.STRING(40),
+    allowNull: true,
+},
+aadhar: {
+  type: DataTypes.STRING(20),
+  allowNull: true,
+},
   address: {
     type: DataTypes.STRING(200),
-    allowNull: false,
+    allowNull: true,
   },
   city: {
     type: DataTypes.STRING(20),
-    allowNull: false,
+    allowNull: true,
   },
   state: {
     type: DataTypes.STRING(20),
-    allowNull: false,
+    allowNull: true,
   },
   zip_code: {
     type: DataTypes.STRING(10),
-    allowNull: false,
+    allowNull: true,
   },
   status: {
     type: DataTypes.INTEGER,
-    allowNull: false,
+    allowNull: true,
     defaultValue: 1,
   },
 }, {
   tableName: 'owners',
   timestamps: false,
+
 });
 
-// module.exports = Owner;
-// export default Owner
+Owner.sync({ alter: true }).then(async () => {
+});

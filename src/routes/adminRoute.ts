@@ -2,7 +2,7 @@ import express from "express";
 // import { subAdminList } from "../apiSchema/subAdminSchema";
 
 // import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
-// import * as auth from "../middleware/auth";
+import * as auth from "../middleware/auth";
 
 import * as OnboardingController from "../controllers/onboarding";
 

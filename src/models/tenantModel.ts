@@ -9,40 +9,56 @@ export const Tenant: any = sequelize.define('tenants', {
     allowNull: false,
   },
   name: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(20),
     allowNull: false,
   },
   email: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(30),
     allowNull: false,
   },
   phone_number: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(15),
+    allowNull: false,
   },
   address: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(40),
+    allowNull: false,
+
   },
   occupation: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(20),
+    allowNull: false,
+  },
+  aadhar: {
+    type: DataTypes.STRING(20),
+    allowNull: true,
   },
   monthly_rent: {
     type: DataTypes.DECIMAL,
+    allowNull: true,
+
   },
   move_in_date: {
     type: DataTypes.DATEONLY,
-    allowNull: false,
+    allowNull: true,
   },
   move_out_date: {
     type: DataTypes.DATEONLY,
+    allowNull: true,
+
   },
   lease_term: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(20),
+    allowNull: true,
+
   },
   emergency_contact_name: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(20),
+    allowNull: true,
   },
   emergency_contact_phone: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(15),
+    allowNull: true,
   },
   status: {
     type: DataTypes.INTEGER,
