@@ -10,6 +10,8 @@ import cors from 'cors';
 const path = require("path");
 const fs = require("fs");
 import { AppLogger } from "./utils/app-logger";
+import { sequelize } from "./connection";
+
 const options: cors.CorsOptions = {
   allowedHeaders: [
     'Origin',
@@ -61,10 +63,17 @@ if (!fs.existsSync(path.join(__dirname, 'uploads'))) {
   fs.mkdirSync(path.join(__dirname, 'uploads'))
   fs.chmodSync(path.join(__dirname, 'uploads'), '0777')
 }
-
 // for adding more route and api
 // AdminRoutes(app)
 require("./routes")(app)
+sequelize
+  .sync({ force: false }) // set `force` to `true` to drop tables before recreating them
+  .then(() => {
+    console.log('Tables created successfully');
+  })
+  .catch((error) => {
+    console.error('Error creating tables:', error);
+  });
 
 
 /*Initialize Listner*/

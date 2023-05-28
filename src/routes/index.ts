@@ -1,24 +1,20 @@
-// import adminRoute from "./adminRoute";
-// import userRoute from "./userRoute";
-// import counselorRoute from "./counselorRoute";
-// import challengeRoute from './challengesRoute';
-// import meetingRoute from "./meetingRoute";
-// import castRoute from "./castRoute";
-// import contentCreatorRoute from "./contentCreatorRoute";
-// import eventContentRoute from "./eventContentRoute";
-// import sosRoute from "./sosRoute";
-// import homeScreenRoute from "./homeScreenRoute";
-// import addictionRoute from "./addictionRoute";
-// import userRecentSearchRoute from './userRecentSearchRoute';
-// import reviewRoute from './reviewRoute';
-// import bankRoute from './bankRoute';
-// import blockedUserRoute from './blockedRoute';
-// import birthdayRoute from './birthdayRoutes';
-// import favoutieRoute from "./favouriteRoute";
-// import playlistRoute from "./playlistRoutes";
+import adminRoute from "./adminRoute";
+import maintenanceRoute from "./maintenanceRoute";
+import ownerRoute from "./ownerRoutes";
+import paymentRoute from "./paymentRoute";
+import propertyRoute from "./propertyRoute";
+import tenantRoute from "./tenantsRoute";
+
+
 // const ROUTE_PREFIX = process.env.ROUTE_PREFIX;
 module.exports = function (app) {
-  app.use(`${ROUTE_PREFIX}/admin`, adminRoute);
+  app.use(`/admin`, adminRoute);
+  app.use(`/tenant`, tenantRoute);
+  app.use(`/owner`, ownerRoute);
+  app.use(`/property`, propertyRoute);
+  app.use(`/payment`, paymentRoute);
+  app.use(`/maintenance`, maintenanceRoute);
+
 //   app.use(`${ROUTE_PREFIX}/user`, userRoute);
 //   app.use(`${ROUTE_PREFIX}/counselor`, counselorRoute);
 //   app.use(`${ROUTE_PREFIX}/meeting`, meetingRoute);
@@ -38,20 +34,3 @@ module.exports = function (app) {
 //   app.use(`${ROUTE_PREFIX}/playlist`, playlistRoute);
 
 };
-
-// import express from "express";
-// const legalServiceRoute = express.Router();
-// // import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
-// // import * as auth from "../middleware/auth";
-// // import { AddictionManagementController } from "../controllers/legalServicesController";
-// // import { addAddiction } from "../apiSchema/propertySchema";
-
-// // const addictionManagementController = new AddictionManagementController();
-
-
-
-// legalServiceRoute.post("/", () => console.log("dwdwdwd"));
-// // addictionRoute.get("/list", addictionManagementController.listAddiction);
-
-// // export default addictionRoute
-

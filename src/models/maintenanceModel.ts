@@ -2,7 +2,7 @@ import { sequelize } from "../connection";
 const { DataTypes } = require('sequelize');
 
 
-export const Maintenance:any = sequelize.define('maintenance', {
+export const Maintenance:any = sequelize.define('maintenances', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -29,7 +29,7 @@ export const Maintenance:any = sequelize.define('maintenance', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'Property',
+      model: 'properties',
       key: 'id'
     },
     onDelete: 'CASCADE'
@@ -42,11 +42,11 @@ export const Maintenance:any = sequelize.define('maintenance', {
     type: DataTypes.STRING(10),
     allowNull: false,
     validate: {
-      isIn: [['tenant', 'owner']]
+      isIn: [['tenants', 'owners']]
     }
   }
 }, {
-  tableName: 'maintenance',
+  tableName: 'maintenances',
   timestamps: false
 });
 

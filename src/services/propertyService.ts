@@ -6,7 +6,7 @@ export class PropertyService {
       const property = await Property.create(propertyData);
       return property;
     } catch (error) {
-      throw new Error('Failed to create property');
+      throw new Error(error);
     }
   }
 

@@ -1,52 +1,36 @@
 const express = require('express');
-const Tenant = require('../models/tenantModel');
+import {Tenant} from '../models/tenantModel'
 
-const router = express.Router();
 
-// Get all tenants
-router.get('/', async (req, res) => {
-  try {
-    const tenants = await Tenant.findAll();
-    res.json(tenants);
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch tenants' });
-  }
-});
-
-// Get a specific tenant by ID
-router.get('/:id', async (req, res) => {
-  const { id } = req.params;
-  try {
-    const tenant = await Tenant.findByPk(id);
-    if (tenant) {
-      res.json(tenant);
-    } else {
-      res.status(404).json({ error: 'Tenant not found' });
+export class TenantController {
+  // Get all tenants
+  public async getAllTenants(req:any, res:any) {
+    try {
+      const tenants = await Tenant.findAll();
+      res.json(tenants);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch tenants' });
     }
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch tenant' });
   }
-});
 
-// Create a new tenant
-router.post('/', async (req, res) => {
-  const {
-    name,
-    email,
-    phone_number,
-    address,
-    occupation,
-    monthly_rent,
-    move_in_date,
-    move_out_date,
-    lease_term,
-    emergency_contact_name,
-    emergency_contact_phone,
-    status,
-  } = req.body;
+  // Get a specific tenant by ID
+  public async getTenantById(req:any, res:any) {
+    const { id } = req.params;
+    try {
+      const tenant = await Tenant.findByPk(id);
+      if (tenant) {
+        res.json(tenant);
+      } else {
+        res.status(404).json({ error: 'Tenant not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch tenant' });
+    }
+  }
 
-  try {
-    const tenant = await Tenant.create({
+  // Create a new tenant
+  public async createTenant(req:any, res:any) {
+    const {
       name,
       email,
       phone_number,
@@ -59,71 +43,97 @@ router.post('/', async (req, res) => {
       emergency_contact_name,
       emergency_contact_phone,
       status,
-    });
+    } = req.body;
 
-    res.status(201).json(tenant);
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to create tenant' });
-  }
-});
+    try {
+      const tenant = await Tenant.create({
+        name,
+        email,
+        phone_number,
+        address,
+        occupation,
+        monthly_rent,
+        move_in_date,
+        move_out_date,
+        lease_term,
+        emergency_contact_name,
+        emergency_contact_phone,
+        status,
+      });
 
-// Update an existing tenant
-router.put('/:id', async (req, res) => {
-  const { id } = req.params;
-  const {
-    name,
-    email,
-    phone_number,
-    address,
-    occupation,
-    monthly_rent,
-    move_in_date,
-    move_out_date,
-    lease_term,
-    emergency_contact_name,
-    emergency_contact_phone,
-    status,
-  } = req.body;
-
-  try {
-    const tenant = await Tenant.findByPk(id);
-    if (tenant) {
-      tenant.name = name;
-      tenant.email = email;
-      tenant.phone_number = phone_number;
-      tenant.address = address;
-      tenant.occupation = occupation;
-      tenant.monthly_rent = monthly_rent;
-      tenant.move_in_date = move_in_date;
-      tenant.move_out_date = move_out_date;
-      tenant.lease_term = lease_term;
-      tenant.emergency_contact_name = emergency_contact_name;
-      tenant.emergency_contact_phone = emergency_contact_phone;
-      tenant.status = status;
-
-      await tenant.save();
-      res.json(tenant);
-    } else {
-      res.status(404).json({ error: 'Tenant not found' });
+      res.status(201).json(tenant);
+    } catch (error) {
+      console.log(error)
+      res.status(500).json({ error: 'Failed to create tenant',});
     }
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to update tenant' });
   }
-});
 
-// Delete a tenant
-router.delete('/:id', async (req, res) => {
-  const { id } = req.params;
-  try {
-    const tenant = await Tenant.findByPk(id);
-    if (tenant) {
-      await tenant.destroy();
-      res.json({ message: 'Tenant deleted successfully' });
-    } else {
-      res.status(404).json({ error: 'Tenant not found' });
+  // Update an existing tenant
+ public async updateTenant(req:any, res:any) {
+    const { id } = req.params;
+    const {
+      name,
+      email,
+      phone_number,
+      address,
+      occupation,
+      monthly_rent,
+      move_in_date,
+      move_out_date,
+      lease_term,
+      emergency_contact_name,
+      emergency_contact_phone,
+      status,
+    } = req.body;
+
+    try {
+      const tenant = await Tenant.findByPk(id);
+      if (tenant) {
+        tenant.name = name;
+        tenant.email = email;
+        tenant.phone_number = phone_number;
+        tenant.address = address;
+        tenant.occupation = occupation;
+        tenant.monthly_rent = monthly_rent;
+        tenant.move_in_date = move_in_date;
+        tenant.move_out_date = move_out_date;
+        tenant.lease_term = lease_term;
+        tenant.emergency_contact_name = emergency_contact_name;
+        tenant.emergency_contact_phone = emergency_contact_phone;
+        tenant.status = status;
+
+        await tenant.save();
+        res.json(tenant);
+      } else {
+        res.status(404).json({ error: 'Tenant not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to update tenant' });
     }
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to delete tenant' });
   }
-});
 
+  // Delete a tenant
+  public async deleteTenant(req:any, res:any) {
+    const { id } = req.params;
+    try {
+      const tenant = await Tenant.findByPk(id);
+      if (tenant) {
+        await tenant.destroy();
+        res.json({ message: 'Tenant deleted successfully' });
+      } else {
+        res.status(404).json({ error: 'Tenant not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to delete tenant' });
+    }
+  }
+}
+
+// const router = express.Router();
+// const tenantController = new TenantController();
+
+// router.get('/', tenantController.getAllTenants);
+// router.get('/:id', tenantController.getTenantById);
+// router.post('/', tenantController.createTenant);
+// router.put('/:id', tenantController.updateTenant);
+// router.delete('/:id', tenantController.deleteTenant);

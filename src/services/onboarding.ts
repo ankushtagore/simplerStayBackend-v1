@@ -2,6 +2,8 @@ const Sequelize = require('sequelize');
 const Op = Sequelize.Op;
 import _ from "lodash";
 import { adminModel } from "../models/admin";
+import { legalServices } from "../models/legalServicesModel";
+
 import { msg } from "../utils/message";
 import { comparePassword, bcryptPassword } from "../utils/appUtils"
 import * as helperFunction from "../utils/helperFunction"
@@ -10,7 +12,6 @@ import jwt from 'jsonwebtoken';
 import * as constants from "../utils/constant";
 import * as appUtils from "../utils/appUtils";
 import { userModel } from "../models/user";
-import { userFcmModel } from "../models/userFcmModel";
 
 
 export class OnboardingService {
@@ -32,7 +33,7 @@ export class OnboardingService {
             if (!validPassword) {
                 throw new Error(msg.INVALID_CREDENTIALS);
             }
-            let token = await helperFunction.generateAuthToken(userExist, constants.ROLE.admin, '7d')
+            let token = await helperFunction.generateAuthToken(userExist, '7d')
             await adminModel.update({ token: token }, { where: { email: request.body.email } })
             return { userExist, token }
         }

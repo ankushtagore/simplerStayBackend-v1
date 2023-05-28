@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
 
-export const Property:any = sequelize.define('property', {
+export const Property:any = sequelize.define('properties', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -9,76 +9,76 @@ export const Property:any = sequelize.define('property', {
   },
   name: {
     type: DataTypes.STRING(255),
-    allowNull: false,
+    allowNull: true,
   },
   address_line_1: {
     type: DataTypes.STRING(255),
-    allowNull: false,
+    allowNull: true,
   },
   address_line_2: {
     type: DataTypes.STRING(255),
   },
   city: {
     type: DataTypes.STRING(100),
-    allowNull: false,
+    allowNull: true,
   },
   state: {
     type: DataTypes.STRING(100),
-    allowNull: false,
+    allowNull: true,
   },
   pincode: {
     type: DataTypes.STRING(10),
-    allowNull: false,
+    allowNull: true,
   },
   country: {
     type: DataTypes.STRING(100),
-    allowNull: false,
+    allowNull: true,
   },
   description: {
     type: DataTypes.TEXT,
   },
   price: {
     type: DataTypes.DECIMAL(10, 2),
-    allowNull: false,
+    allowNull: true,
   },
   bedrooms: {
     type: DataTypes.INTEGER,
-    allowNull: false,
+    allowNull: true,
   },
   bathrooms: {
     type: DataTypes.INTEGER,
-    allowNull: false,
+    allowNull: true,
   },
   area: {
     type: DataTypes.DECIMAL(10, 2),
-    allowNull: false,
+    allowNull: true,
   },
   furnished: {
     type: DataTypes.BOOLEAN,
-    allowNull: false,
+    allowNull: true,
   },
   pets_allowed: {
     type: DataTypes.BOOLEAN,
-    allowNull: false,
+    allowNull: true,
   },
   parking_available: {
     type: DataTypes.BOOLEAN,
-    allowNull: false,
+    allowNull: true,
   },
   images: {
     type: DataTypes.JSONB,
   },
-  owner_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: 'Owner',
-      key: 'id',
-    },
-  },
+  // owner_id: {
+  //   type: DataTypes.INTEGER,
+  //   allowNull: true,
+  //   references: {
+  //     model: 'Owner',
+  //     key: 'id',
+  //   },
+  // },
   status: {
     type: DataTypes.SMALLINT,
-    allowNull: false,
+    allowNull: true,
     defaultValue: 1,
   },
   created_at: {
@@ -90,8 +90,11 @@ export const Property:any = sequelize.define('property', {
     defaultValue: DataTypes.NOW,
   },
 }, {
-  tableName: 'property',
+  tableName: 'properties',
 });
 
-Property.sync({ alter: false }).then(async () => {
+
+
+Property.sync({ alter: true }).then(async () => {
 });
+

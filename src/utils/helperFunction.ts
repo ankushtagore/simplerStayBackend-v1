@@ -3,12 +3,10 @@ const jwt = require('jsonwebtoken')
 const sgMail = require('@sendgrid/mail');
 sgMail.setApiKey(process.env.SEND_GRID_API_KEY);
 const axios = require('axios')
-import FCM from 'fcm-push';
 import { AppLogger } from './app-logger';
-const fcm = new FCM(process.env.DefaultFcmServerKey);
 
 
-export const generateAuthToken = (user, userRole, time) => {
+export const generateAuthToken = (user, time) => {
     let obj;
     if (time) obj = {
         expiresIn: time
@@ -16,7 +14,6 @@ export const generateAuthToken = (user, userRole, time) => {
     return new Promise((resolve, reject) => {
         let token = jwt.sign({
             id: user.id,
-            role: userRole
             // moduleWisePermissions:user.moduleWisePermissions
         }, process.env.SECRET_KEY, obj).toString();
         resolve(token)
@@ -136,8 +133,7 @@ export const sendPushNotification = async (response) => {
         }
         message.registration_ids = response.to;
 
-        let result = await fcm.send(message);
-        return result;
+
     } catch (err) {
         return err;
     }

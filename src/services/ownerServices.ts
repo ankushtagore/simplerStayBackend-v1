@@ -1,15 +1,56 @@
 import {Owner} from "../models/ownerModel";
+import { msg } from "../utils/message";
+import * as appUtils from "./../utils/appUtils"
+import * as helperFunction from "../utils/helperFunction"
+const Sequelize = require('sequelize');
+import _ from 'lodash';
 
 
 export class OwnerService {
-  public async createOwner(ownerData:any) {
-    try {
-      const owner = await Owner.create(ownerData);
-      return owner;
-    } catch (error) {
-      throw new Error('Failed to create owner');
+
+public async signUp(params: any) {
+  try {
+    params.email = params.email.trim();
+    let tableName = Owner;
+    /******************For Hashing password **********************/
+    let passwordHash = await appUtils.bcryptPassword(params.password);
+    params.password = passwordHash;
+    /******************check for existing email ****************************************/
+    let userEmailExist = await tableName.findOne({ where: { email: params.email} });
+    if (userEmailExist) {
+      throw new Error(msg.EMAIL_ID_EXISTS);
     }
+    await tableName.create(params);
+    return { message: "New account created successfully!" };  
+  } catch (err) {
+    throw new Error(err.message);
   }
+}
+
+public async signIn(params: any) {
+  try {
+    params.email = params.email.trim();
+
+    // Check if user exists with the provided email
+    const user = await Owner.findOne({ where: { email: params.email } });
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Compare the provided password with the stored hashed password
+    const isPasswordValid = await appUtils.comparePassword(params.password, user.password);
+    if (!isPasswordValid) {
+      throw new Error('Wrong password');
+    }
+
+    // Sign in successful
+    let token = await helperFunction.generateAuthToken(user, '365d')
+    return { message: 'Sign in successful!', userDetail: {name: user.name, email: user.email, token} };
+  } catch (err) {
+    throw new Error(err.message);
+  }
+}
+
 
   public async getOwner(ownerId) {
     try {

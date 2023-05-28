@@ -3,6 +3,7 @@ import { msg } from "../utils/message";
 import jwt from 'jsonwebtoken';
 import { adminModel } from '../models/admin'
 import { userModel } from '../models/user';
+import { legalServices } from '../models/legalServicesModel';
 
 export const validateAdminToken = async (req, res, next) => {
 
@@ -10,7 +11,6 @@ export const validateAdminToken = async (req, res, next) => {
 
     try {
         if (!req.headers.authorization) {
-
             throw new Error(msg.TOKEN_MISSING);
         }
         const token = req.headers.authorization;
@@ -30,19 +30,13 @@ export const validateAdminToken = async (req, res, next) => {
 
         req.user = payload;
 
-        let isUserExist = await adminModel.findOne(req.user)
+        let isUserExist = await legalServices.findOne(req.user)
         if (!isUserExist) {
-
             response.status = 401;
-
             response.message = "User has been deleted please contact admin"
-
             return res.status(response.status).send(response);
-
         }
-
         return next();
-
     } catch (error) {
 
         response.message = error.message;

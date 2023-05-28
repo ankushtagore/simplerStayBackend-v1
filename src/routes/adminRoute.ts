@@ -1,10 +1,11 @@
-// import express from "express";
+import express from "express";
 // import { subAdminList } from "../apiSchema/subAdminSchema";
 
 // import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
-// import * as auth from "../middleware/auth";
+import * as auth from "../middleware/auth";
 
 import * as OnboardingController from "../controllers/onboarding";
+
 // import * as ContentManagementController from "../controllers/contentManagementController";
 // import * as AdminProfileController from "../controllers/adminProfileController";
 // import { AdminQuestionController } from "../controllers/adminQuestionController";
@@ -91,7 +92,7 @@ adminRoute.put("/setNewPassword",
 // adminRoute.get("/viewGif", auth.validateAdminToken, joiSchemaValidation.validateQueryParams(viewGif), contentManagementController.viewGif);
 // adminRoute.put("/activeSoberCount", auth.validateAdminToken, joiSchemaValidation.validateQueryParams(activeSoberCount), contentManagementController.activeSoberCount);
 
-// export default adminRoute;
+export default adminRoute;
 
 
 
