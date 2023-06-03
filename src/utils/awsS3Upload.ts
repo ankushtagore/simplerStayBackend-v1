@@ -103,7 +103,6 @@ const deleteFileAWS = (key, isPrivate = false) => {
             reject(err)
         }
     });
-
 }
 
 module.exports = {
