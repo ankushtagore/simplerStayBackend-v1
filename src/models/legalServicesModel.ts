@@ -9,30 +9,30 @@ export const legalServices:any = sequelize.define('legal_services', {
     primaryKey: true,
     autoIncrement: true,
   },
-  // property_id: {
-  //   type: DataTypes.INTEGER,
-  //   references: {
-  //     model: 'properties',
-  //     key: 'id',
-  //   },
-  //   onDelete: 'CASCADE',
-  // },
-  // owner_id: {
-  //   type: DataTypes.INTEGER,
-  //   references: {
-  //     model: 'owners',
-  //     key: 'id',
-  //   },
-  //   onDelete: 'CASCADE',
-  // },
-  // tenant_id: {
-  //   type: DataTypes.INTEGER,
-  //   references: {
-  //     model: 'tenants',
-  //     key: 'id',
-  //   },
-  //   onDelete: 'CASCADE',
-  // },
+  property_id: {
+    type: DataTypes.INTEGER,
+    references: {
+      model: 'properties',
+      key: 'id',
+    },
+    onDelete: 'CASCADE',
+  },
+  owner_id: {
+    type: DataTypes.INTEGER,
+    references: {
+      model: 'owners',
+      key: 'id',
+    },
+    onDelete: 'CASCADE',
+  },
+  tenant_id: {
+    type: DataTypes.INTEGER,
+    references: {
+      model: 'tenants',
+      key: 'id',
+    },
+    onDelete: 'CASCADE',
+  },
   description: {
     type: DataTypes.TEXT,
     allowNull: true,
@@ -72,13 +72,9 @@ export const legalServices:any = sequelize.define('legal_services', {
 
 // Export the LegalServices model
 
-legalServices.sync({ alter: false }).then(async () => {
+legalServices.sync({ alter: true }).then(async () => {
     console.log('LegalServices model synchronized with the database.');
   
-    // Start your application logic here
-    // Example: Retrieve all legal_services records
-    // const legalServices = await LegalServices.findAll();
-    // console.log('Legal services:', legalServices);
   }).catch((error) => {
     console.error('Error synchronizing LegalServices model:', error);
   });

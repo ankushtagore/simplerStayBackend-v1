@@ -9,12 +9,12 @@ export const Payment:any = sequelize.define('payments', {
     autoIncrement: true
   },
   amount: {
-    type: DataTypes.DECIMAL(10, 2),
+    type: DataTypes.DECIMAL(),
     allowNull: false
   },
   payment_date: {
     type: DataTypes.DATE,
-    allowNull: false
+    allowNull: true
   },
   description: {
     type: DataTypes.TEXT
@@ -29,41 +29,37 @@ export const Payment:any = sequelize.define('payments', {
   payment_mode: {
     type: DataTypes.ENUM('0', '1', '2')
   },
-  // property_id: {
-  //   type: DataTypes.INTEGER,
-  //   allowNull: false,
-  //   references: {
-  //     model: 'properties',
-  //     key: 'id'
-  //   },
-  //   onDelete: 'CASCADE'
-  // },
-  // tenant_id: {
-  //   type: DataTypes.INTEGER,
-  //   allowNull: false,
-  //   references: {
-  //     model: 'tenants',
-  //     key: 'id'
-  //   },
-  //   onDelete: 'CASCADE'
-  // },
-  // owner_id: {
-  //   type: DataTypes.INTEGER,
-  //   allowNull: false,
-  //   references: {
-  //     model: 'owners',
-  //     key: 'id'
-  //   },
-  //   onDelete: 'CASCADE'
-  // },
-  created_at: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW
+  property_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'properties',
+      key: 'id'
+    },
+    onDelete: 'CASCADE'
   },
-  updated_at: {
-    type: DataTypes.DATE
-  }
+  tenant_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'tenants',
+      key: 'id'
+    },
+    onDelete: 'CASCADE'
+  },
+  owner_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'owners',
+      key: 'id'
+    },
+    onDelete: 'CASCADE'
+  },
 }, {
   tableName: 'payments',
+});
+
+Payment.sync({ alter: true }).then(async () => {
 });
 

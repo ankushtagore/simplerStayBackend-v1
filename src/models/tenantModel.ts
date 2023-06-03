@@ -9,7 +9,7 @@ export const Tenant: any = sequelize.define('tenants', {
     allowNull: false,
   },
   name: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(30),
     allowNull: false,
   },
   email: {
@@ -23,11 +23,10 @@ export const Tenant: any = sequelize.define('tenants', {
   address: {
     type: DataTypes.STRING(40),
     allowNull: false,
-
   },
   occupation: {
     type: DataTypes.STRING(20),
-    allowNull: false,
+    allowNull: true,
   },
   aadhar: {
     type: DataTypes.STRING(20),
@@ -64,21 +63,11 @@ export const Tenant: any = sequelize.define('tenants', {
     type: DataTypes.INTEGER,
     defaultValue: 1,
   },
-  created_at: {
-    type: DataTypes.DATEONLY,
-    defaultValue: DataTypes.NOW,
-  },
-  updated_at: {
-    type: DataTypes.DATEONLY,
-    defaultValue: DataTypes.NOW,
-  },
 }, 
 {
     tableName: "tenants",
 }
 );
 
-module.exports = Tenant;
-
-Tenant.sync({ alter: false }).then(async () => {
+Tenant.sync({ alter: true }).then(async () => {
 });

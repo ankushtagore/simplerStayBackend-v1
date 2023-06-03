@@ -49,6 +49,10 @@ export const Property:any = sequelize.define('properties', {
     type: DataTypes.INTEGER,
     allowNull: true,
   },
+  property_type: { // 0 === "House, villa, flat", 1=== PG, 2 === Shops
+    type: DataTypes.INTEGER,
+    allowNull: true, 
+  },
   area: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
@@ -81,14 +85,7 @@ export const Property:any = sequelize.define('properties', {
     allowNull: true,
     defaultValue: 1,
   },
-  created_at: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
-  },
-  updated_at: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
-  },
+
 }, {
   tableName: 'properties',
 });

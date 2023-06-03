@@ -1,17 +1,16 @@
 import express from "express";
-const tenantRoute = express.Router();
 import * as auth from "../middleware/auth";
+import {TenantController} from "./../controllers/tenantController"
+const tenantRoute = express.Router();
 
-import * as TenantController from "./../controllers/tenantController"
-// import userRoute from "./userRoute";
-
-const tenantController = new TenantController.TenantController();
+const tenantController = new TenantController();
 
 
-tenantRoute.get('/allTenant',auth.validateAdminToken, tenantController.getAllTenants);
-tenantRoute.get('/tenant/:id',auth.validateAdminToken, tenantController.getTenantById);
-tenantRoute.post('/addTenant', tenantController.createTenant);
-tenantRoute.put('/updateTenant/:id',auth.validateAdminToken, tenantController.updateTenant);
-tenantRoute.delete('deleteTenant/:id',auth.validateAdminToken, tenantController.deleteTenant);
+    tenantRoute.post("/tenants",  tenantController.createTenant);
+    tenantRoute.get("/tenants", auth.validateAdminToken,  tenantController.getAllTenants);
+    tenantRoute.get("/tenants/:id",  tenantController.getTenantById);
+    tenantRoute.put("/tenants/:id", tenantController.updateTenant);
+    tenantRoute.delete("/tenants/:id", auth.validateAdminToken,  tenantController.deleteTenant);
+
 
 export default tenantRoute;

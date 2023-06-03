@@ -2,7 +2,7 @@ import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
 
 export const Owner: any = sequelize.define('owners', {
-  owner_id: {
+  id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true,
@@ -47,7 +47,7 @@ aadhar: {
   status: {
     type: DataTypes.INTEGER,
     allowNull: true,
-    defaultValue: 1,
+    defaultValue: 1, //active = 1, inactive = 0
   },
 }, {
   tableName: 'owners',

@@ -1,59 +1,65 @@
-import { Tenant } from "../models/tenantModel";
+import { Tenant } from "../models/tenantModel"; // Import the Tenant model
+import * as appUtils from "../utils/appUtils"
 
+// Create a service for handling CRUD operations on the Tenant model
 export class TenantService {
-  public async createTenant(tenantData) {
+  // Create a new tenant
+  public async createTenant(data: any) {
     try {
-      const tenant = await Tenant.create(tenantData);
+      const tenant = await Tenant.create(data);
       return tenant;
     } catch (error) {
-      throw new Error('Failed to create tenant');
+      throw new Error(error);
     }
   }
 
-  public async getTenant(tenantId) {
-    try {
-      const tenant = await Tenant.findByPk(tenantId);
-      if (!tenant) {
-        throw new Error('Tenant not found');
-      }
-      return tenant;
-    } catch (error) {
-      throw new Error('Failed to fetch tenant');
-    }
-  }
-
+  // Get all tenants
   public async getAllTenants() {
     try {
       const tenants = await Tenant.findAll();
       return tenants;
     } catch (error) {
-      throw new Error('Failed to fetch tenants');
+      throw new Error("Failed to fetch tenants");
     }
   }
 
-  public async updateTenant(tenantId, tenantData) {
+  // Get a specific tenant by ID
+  public async getTenantById(id: number) {
     try {
-      const tenant = await Tenant.findByPk(tenantId);
+      const tenant = await Tenant.findByPk(id);
       if (!tenant) {
-        throw new Error('Tenant not found');
+        throw new Error("Tenant not found");
       }
-      await tenant.update(tenantData);
       return tenant;
     } catch (error) {
-      throw new Error('Failed to update tenant');
+      throw new Error("Failed to fetch tenant");
     }
   }
 
-  public async deleteTenant(tenantId) {
+  // Update a tenant
+  public async updateTenant(id: number, data: any) {
     try {
-      const tenant = await Tenant.findByPk(tenantId);
+      const tenant = await Tenant.findByPk(id);
       if (!tenant) {
-        throw new Error('Tenant not found');
+        throw new Error("Tenant not found");
+      }
+      await tenant.update(data);
+      return tenant;
+    } catch (error) {
+      throw new Error("Failed to update tenant");
+    }
+  }
+
+  // Delete a tenant
+  public async deleteTenant(id: number) {
+    try {
+      const tenant = await Tenant.findByPk(id);
+      if (!tenant) {
+        throw new Error("Tenant not found");
       }
       await tenant.destroy();
-      return { message: 'Tenant deleted successfully' };
     } catch (error) {
-      throw new Error('Failed to delete tenant');
+      throw new Error("Failed to delete tenant");
     }
   }
 }
