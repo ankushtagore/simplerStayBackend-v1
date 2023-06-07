@@ -53,4 +53,15 @@ export class PropertyController {
       res.status(500).json({ error: error.message });
     }
   }
+
+public async  getPropertiesByOwnerId(req, res) {
+    try {
+      const ownerId = req.params.ownerId;
+      const properties = await propertyService.findPropertiesByOwnerId(ownerId);
+      res.json(properties);
+    } catch (error) {
+      console.error('Error:', error);
+      res.status(500).json({ error: error.message});
+    }
+  }
 }

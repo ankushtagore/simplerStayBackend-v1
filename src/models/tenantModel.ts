@@ -8,6 +8,10 @@ export const Tenant: any = sequelize.define('tenants', {
     autoIncrement: true,
     allowNull: false,
   },
+  password: {
+    type: DataTypes.STRING(80),
+    allowNull: true,
+},
   name: {
     type: DataTypes.STRING(30),
     allowNull: false,
@@ -21,7 +25,7 @@ export const Tenant: any = sequelize.define('tenants', {
     allowNull: false,
   },
   address: {
-    type: DataTypes.STRING(40),
+    type: DataTypes.STRING(100),
     allowNull: false,
   },
   occupation: {

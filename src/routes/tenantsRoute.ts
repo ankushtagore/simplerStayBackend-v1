@@ -5,7 +5,7 @@ const tenantRoute = express.Router();
 
 const tenantController = new TenantController();
 
-
+    tenantRoute.post("/signin",  tenantController.signIn);
     tenantRoute.post("/tenants",  tenantController.createTenant);
     tenantRoute.get("/tenants", auth.validateAdminToken,  tenantController.getAllTenants);
     tenantRoute.get("/tenants/:id",  tenantController.getTenantById);
