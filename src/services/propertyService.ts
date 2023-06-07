@@ -56,4 +56,20 @@ export class PropertyService {
       throw new Error('Failed to delete property');
     }
   }
+
+public async  findPropertiesByOwnerId(ownerId) {
+  try {
+    const properties = await Property.findAll({
+      where: {
+        owner_id: ownerId,
+      },
+    });
+
+    return properties;
+  } catch (error) {
+    console.error('Error finding properties:', error);
+    throw error;
+  }
+}
+
 }

@@ -1,5 +1,8 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
+import { Owner } from "./ownerModel";
+import { Tenant } from "./tenantModel";
+import { Property } from "./propertyModel";
 
 
 export const Payment:any = sequelize.define('payments', {
@@ -33,7 +36,7 @@ export const Payment:any = sequelize.define('payments', {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
-      model: 'properties',
+      model: Property,
       key: 'id'
     },
     onDelete: 'CASCADE'
@@ -42,7 +45,7 @@ export const Payment:any = sequelize.define('payments', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'tenants',
+      model: Tenant,
       key: 'id'
     },
     onDelete: 'CASCADE'
@@ -51,7 +54,7 @@ export const Payment:any = sequelize.define('payments', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'owners',
+      model: Owner,
       key: 'id'
     },
     onDelete: 'CASCADE'

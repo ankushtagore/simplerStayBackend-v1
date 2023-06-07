@@ -1,6 +1,10 @@
 
 import { sequelize } from "../connection";
 const { DataTypes } = require('sequelize');
+import {Tenant} from "./tenantModel"
+import { Property } from "./propertyModel";
+import { Owner } from "./ownerModel";
+
 
 const OwnerTenantMapping = sequelize.define('OwnerTenantMapping', {
   id: {
@@ -12,7 +16,7 @@ const OwnerTenantMapping = sequelize.define('OwnerTenantMapping', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'owners',
+      model: Owner,
       key: 'id',
     },
   },
@@ -20,7 +24,7 @@ const OwnerTenantMapping = sequelize.define('OwnerTenantMapping', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'tenants',
+      model: Tenant,
       key: 'id',
     },
   },
@@ -28,7 +32,7 @@ const OwnerTenantMapping = sequelize.define('OwnerTenantMapping', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'properties',
+      model: Property,
       key: 'id',
     },
   },

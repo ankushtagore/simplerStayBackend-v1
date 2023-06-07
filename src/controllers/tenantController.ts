@@ -4,9 +4,20 @@ const tenantService = new TenantService();
 
 export class TenantController {
 
+  public async signIn (req, res) {
+    try {
+      const { email, password } = req.body;
+  
+      const result = await tenantService.signIn (req.body);
+      return res.status(200).json(result);
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
+    }
+  };
+
   public createTenant = async (req: any, res: any) => {
     try {
-      const tenant = await tenantService.createTenant(req.body);
+      const tenant = await tenantService.signUp(req.body);
       res.status(201).json(tenant);
     } catch (error) {
       res.status(error.statusCode || 500).json({ error: error.message });

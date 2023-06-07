@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
+import {Owner} from "./ownerModel"
 
 export const Property:any = sequelize.define('properties', {
   id: {
@@ -72,14 +73,14 @@ export const Property:any = sequelize.define('properties', {
   images: {
     type: DataTypes.JSONB,
   },
-  // owner_id: {
-  //   type: DataTypes.INTEGER,
-  //   allowNull: true,
-  //   references: {
-  //     model: 'Owner',
-  //     key: 'id',
-  //   },
-  // },
+  owner_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: Owner,
+      key: 'id',
+    },
+  },
   status: {
     type: DataTypes.SMALLINT,
     allowNull: true,
@@ -91,7 +92,7 @@ export const Property:any = sequelize.define('properties', {
 });
 
 
-
 Property.sync({ alter: true }).then(async () => {
 });
 
+Property.belongsTo(Owner, { foreignKey: 'owner_id', targetKey: 'id', as: 'owner' });

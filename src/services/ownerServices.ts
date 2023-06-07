@@ -36,6 +36,7 @@ public async signIn(params: any) {
     if (!user) {
       throw new Error('User not found');
     }
+    console.log('params-------------', params.password, user)
 
     // Compare the provided password with the stored hashed password
     const isPasswordValid = await appUtils.comparePassword(params.password, user.password);
