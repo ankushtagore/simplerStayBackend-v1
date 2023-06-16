@@ -1,1 +1,0 @@
-{"version":3,"file":"meetingSchema.js","sourceRoot":"","sources":["../../src/apiSchema/meetingSchema.ts"],"names":[],"mappings":";;;;;;AACA,8CAAsB;AAET,QAAA,aAAa,GAAG,aAAG,CAAC,MAAM,CAAC;IACpC,EAAE,EAAE,aAAG,CAAC,MAAM,EAAE,CAAC,QAAQ,EAAE;IAC3B,IAAI,EAAE,aAAG,CAAC,MAAM,EAAE,CAAC,KAAK,CAAC,CAAC,EAAE,CAAC,EAAE,CAAC,CAAC,CAAC,QAAQ,EAAE;CAC/C,CAAC,CAAA"}
