@@ -7,7 +7,7 @@ const tenantController = new TenantController();
 
     tenantRoute.post("/signin",  tenantController.signIn);
     tenantRoute.post("/tenants",  tenantController.createTenant);
-    tenantRoute.get("/tenants", auth.validateAdminToken,  tenantController.getAllTenants);
+    tenantRoute.get("/tenants", tenantController.getAllTenants);
     tenantRoute.get("/tenants/:id",  tenantController.getTenantById);
     tenantRoute.put("/tenants/:id", tenantController.updateTenant);
     tenantRoute.delete("/tenants/:id", auth.validateAdminToken,  tenantController.deleteTenant);

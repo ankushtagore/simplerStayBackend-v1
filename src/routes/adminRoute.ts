@@ -29,35 +29,6 @@ adminRoute.put("/setNewPassword",
    onboardingController.setNewPassword
 );
 
-// /* admin profile */
-// adminRoute.get("/viewProfile", auth.validateAdminToken, adminProfileController.viewProfile);
-// adminRoute.put("/updateProfile", auth.validateAdminToken, adminProfileController.updateProfile);
-// /* content management */
-
-
-
-
-
-
-
-
-
-// adminRoute.put("/privacyPolicy", auth.validateAdminToken, contentManagementController.privacyPolicy);
-// adminRoute.get("/getPrivacyPolicy", auth.validateAdminToken, contentManagementController.getPrivacyPolicy);
-// adminRoute.delete("/deletePrivacyPolicy", auth.validateAdminToken, contentManagementController.deletePrivacyPolicy);
-
-// adminRoute.put("/aboutUs", auth.validateAdminToken, contentManagementController.aboutUs);
-// adminRoute.get("/getAboutUs", auth.validateAdminToken, contentManagementController.getAboutUs);
-// adminRoute.delete("/deleteAboutUs", auth.validateAdminToken, contentManagementController.deleteAboutUs);
-
-// adminRoute.put("/termAndCondition", auth.validateAdminToken, contentManagementController.termAndCondition);
-// adminRoute.get("/getTermAndCondition", auth.validateAdminToken, contentManagementController.getTermAndCondition);
-// adminRoute.delete("/deleteTermAndCondition", auth.validateAdminToken, contentManagementController.deleteTermsAndCondition);
-
-// adminRoute.put("/soberDayQuote", auth.validateAdminToken, contentManagementController.soberDayQuotes);
-// adminRoute.get("/getSoberDayQuote", auth.validateAdminToken, contentManagementController.getSoberDaysQuote);
-// adminRoute.delete("/deleteSoberDayQuote", auth.validateAdminToken, contentManagementController.deleteSoberDayQuote);
-
 // /* sub-admin */
 
 // adminRoute.post("/subAdmin", auth.validateAdminToken, onboardingController.addSubadmin)

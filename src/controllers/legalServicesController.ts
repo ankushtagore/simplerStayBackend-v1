@@ -1,4 +1,7 @@
 const LegalServices = require('../path/to/your/LegalServices/model');
+const express = require('express')
+const router = express.Router();
+
 
 
 // Get all legal services
