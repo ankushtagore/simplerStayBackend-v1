@@ -53,6 +53,7 @@ export const Property:any = sequelize.define('properties', {
   property_type: { // 0 === "House, villa, flat", 1=== PG, 2 === Shops
     type: DataTypes.INTEGER,
     allowNull: true, 
+    comment: '0: House, 1: PG, 2: Shop, 3: Other', // Comment explaining property types
   },
   area: {
     type: DataTypes.DECIMAL(10, 2),
