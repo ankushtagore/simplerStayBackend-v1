@@ -1,10 +1,9 @@
-import { Request, Response } from "express";
-import MaintenanceService from "../services/maintenanceService";
+import {MaintenanceService} from "./../services/maintenanceService"
 
 const maintenanceService = new MaintenanceService();
 
 export class MaintenanceController {
-  public async createMaintenance(req: Request, res: Response) {
+  public async createMaintenance(req,res) {
     try {
       // Extract maintenance data from the request body
       const maintenanceData = req.body;
@@ -18,7 +17,7 @@ export class MaintenanceController {
     }
   }
 
-  public async getMaintenance(req: Request, res: Response) {
+  public async getMaintenance(req,res) {
     try {
       const { id } = req.params;
 
@@ -31,7 +30,7 @@ export class MaintenanceController {
     }
   }
 
-  public async updateMaintenance(req: Request, res: Response) {
+  public async updateMaintenance(req,res) {
     try {
       const { id } = req.params;
       const maintenanceData = req.body;
@@ -45,7 +44,7 @@ export class MaintenanceController {
     }
   }
 
-  public async getAllMaintenances(req: Request, res: Response) {
+  public async getAllMaintenances(req,res) {
     try {
       // Get all maintenances using the service
       const maintenances = await maintenanceService.getAllMaintenances();
@@ -56,7 +55,7 @@ export class MaintenanceController {
     }
   }
 
-  public async deleteMaintenance(req: Request, res: Response) {
+  public async deleteMaintenance(req,res) {
     try {
       const { id } = req.params;
 

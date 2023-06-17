@@ -1,7 +1,7 @@
 import { Maintenance } from "../models/maintenanceModel";
 
-export default class MaintenanceService {
-  public async createMaintenance(maintenanceData: any) {
+export class MaintenanceService {
+  public async createMaintenance(maintenanceData) {
     try {
       const maintenance = await Maintenance.create(maintenanceData);
       return maintenance;
@@ -10,7 +10,7 @@ export default class MaintenanceService {
     }
   }
 
-  public async getMaintenance(maintenanceId: number) {
+  public async getMaintenance(maintenanceId) {
     try {
       const maintenance = await Maintenance.findByPk(maintenanceId);
       if (!maintenance) {
@@ -22,7 +22,7 @@ export default class MaintenanceService {
     }
   }
 
-  public async updateMaintenance(maintenanceId: number, maintenanceData: any) {
+  public async updateMaintenance(maintenanceId, maintenanceData: any) {
     try {
       const maintenance = await Maintenance.findByPk(maintenanceId);
       if (!maintenance) {
@@ -44,7 +44,7 @@ export default class MaintenanceService {
     }
   }
 
-  public async deleteMaintenance(maintenanceId: number) {
+  public async deleteMaintenance(maintenanceId) {
     try {
       const maintenance = await Maintenance.findByPk(maintenanceId);
       if (!maintenance) {
@@ -54,5 +54,6 @@ export default class MaintenanceService {
     } catch (error) {
       throw new Error("Failed to delete maintenance");
     }
-  }
+  }ls
+  
 }
