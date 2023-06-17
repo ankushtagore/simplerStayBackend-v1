@@ -1,6 +1,6 @@
 import { Maintenance } from "../models/maintenanceModel";
 
-export class MaintenanceService {
+export default class MaintenanceService {
   public async createMaintenance(maintenanceData: any) {
     try {
       const maintenance = await Maintenance.create(maintenanceData);
