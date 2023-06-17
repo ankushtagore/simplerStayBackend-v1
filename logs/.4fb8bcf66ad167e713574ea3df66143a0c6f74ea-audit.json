@@ -39,6 +39,11 @@
             "date": 1686892590813,
             "name": "logs/starter-2023-06-16.log",
             "hash": "ee0774b627a606c558e8d1a6d4057dfa7b62ec11cc5e37bf653a55361fd12a17"
+        },
+        {
+            "date": 1686944360566,
+            "name": "logs/starter-2023-06-17.log",
+            "hash": "90508afcfd07881b4775f5a12f6aa016e2c3814ed73a07892655ca6fe0b9685f"
         }
     ],
     "hashType": "sha256"
