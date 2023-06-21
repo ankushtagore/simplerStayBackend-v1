@@ -9,15 +9,15 @@ export const Tenant: any = sequelize.define('tenants', {
     allowNull: false,
   },
   password: {
-    type: DataTypes.STRING(80),
+    type: DataTypes.STRING(300),
     allowNull: true,
 },
   name: {
-    type: DataTypes.STRING(30),
+    type: DataTypes.STRING(100),
     allowNull: false,
   },
   email: {
-    type: DataTypes.STRING(30),
+    type: DataTypes.STRING(100),
     allowNull: false,
   },
   phone_number: {
@@ -25,15 +25,15 @@ export const Tenant: any = sequelize.define('tenants', {
     allowNull: false,
   },
   address: {
-    type: DataTypes.STRING(100),
+    type: DataTypes.STRING(1000),
     allowNull: false,
   },
   occupation: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(100),
     allowNull: true,
   },
   aadhar: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(50),
     allowNull: true,
   },
   monthly_rent: {
@@ -51,16 +51,16 @@ export const Tenant: any = sequelize.define('tenants', {
 
   },
   lease_term: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(200),
     allowNull: true,
 
   },
   emergency_contact_name: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(200),
     allowNull: true,
   },
   emergency_contact_phone: {
-    type: DataTypes.STRING(15),
+    type: DataTypes.STRING(150),
     allowNull: true,
   },
   status: {
