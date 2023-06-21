@@ -1,5 +1,5 @@
-
 import {MaintenanceService} from '../services/maintainService';
+
 const maintenanceService = new MaintenanceService();
 
 export class MaintenanceController {
