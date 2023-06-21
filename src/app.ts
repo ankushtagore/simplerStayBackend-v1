@@ -48,7 +48,7 @@ AppLogger.configureLogger();
 
 // welcome route for bluetango 
 app.get('/', (req, res) => {
-  res.send("<center><p><b>Welcome to SoberApp!</b></p></center>");
+  res.send("<center><p><b>Welcome to Rentara!</b></p></center>");
 });
 // basic route for check server is working properly
 app.get('/api', (req, res) => {
@@ -57,7 +57,7 @@ app.get('/api', (req, res) => {
 
 
 //setup swagger for documentation
-app.use(`${process.env.ROUTE_PREFIX}/api`, swaggerUi.serve, swaggerUi.setup(swaggerDocument, { swaggerOptions: { docExpansion: "none" } }));
+app.use(`${process.env.ROUTE_PREFIX}/api/swagger`, swaggerUi.serve, swaggerUi.setup(swaggerDocument, { swaggerOptions: { docExpansion: "none" } }));
 
 if (!fs.existsSync(path.join(__dirname, 'uploads'))) {
   fs.mkdirSync(path.join(__dirname, 'uploads'))

@@ -1,4 +1,4 @@
-import {MaintenanceService} from "./../services/maintenanceService"
+import {MaintenanceService} from '../services/maintenanceService'
 
 const maintenanceService = new MaintenanceService();
 
