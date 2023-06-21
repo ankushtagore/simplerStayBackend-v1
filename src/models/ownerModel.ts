@@ -8,24 +8,24 @@ export const Owner: any = sequelize.define('owners', {
     autoIncrement: true,
   },
   name: {
-    type: DataTypes.STRING(50),
+    type: DataTypes.STRING(100),
     allowNull: false,
   },
   email: {
-    type: DataTypes.STRING(60),
+    type: DataTypes.STRING(300),
     allowNull: false,
     unique: true,
   },
   phone_number: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(30),
     allowNull: true,
   },
   password: {
-    type: DataTypes.STRING(40),
+    type: DataTypes.STRING(200),
     allowNull: true,
 },
 aadhar: {
-  type: DataTypes.STRING(20),
+  type: DataTypes.STRING(100),
   allowNull: true,
 },
   address: {
@@ -33,15 +33,15 @@ aadhar: {
     allowNull: true,
   },
   city: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(100),
     allowNull: true,
   },
   state: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(100),
     allowNull: true,
   },
   zip_code: {
-    type: DataTypes.STRING(10),
+    type: DataTypes.STRING(100),
     allowNull: true,
   },
   status: {

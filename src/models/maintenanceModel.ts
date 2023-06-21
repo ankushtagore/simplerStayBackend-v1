@@ -39,7 +39,7 @@ export const Maintenance:any = sequelize.define('maintenances', {
     allowNull: false
   },
   sender_type: {
-    type: DataTypes.STRING(10),
+    type: DataTypes.STRING(1000),
     allowNull: false,
     validate: {
       isIn: [['tenants', 'owners']]
