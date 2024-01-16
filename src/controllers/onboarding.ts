@@ -13,6 +13,7 @@ export class OnboardingController {
         * @param res 
     */
     public async login(req: any, res: any) {
+        console.log(req)
         try {
             const responseFromService = await onboardingService.signIn(req);
             appUtils.successRes(res, responseFromService, msg.LOGIN);

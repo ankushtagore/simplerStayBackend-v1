@@ -6,11 +6,11 @@ import { OwnerController } from "../controllers/ownerController";
 
 const ownerController = new OwnerController();
 
-ownerRoute.post("/createOwner", ownerController.createOwner);
+ownerRoute.post("/owner", ownerController.createOwner);
 ownerRoute.get("/owner/:id", auth.validateUserToken, ownerController.getOwner);
-ownerRoute.put("/updateOwner/:id", auth.validateUserToken, ownerController.updateOwner);
-ownerRoute.get("/allOwners", auth.validateUserToken, ownerController.getAllOwners);
-ownerRoute.delete('deleteTenant/:id',auth.validateUserToken, ownerController.deleteOwner);
+ownerRoute.put("/owner/:id", auth.validateUserToken, ownerController.updateOwner);
+ownerRoute.get("/owners", auth.validateUserToken, ownerController.getAllOwners);
+ownerRoute.delete('owner/:id',auth.validateUserToken, ownerController.deleteOwner);
 ownerRoute.post("/signin", ownerController.signIn);
 
 

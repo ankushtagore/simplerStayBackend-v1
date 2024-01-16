@@ -50,6 +50,8 @@ export const validateAdminToken = async (req, res, next) => {
 
 export const validateUserToken = async (req, res, next) => {
 
+    return
+
     let response = { ...constants.defaultServerResponse };
     try {
         if (!req.headers.authorization) {
