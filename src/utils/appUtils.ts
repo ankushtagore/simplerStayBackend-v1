@@ -103,6 +103,34 @@ export const tConvertAMPMAbbrevation = (time) => {
     return time.join(''); // return adjusted time or original string
 }
 
+export const camelCaseToSnakeCaseMiddleware = (req, res, next) => {
+    if (req.body) {
+        req.body = convertCamelCaseToSnakeCase(req.body);
+    }
+    next();
+};
+
+export const convertCamelCaseToSnakeCase = (obj) => {
+    if (typeof obj !== 'object' || obj === null) {
+        return obj;
+    }
+
+    if (Array.isArray(obj)) {
+        return obj.map(convertCamelCaseToSnakeCase);
+    }
+
+    const snakeCaseObj = {};
+    for (const key in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            const value = obj[key];
+            const snakeCaseKey = key.replace(/[A-Z]/g, match => `_${match.toLowerCase()}`);
+            snakeCaseObj[snakeCaseKey] = convertCamelCaseToSnakeCase(value);
+        }
+    }
+    return snakeCaseObj;
+};
+
+
 
 
 

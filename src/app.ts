@@ -11,6 +11,7 @@ const path = require("path");
 const fs = require("fs");
 import { AppLogger } from "./utils/app-logger";
 import { sequelize } from "./connection";
+import { camelCaseToSnakeCaseMiddleware } from "./utils/appUtils";
 
 const options: cors.CorsOptions = {
   allowedHeaders: [
@@ -22,6 +23,7 @@ const options: cors.CorsOptions = {
     'X-Access-Token',
     'Authorization',
     'authorization'
+
   ],
   credentials: true,
   methods: 'GET,HEAD,OPTIONS,PUT,PATCH,POST,DELETE',
@@ -55,6 +57,8 @@ app.get('/api', (req, res) => {
   res.send("<center><p><b>Server is working properly!</b></p></center>");
 });
 
+//middleware to convert camelcase to snakecase
+app.use(camelCaseToSnakeCaseMiddleware);
 
 //setup swagger for documentation
 app.use(`${process.env.ROUTE_PREFIX}/api/swagger`, swaggerUi.serve, swaggerUi.setup(swaggerDocument, { swaggerOptions: { docExpansion: "none" } }));

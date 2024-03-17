@@ -4,7 +4,6 @@ import { Owner } from "./ownerModel";
 import { Tenant } from "./tenantModel";
 import { Property } from "./propertyModel";
 
-
 export const Payment:any = sequelize.define('payments', {
   id: {
     type: DataTypes.INTEGER,
@@ -30,7 +29,7 @@ export const Payment:any = sequelize.define('payments', {
     defaultValue: 'unpaid'
   },
   payment_mode: {
-    type: DataTypes.ENUM('0', '1', '2')
+    type: DataTypes.ENUM('online', 'offline')
   },
   property_id: {
     type: DataTypes.INTEGER,

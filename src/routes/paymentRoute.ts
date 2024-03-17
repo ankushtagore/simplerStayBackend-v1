@@ -5,10 +5,11 @@ import * as auth from "../middleware/auth";
 const paymentRoute = express.Router();
 const paymentController = new PaymentController();
 
-paymentRoute.post("/createPayment", paymentController.createPayment);
+paymentRoute.post("/payment", paymentController.createPayment);
 paymentRoute.get("/payment/:id", auth.validateUserToken, paymentController.getPayment);
+paymentRoute.get("/payment-property/:id", auth.validateUserToken, paymentController.getPaymentsByPropertyId);
 paymentRoute.put("/updatePayment/:id", auth.validateUserToken, paymentController.updatePayment);
-paymentRoute.get("/allPayments", auth.validateUserToken, paymentController.getAllPayments);
-paymentRoute.delete("/deletePayment/:id", auth.validateUserToken, paymentController.deletePayment);
+paymentRoute.get("/payments", auth.validateUserToken, paymentController.getAllPayments);
+paymentRoute.delete("/payment/:id", auth.validateUserToken, paymentController.deletePayment);
 
 export default paymentRoute;

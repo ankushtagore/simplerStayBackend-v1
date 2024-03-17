@@ -25,6 +25,17 @@ export class PaymentController {
     }
   }
 
+  public async getPaymentsByPropertyId(req:Request, res:Response){
+   try {
+      const propertyId = parseInt(req.params.id);
+      const payment = await paymentService.getPaymentsByPropertyId(propertyId);
+      res.json(payment);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+};
+
+
   public async getAllPayments(req: Request, res: Response) {
     try {
       const payments = await paymentService.getAllPayments();

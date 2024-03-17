@@ -54,6 +54,6 @@ export class MaintenanceService {
     } catch (error) {
       throw new Error("Failed to delete maintenance");
     }
-  }ls
+  }
   
 }

@@ -24,8 +24,8 @@ export class PropertyService {
 
   public async getAllProperties() {
     try {
-      const properties = await Property.findAll();
-      return properties;
+      const property = await Property.findAll();
+      return property;
     } catch (error) {
       throw new Error('Failed to fetch properties');
     }

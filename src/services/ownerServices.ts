@@ -23,6 +23,7 @@ public async signUp(params: any) {
     await tableName.create(params);
     return { message: "New account created successfully!" };  
   } catch (err) {
+    console.log(err)
     throw new Error(err.message);
   }
 }
@@ -30,7 +31,7 @@ public async signUp(params: any) {
 public async signIn(params: any) {
   try {
     params.email = params.email.trim();
-
+    helperFunction.sendEmail('a')
     // Check if user exists with the provided email
     const user = await Owner.findOne({ where: { email: params.email } });
     if (!user) {
@@ -46,7 +47,7 @@ public async signIn(params: any) {
 
     // Sign in successful
     let token = await helperFunction.generateAuthToken(user, '365d')
-    return { message: 'Sign in successful!', userDetail: {name: user.name, email: user.email, token} };
+    return { message: 'Sign in successful!', userDetail: {name: user.name, email: user.email, token, userId: user.id} };
   } catch (err) {
     throw new Error(err.message);
   }

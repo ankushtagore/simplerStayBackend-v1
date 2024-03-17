@@ -24,6 +24,14 @@ export class TenantController {
     }
   };
 
+   public createTenantByOwner = async (req: any, res: any) => {
+    try {
+      const tenant = await tenantService.OwnerSignUpTenant(req.body);
+      res.status(201).json(tenant);
+    } catch (error) {
+      res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  };
   public getAllTenants = async (req: any, res: any) => {
     try {
       const tenants = await tenantService.getAllTenants();

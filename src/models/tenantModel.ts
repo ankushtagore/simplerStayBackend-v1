@@ -1,5 +1,7 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
+import { Owner } from "./ownerModel";
+import { Property } from "./propertyModel";
 
 export const Tenant: any = sequelize.define('tenants', {
   id: {
@@ -53,7 +55,10 @@ export const Tenant: any = sequelize.define('tenants', {
   lease_term: {
     type: DataTypes.STRING(200),
     allowNull: true,
-
+  },
+   profile_image: {
+    type: DataTypes.STRING(1000),
+    allowNull: true,
   },
   emergency_contact_name: {
     type: DataTypes.STRING(200),
@@ -63,15 +68,35 @@ export const Tenant: any = sequelize.define('tenants', {
     type: DataTypes.STRING(150),
     allowNull: true,
   },
+    owner_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: Owner, // Reference the Owner model
+      key: 'id'
+    }
+},
+  property_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: Property, // Reference the Property model
+      key: 'id'
+    }
+  },
   status: {
     type: DataTypes.INTEGER,
-    defaultValue: 1,
+    defaultValue: 1, //1 means active, 2 inactive, 3 soft deleted
   },
 }, 
 {
     tableName: "tenants",
 }
 );
+Tenant.belongsTo(Owner, { foreignKey: 'owner_id' }); // Define the association
+Tenant.belongsTo(Property, { foreignKey: 'property_id' }); // Define the association
+
+
 
 Tenant.sync({ alter: true }).then(async () => {
 });

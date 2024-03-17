@@ -6,7 +6,8 @@ export class PaymentService {
       const payment = await Payment.create(paymentData);
       return payment;
     } catch (error) {
-      throw new Error(error);
+      // Log the error or handle it as needed
+      throw new Error('Failed to create payment');
     }
   }
 
@@ -18,8 +19,19 @@ export class PaymentService {
       }
       return payment;
     } catch (error) {
+      // Log the error or handle it as needed
       throw new Error('Failed to fetch payment');
     }
+  }
+
+  public async getPaymentsByPropertyId(propertyId: number) {
+   try {
+    const payments = await Payment.findAll({ where: { property_id: propertyId } });
+    return payments
+  } catch (error) {
+    console.error(error);
+      throw new Error(error);
+  }
   }
 
   public async getAllPayments() {
@@ -27,6 +39,7 @@ export class PaymentService {
       const payments = await Payment.findAll();
       return payments;
     } catch (error) {
+      // Log the error or handle it as needed
       throw new Error('Failed to fetch payments');
     }
   }
@@ -40,6 +53,7 @@ export class PaymentService {
       await payment.update(paymentData);
       return payment;
     } catch (error) {
+      // Log the error or handle it as needed
       throw new Error('Failed to update payment');
     }
   }
@@ -53,6 +67,7 @@ export class PaymentService {
       await payment.destroy();
       return { message: 'Payment deleted successfully' };
     } catch (error) {
+      // Log the error or handle it as needed
       throw new Error('Failed to delete payment');
     }
   }
