@@ -5,25 +5,30 @@ export class AccountDetailsService {
 
   public async createAccountDetails(data) {
     try {
-      console.log("data---------", data)
+      if (data.user_type === "tenant") {
+        data.tenant_id = data.user_id
+      }
+       if (data.user_type === "owner") {
+        data.owner_id = data.user_id
+      }
       return await AccountDetails.create(data);
     } catch (error) {
       throw new Error(error.message);
     }
   }
 
-  public async getAccountDetailsByUserId(userId) {
+  public async getAccountDetailsByUserId(user_id) {
     try {
-      return await AccountDetails.findOne({ where: { userId } });
+      return await AccountDetails.findOne({ where: { user_id} });
     } catch (error) {
       throw new Error(error.message);
     }
   }
 
-  public async updateAccountDetailsByUserId(userId, data) {
+  public async updateAccountDetailsByUserId(user_id, data) {
     try {
       const [updatedRowsCount, updatedRows] = await AccountDetails.update(data, {
-        where: { userId },
+        where: { user_id },
         returning: true,
       });
       if (updatedRowsCount === 0) throw new Error('Account details not found');
@@ -33,9 +38,9 @@ export class AccountDetailsService {
     }
   }
 
-  public async deleteAccountDetailsByUserId(userId) {
+  public async deleteAccountDetailsByUserId(user_id) {
     try {
-      const deletedRowCount = await AccountDetails.destroy({ where: { userId } });
+      const deletedRowCount = await AccountDetails.destroy({ where: { user_id } });
       if (deletedRowCount === 0) throw new Error('Account details not found');
     } catch (error) {
       throw new Error(error.message);

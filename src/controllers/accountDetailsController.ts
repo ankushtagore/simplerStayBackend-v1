@@ -15,7 +15,7 @@ export class AccountDetailsController {
   public async getAccountDetailsByUserId(req, res) {
     try {
       const { userId } = req.params;
-      const accountDetails = await accountDetailsService.getAccountDetailsByUserId(userId);
+            const accountDetails = await accountDetailsService.getAccountDetailsByUserId(userId);
       if (!accountDetails) return res.status(404).json({ message: 'Account details not found' });
       res.status(200).json(accountDetails);
     } catch (error) {
