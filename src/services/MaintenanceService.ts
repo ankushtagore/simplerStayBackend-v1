@@ -6,9 +6,39 @@ export class MaintenanceService {
       const maintenance = await Maintenance.create(maintenanceData);
       return maintenance;
     } catch (error) {
-      throw new Error("Failed to create maintenance");
+      throw new Error(error.message);
     }
   }
+
+public async getMaintenanceBySenderId(propertyId, senderType, senderId) {
+  try {
+    const whereCondition = {};
+    const parameters = [
+      { key: 'property_id', value: propertyId },
+      { key: 'sender_type', value: senderType },
+      { key: 'sender_id', value: senderId }
+    ];
+
+    parameters.forEach(param => {
+      if (param.value) {
+        whereCondition[param.key] = param.value;
+      }
+    });
+
+    const maintenance = await Maintenance.findAll({
+      where: whereCondition
+    });
+
+    if (!maintenance || maintenance.length === 0) {
+      throw new Error("Maintenance not found");
+    }
+
+    return maintenance;
+  } catch (error) {
+    throw new Error("Failed to fetch maintenances");
+  }
+}
+
 
   public async getMaintenance(maintenanceId) {
     try {
@@ -18,7 +48,7 @@ export class MaintenanceService {
       }
       return maintenance;
     } catch (error) {
-      throw new Error("Failed to fetch maintenance");
+      throw new Error("Failed to fetch maintenance ");
     }
   }
 
@@ -40,7 +70,7 @@ export class MaintenanceService {
       const maintenances = await Maintenance.findAll();
       return maintenances;
     } catch (error) {
-      throw new Error("Failed to fetch maintenances");
+      throw new Error("Failed to fetch maintenances list");
     }
   }
 

@@ -45,7 +45,7 @@ export const Tenant: any = sequelize.define('tenants', {
   },
   move_in_date: {
     type: DataTypes.DATEONLY,
-    allowNull: true,
+    allowNull: true, 
   },
   move_out_date: {
     type: DataTypes.DATEONLY,
@@ -57,7 +57,7 @@ export const Tenant: any = sequelize.define('tenants', {
     allowNull: true,
   },
    profile_image: {
-    type: DataTypes.STRING(1000),
+    type: DataTypes.STRING(),
     allowNull: true,
   },
   emergency_contact_name: {

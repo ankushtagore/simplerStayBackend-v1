@@ -1,5 +1,8 @@
 
 import { sequelize } from "../connection";
+import { Owner } from "./ownerModel";
+import { Property } from "./propertyModel";
+import { Tenant } from "./tenantModel";
 const { DataTypes } = require('sequelize');
 
 // Define the LegalServices model
@@ -12,7 +15,7 @@ export const legalServices:any = sequelize.define('legal_services', {
   property_id: {
     type: DataTypes.INTEGER,
     references: {
-      model: 'properties',
+      model: Property,
       key: 'id',
     },
     onDelete: 'CASCADE',
@@ -20,7 +23,7 @@ export const legalServices:any = sequelize.define('legal_services', {
   owner_id: {
     type: DataTypes.INTEGER,
     references: {
-      model: 'owners',
+      model: Owner,
       key: 'id',
     },
     onDelete: 'CASCADE',
@@ -28,7 +31,7 @@ export const legalServices:any = sequelize.define('legal_services', {
   tenant_id: {
     type: DataTypes.INTEGER,
     references: {
-      model: 'tenants',
+      model: Tenant,
       key: 'id',
     },
     onDelete: 'CASCADE',
@@ -54,19 +57,9 @@ export const legalServices:any = sequelize.define('legal_services', {
     type: DataTypes.DATE,
     allowNull: true,
   },
-  created_at: {
-    type: DataTypes.DATE,
-    allowNull: false,
-    defaultValue: DataTypes.NOW,
-  },
-  updated_at: {
-    type: DataTypes.DATE,
-    allowNull: false,
-    defaultValue: DataTypes.NOW,
-  },
 }, 
 {
-  timestamps: false, // Disable automatic timestamp fields (createdAt, updatedAt)
+  timestamps: true, // Disable automatic timestamp fields (createdAt, updatedAt)
   tableName: "legal_services"
 });
 

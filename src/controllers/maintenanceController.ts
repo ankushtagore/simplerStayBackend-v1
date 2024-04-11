@@ -1,4 +1,4 @@
-import {MaintenanceService} from '../services/maintainService';
+import { MaintenanceService } from "../services/maintenanceService";
 
 const maintenanceService = new MaintenanceService();
 
@@ -7,26 +7,36 @@ export class MaintenanceController {
     try {
       // Extract maintenance data from the request body
       const maintenanceData = req.body;
-
       // Create maintenance using the service
       const maintenance = await maintenanceService.createMaintenance(maintenanceData);
-
       res.status(201).json(maintenance);
     } catch (error) {
-      res.status(500).json({ error: "Failed to create maintenance" });
+      res.status(500).json({ error: error.message});
     }
   }
 
   public async getMaintenance(req,res) {
     try {
       const { id } = req.params;
-
       // Get maintenance by ID using the service
       const maintenance = await maintenanceService.getMaintenance(id);
+      res.json(maintenance);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch maintenance data" });
+    }
+  }
+
+    public async getMaintenancebySenderId(req,res) {
+    try {
+
+      const { propertyId, senderType, senderId } = req.query
+
+      // Get maintenance by ID using the service
+      const maintenance = await maintenanceService.getMaintenanceBySenderId(propertyId, senderType, senderId);
 
       res.json(maintenance);
     } catch (error) {
-      res.status(500).json({ error: "Failed to fetch maintenance" });
+      res.status(500).json({ error: "Failed to fetch maintenances " + error.message });
     }
   }
 
