@@ -6,7 +6,7 @@ import { Property } from "./propertyModel";
 import { Owner } from "./ownerModel";
 
 
-export const OwnerTenantMapping = sequelize.define('OwnerTenantMapping', {
+export const OwnerTenantMapping:any = sequelize.define('OwnerTenantMapping', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,

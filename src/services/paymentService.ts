@@ -12,33 +12,33 @@ export class PaymentService {
   }
 
   public async getPaymentByOwnerId(propertyId, ownerId, senderId) {
-  try {
-    const whereCondition = {};
-    const parameters = [
-      { key: 'property_id', value: propertyId },
-      { key: 'owner_id', value: ownerId },
-      { key: 'sender_id', value: senderId }
-    ];
+    try {
+      const whereCondition = {};
+      const parameters = [
+        { key: 'property_id', value: propertyId },
+        { key: 'owner_id', value: ownerId },
+        { key: 'sender_id', value: senderId }
+      ];
 
-    parameters.forEach(param => {
-      if (param.value) {
-        whereCondition[param.key] = param.value;
+      parameters.forEach(param => {
+        if (param.value) {
+          whereCondition[param.key] = param.value;
+        }
+      });
+
+      const maintenance = await Payment.findAll({
+        where: whereCondition
+      });
+
+      if (!maintenance || maintenance.length === 0) {
+        throw new Error("Maintenance not found");
       }
-    });
 
-    const maintenance = await Payment.findAll({
-      where: whereCondition
-    });
-
-    if (!maintenance || maintenance.length === 0) {
-      throw new Error("Maintenance not found");
+      return maintenance;
+    } catch (error) {
+      throw new Error("Failed to fetch maintenances");
     }
-
-    return maintenance;
-  } catch (error) {
-    throw new Error("Failed to fetch maintenances");
   }
-}
 
   public async getPayment(paymentId: number) {
     try {
@@ -54,13 +54,13 @@ export class PaymentService {
   }
 
   public async getPaymentsByPropertyId(propertyId: number) {
-   try {
-    const payments = await Payment.findAll({ where: { property_id: propertyId } });
-    return payments
-  } catch (error) {
-    console.error(error);
+    try {
+      const payments = await Payment.findAll({ where: { property_id: propertyId } });
+      return payments
+    } catch (error) {
+      console.error(error);
       throw new Error(error);
-  }
+    }
   }
 
   public async getAllPayments() {

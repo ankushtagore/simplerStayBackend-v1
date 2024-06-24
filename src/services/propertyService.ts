@@ -57,19 +57,35 @@ export class PropertyService {
     }
   }
 
-public async  findPropertiesByOwnerId(ownerId) {
+  public async getOwnerBySenderId(propertyId, ownerId, tenantId) {
   try {
-    const properties = await Property.findAll({
-      where: {
-        owner_id: ownerId,
-      },
+    const whereCondition = {};
+    const parameters = [
+      { key: 'property_id', value: propertyId },
+      { key: 'owner_id', value: ownerId },
+      { key: 'tenant_id', value: tenantId }
+
+    ];
+
+    parameters.forEach(param => {
+      if (param.value) {
+        whereCondition[param.key] = param.value;
+      }
     });
 
-    return properties;
+    const property = await Property.findAll({
+      where: whereCondition
+    });
+
+    if (!property || property.length === 0) {
+      throw new Error("property not found");
+    }
+
+    return property;
   } catch (error) {
-    console.error('Error finding properties:', error);
-    throw error;
+    throw new Error("Failed to fetch properties");
   }
 }
+
 
 }

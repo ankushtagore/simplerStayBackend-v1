@@ -54,10 +54,10 @@ export class PropertyController {
     }
   }
 
-public async  getPropertiesByOwnerId(req, res) {
+public async  getOwnerBySenderId(req, res) {
     try {
-      const ownerId = req.params.ownerId;
-      const properties = await propertyService.findPropertiesByOwnerId(ownerId);
+      const { propertyId, ownerId, tenantId } = req.query
+      const properties = await propertyService.getOwnerBySenderId(propertyId, ownerId, tenantId);
       res.json(properties);
     } catch (error) {
       console.error('Error:', error);

@@ -5,11 +5,11 @@ const tenantService = new TenantService();
 export class TenantController {
 
   public async signIn (req, res) {
-    try {
-      const { email, password } = req.body;
-  
+    try {  
       const result = await tenantService.signIn (req.body);
       return res.status(200).json(result);
+      console.log('signin', res)
+
     } catch (err) {
       return res.status(500).json({ error: err.message });
     }
@@ -43,6 +43,7 @@ export class TenantController {
 
   public getTenantById = async (req: any, res: any) => {
     try {
+      console.log('tenant------', req)
       const tenant = await tenantService.getTenantById(req.params.id);
       res.status(200).json(tenant);
     } catch (error) {
@@ -67,4 +68,14 @@ export class TenantController {
       res.status(error.statusCode || 500).json({ error: error.message });
     }
   };
+
+      public async getTenantBySenderId(req, res) {
+    try {
+      const { propertyId, ownerId } = req.query
+      const owners = await tenantService.getTenantBySenderId(propertyId, ownerId);
+      res.json(owners);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
 }

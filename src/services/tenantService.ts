@@ -5,12 +5,40 @@ import { msg } from "../utils/message";
 
 // Create a service for handling CRUD operations on the Tenant model
 export class TenantService {
+  
+  public async getTenantBySenderId(propertyId, ownerId) {
+  try {
+    const whereCondition = {};
+    const parameters = [
+      { key: 'property_id', value: propertyId },
+      { key: 'owner_id', value: ownerId }
+    ];
+
+    parameters.forEach(param => {
+      if (param.value) {
+        whereCondition[param.key] = param.value;
+      }
+    });
+
+    const tenant = await Tenant.findAll({
+      where: whereCondition
+    });
+
+    if (!tenant || tenant.length === 0) {
+      throw new Error("tenant not found");
+    }
+
+    return tenant;
+  } catch (error) {
+    throw new Error("Failed to fetch tenants" + error.message);
+  }
+}
+
 
   // Create a new tenant
   public async signIn(params: any) {
     try {
       params.email = params.email.trim();
-  
       // Check if user exists with the provided email
       const user = await Tenant.findOne({ where: { email: params.email } });
       if (!user) {

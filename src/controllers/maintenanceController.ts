@@ -1,7 +1,6 @@
-import { MaintenanceService } from "../services/maintenanceService";
+import { MaintenanceService } from "../services/MaintenanceService";
 
 const maintenanceService = new MaintenanceService();
-
 export class MaintenanceController {
   public async createMaintenance(req,res) {
     try {

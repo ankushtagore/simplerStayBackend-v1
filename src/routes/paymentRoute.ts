@@ -7,6 +7,7 @@ const paymentController = new PaymentController();
 
 paymentRoute.post("/", paymentController.createPayment);
 paymentRoute.get("/payment/:id", auth.validateUserToken, paymentController.getPayment);
+paymentRoute.get("/paymentOwner", auth.validateUserToken, paymentController.getMaintenancebySenderId);
 paymentRoute.get("/payment-property/:id", auth.validateUserToken, paymentController.getPaymentsByPropertyId);
 paymentRoute.put("/updatePayment/:id", auth.validateUserToken, paymentController.updatePayment);
 paymentRoute.get("/payments", auth.validateUserToken, paymentController.getAllPayments);

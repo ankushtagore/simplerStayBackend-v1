@@ -45,6 +45,16 @@ public async signIn (req, res) {
     }
   }
 
+    public async getOwnerBySenderId(req, res) {
+    try {
+      const { propertyId, ownerId } = req.query
+      const owners = await ownerService.getOwnerBySenderId(propertyId, ownerId);
+      res.json(owners);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
   public async updateOwner(req, res) {
     try {
       const ownerId = req.params.id;

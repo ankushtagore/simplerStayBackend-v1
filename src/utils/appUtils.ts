@@ -42,6 +42,12 @@ export const bcryptPassword = async (myPlaintextPassword) => {
     return bcrypt.hash(myPlaintextPassword, 10);
 }
 
+// export const bcryptPassword = async (myPlaintextPassword: string, userId: string) => {
+//     const saltRounds = 10;
+//     const salt = await bcrypt.genSalt(saltRounds);
+//     return bcrypt.hash(myPlaintextPassword + userId, salt);
+// }
+
 export const pagination = (page: number, page_size: number) => {
     if (page_size) {
         page_size = Number(page_size)

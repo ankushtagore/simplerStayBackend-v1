@@ -75,6 +75,35 @@ public async signIn(params: any) {
     }
   }
 
+  public async getOwnerBySenderId(propertyId, ownerId) {
+  try {
+    const whereCondition = {};
+    const parameters = [
+      { key: 'property_id', value: propertyId },
+      { key: 'owner_id', value: ownerId }
+    ];
+
+    parameters.forEach(param => {
+      if (param.value) {
+        whereCondition[param.key] = param.value;
+      }
+    });
+
+    const owner = await Owner.findAll({
+      where: whereCondition
+    });
+
+    if (!owner || owner.length === 0) {
+      throw new Error("Owner not found");
+    }
+
+    return owner;
+  } catch (error) {
+    throw new Error("Failed to fetch Owners");
+  }
+}
+
+
   public async updateOwner(ownerId, ownerData:any) {
     try {
       const owner = await Owner.findByPk(ownerId);
