@@ -16,9 +16,10 @@ export const Maintenance: any = sequelize.define('maintenance', {
     type: DataTypes.JSONB
   },
   urgency_level: {
-    type: DataTypes.ENUM('low', 'medium', 'high'),
-    defaultValue: 'low',
-    allowNull: true
+    type: DataTypes.STRING(50),
+    // type: DataTypes.ENUM('low', 'medium', 'high'),
+    // defaultValue: 'low',
+    // allowNull: true
   },
   property_id: {
     type: DataTypes.INTEGER,
@@ -40,9 +41,11 @@ export const Maintenance: any = sequelize.define('maintenance', {
     }
   },
   status: {
-    type: DataTypes.ENUM('pending', 'resolved'),
-    defaultValue: 'pending',
-    allowNull: true
+    type: DataTypes.STRING(50),
+
+    // type: DataTypes.ENUM('pending', 'resolved'),
+    // defaultValue: 'pending',
+    // allowNull: true
   },
   sender_name: {
     type: DataTypes.STRING(200),

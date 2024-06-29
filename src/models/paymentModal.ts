@@ -25,11 +25,13 @@ export const Payment:any = sequelize.define('payments', {
     type: DataTypes.STRING
   },
   status: {
-    type: DataTypes.ENUM('unpaid', 'pending', 'paid'),
-    defaultValue: 'unpaid'
+    type: DataTypes.INTEGER,
+    // type: DataTypes.ENUM('unpaid', 'pending', 'paid'),
+    // defaultValue: 'unpaid'
   },
   payment_mode: {
-    type: DataTypes.ENUM('online', 'offline')
+    type: DataTypes.INTEGER,
+    // type: DataTypes.ENUM('online', 'offline')
   },
   property_id: {
     type: DataTypes.INTEGER,
