@@ -2,7 +2,7 @@ import * as constants from '../utils/constant'
 import { msg } from "../utils/message";
 import jwt from 'jsonwebtoken';
 import { adminModel } from '../models/admin'
-import { userModel } from '../models/user';
+import { User } from '../models/user';
 import { legalServices } from '../models/legalServicesModel';
 
 export const validateAdminToken = async (req, res, next) => {
@@ -64,7 +64,7 @@ export const validateUserToken = async (req, res, next) => {
         }
         req.user = payload;
 
-        let isUserExist = await userModel.findOne(req.user)
+        let isUserExist = await User.findOne(req.user)
         if (!isUserExist) {
             response.status = 401;
             response.message = "User has been deleted please contact admin"
@@ -98,13 +98,13 @@ export const validateTokenByRole = async (req, res, next) => {
         switch (decoded.role) {
             
             case 1:
-                user = await userModel.findByPk(decoded.id);
+                user = await User.findByPk(decoded.id);
                 break;
             case 2:
-                user = await userModel.findByPk(decoded.id);
+                user = await User.findByPk(decoded.id);
                 break;
             case 3:
-                user = await userModel.findByPk(decoded.id);
+                user = await User.findByPk(decoded.id);
                 break;
             case 4:
                 user = await adminModel.findByPk(decoded.id);

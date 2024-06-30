@@ -1,5 +1,5 @@
 // import { userRecentSearchModel } from "../models/userRecentSearchModel";
-// import { userModel } from "../models/user";
+// import { User } from "../models/user";
 // const Sequelize = require('sequelize');
 // const Op = Sequelize.Op;
 // import { eventModel } from "../models/event";
@@ -111,10 +111,10 @@
 //                         }
 //                     }];
 //                     attributes = ['id', 'contentTitle', 'createdBy', 'createdByRole', 'thumbnail', 'viewContent'];
-//                     contentModel.hasOne(userModel, { foreignKey: 'id', sourceKey: 'createdBy' });
+//                     contentModel.hasOne(User, { foreignKey: 'id', sourceKey: 'createdBy' });
 //                     include = [
 //                         {
-//                             model: userModel,
+//                             model: User,
 //                             attributes: ['name', 'userName', 'profilePic', 'role'],
 //                             require: false
 //                         }
@@ -144,7 +144,7 @@
 //     public async searchProfileContent(params: any, user: any) {
 //         try {
 //             AppLogger.debug("passing query searchProfileContent service", JSON.stringify(params));
-//             let exist = await userModel.findOne({
+//             let exist = await User.findOne({
 //                 where:
 //                     { id: params.id, role: { [Op.contains]: [constants.ROLE.contentCreater] } },
 //                 raw: true
@@ -175,7 +175,7 @@
 //         if (name == "eventModel")
 //             modelName = eventModel;
 //         if (name == "peopleModel")
-//             modelName = userModel;
+//             modelName = User;
 //         if (name == "contentModel")
 //             modelName = contentModel;
 //         if (name == "communityModel")

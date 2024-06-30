@@ -4,14 +4,14 @@
 // import { msg } from "../utils/message";
 // const Sequelize = require('sequelize');
 // const Op = Sequelize.Op;
-// import { userModel } from "../models/user";
+// import { User } from "../models/user";
 // export class BirthdayManagementService {
 
 //     public async wishBirthday(body: any, user: any) {
 //         try {
 //             body.idPostBy = user.uid;
 //             /*********************Logic for putting role of wished by******************** */
-//             let existUser = await userModel.findOne({
+//             let existUser = await User.findOne({
 //                 where:
 //                     { id: user.uid },
 //                 attributes: ['role'],
@@ -27,7 +27,7 @@
 //                 body.rolePostBy = [constants.ROLE.contentCreater];
 
 //             /*********************Logic for putting role of wished To******************** */
-//             existUser = await userModel.findOne({
+//             existUser = await User.findOne({
 //                 where:
 //                     { id: body.idPostedTo },
 //                 attributes: ['role'],
@@ -59,7 +59,7 @@
 //                     role: { [Op.contains]: [constants.ROLE.contentCreater] }
 //                 }
 //             ]
-//             let existUser = await userModel.findOne({
+//             let existUser = await User.findOne({
 //                 where: query,
 //                 attributes: ['role'],
 //                 raw: true
@@ -86,7 +86,7 @@
 //             let query = { id: user.uid }
 //             if (body.id) {
 //                 query.id = body.id;
-//                 let existUser = await userModel.findOne({
+//                 let existUser = await User.findOne({
 //                     where: query,
 //                     attributes: ['role'],
 //                     raw: true
@@ -96,12 +96,12 @@
 //                 }
 //             }
 //             let [offset, limit] = appUtils.pagination(body.page, body.page_size);
-//             timelinePostModel.hasOne(userModel, { foreignKey: 'id', sourceKey: 'idPostBy' });
+//             timelinePostModel.hasOne(User, { foreignKey: 'id', sourceKey: 'idPostBy' });
 //             let existPost = await timelinePostModel.findAndCountAll({
 //                 where: { idPostedTo: query.id },
 //                 include: [
 //                     {
-//                         model: userModel,
+//                         model: User,
 //                         attributes: ['name', 'userName', 'profilePic'],
 //                         require: false
 //                     }

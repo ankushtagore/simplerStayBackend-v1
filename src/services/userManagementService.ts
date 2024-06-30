@@ -1,4 +1,4 @@
-// import { userModel } from "../models/user";
+// import { User } from "../models/user";
 // import { addresssModel } from "../models/addressModel";
 // import _ from "lodash";
 // import * as appUtils from "../utils/appUtils";
@@ -56,7 +56,7 @@
 //                     ]
 //                 }
 //             }
-//             let list = await userModel.findAndCountAll({
+//             let list = await User.findAndCountAll({
 //                 where: whereStatement,
 //                 attributes: attribute,
 //                 limit: limit,
@@ -82,7 +82,7 @@
 //                     isCompleted: true,
 //                 }, attributes: attributes, raw: true
 //             };
-//             let userExist = await userModel.findOne(condition);
+//             let userExist = await User.findOne(condition);
 //             if (!userExist) {
 //                 throw new Error(msg.USERNOTFOUND);
 //             }
@@ -95,7 +95,7 @@
 //     public async deleteUser(params: any, user: any) {
 //         try {
 
-//             let userExist = await userModel.findOne({
+//             let userExist = await User.findOne({
 //                 where: {
 //                     id: params.id, isCompleted: true, role: { [Op.contains]: [constants.ROLE.user] },
 //                 }
@@ -110,7 +110,7 @@
 //                 else {
 //                     let updateData = <any>{}
 //                     updateData.status = constants.USER_STATUS.deleted;
-//                     let userDeleted = await userModel.update(updateData, { where: { id: params.id } });
+//                     let userDeleted = await User.update(updateData, { where: { id: params.id } });
 //                     return userDeleted;
 //                 }
 //             }
@@ -122,7 +122,7 @@
 
 //     public async activateOrDeActivate(params: any, user: any) {
 //         try {
-//             let userExist = await userModel.findOne({
+//             let userExist = await User.findOne({
 //                 where: {
 //                     id: params.id,
 //                     status: {
@@ -147,7 +147,7 @@
 //                     if (params.status == 1) {
 //                         updateData.status = constants.USER_STATUS.active;
 //                     }
-//                     await userModel.update(updateData, { where: { id: params.id } });
+//                     await User.update(updateData, { where: { id: params.id } });
 //                     if (params.status == 0) {
 //                         return false;
 //                     }
@@ -164,7 +164,7 @@
 //     public async signUp(params: any) {
 //         try {
 //             params.email = params.email.trim();
-//             let tableName = userModel;
+//             let tableName = User;
 //             let query: any = { isCompleted: true };
 //             query[Op.or] = [
 //                 {
@@ -256,12 +256,12 @@
 //         else {
 //             query.role = { [Op.contains]: [constants.ROLE.user] }
 //         }
-//         let user = await userModel.findOne({ where: query });
+//         let user = await User.findOne({ where: query });
 //         if (_.isEmpty(user)) {
 //             throw new Error(msg.INVALID_EMAIL);
 //         }
 //         let otp = appUtils.generateRandom(4);
-//         await userModel.update({ otp: otp, emailOtpExpiry: Date.now() + 150000 }, { where: query });
+//         await User.update({ otp: otp, emailOtpExpiry: Date.now() + 150000 }, { where: query });
 //         if (params.email) {
 //             const mailParams = <any>{};
 //             mailParams.to = params.email;
@@ -289,7 +289,7 @@
 //                 query.role = { [Op.contains]: [constants.ROLE.user] }
 //             }
 //             query.email = params.email.trim();
-//             let user = await userModel.findOne({ where: query });
+//             let user = await User.findOne({ where: query });
 //             if (_.isEmpty(user)) {
 //                 throw new Error(msg.INVALID_EMAIL);
 //             }
@@ -299,8 +299,8 @@
 //                 if (Date.now() > Number(user.emailOtpExpiry))
 //                     throw new Error(msg.ERROR_OTP_EXPIRED);
 //                 if (params.otp == user.otp) {
-//                     await userModel.update({ isEmailVerified: true, otp: null, emailOtpExpiry: null, isCompleted: true }, { where: query });
-//                     let userFinalData = await userModel.findOne({ where: query });
+//                     await User.update({ isEmailVerified: true, otp: null, emailOtpExpiry: null, isCompleted: true }, { where: query });
+//                     let userFinalData = await User.findOne({ where: query });
 //                     let token = await helperFunction.generateAuthToken(userFinalData, params.userType || constants.ROLE.user, '7d')
 //                     return { userFinalData, token };
 //                 }
@@ -330,7 +330,7 @@
 //                 query.role = { [Op.contains]: [constants.ROLE.user] }
 //             }
 //             query.email = params.email.trim();
-//             let user = await userModel.findOne({ where: query });
+//             let user = await User.findOne({ where: query });
 //             if (_.isEmpty(user)) {
 //                 throw new Error(msg.INVALID_EMAIL);
 //             }
@@ -398,7 +398,7 @@
 //             ]
 //             query.isCompleted = true;
 //             let attributes = ['id', 'name', 'email', 'userName', 'phoneNumber', 'anonymusUser', 'createdAt', 'updatedAt', 'password', 'role']
-//             let userExist = await userModel.findOne({
+//             let userExist = await User.findOne({
 //                 where: query,
 //                 attributes
 //             });
@@ -433,12 +433,12 @@
 //             }
 //             query.email = body.email.trim();
 //             query.isCompleted = true;
-//             let userDetails = await userModel.findOne({ where: query });
+//             let userDetails = await User.findOne({ where: query });
 //             if (!userDetails) {
 //                 throw new Error(msg.USERNOTFOUND)
 //             }
 //             let otp = appUtils.generateRandom(4);
-//             let result = await userModel.update({ otp: otp, emailOtpExpiry: Date.now() + 150000 }, { where: query })
+//             let result = await User.update({ otp: otp, emailOtpExpiry: Date.now() + 150000 }, { where: query })
 //             if (result) {
 //                 const mailParams = <any>{};
 //                 mailParams.to = body.email;
@@ -474,7 +474,7 @@
 //             let userDetail;
 //             let comparePassword = params.password === params.confirm_Password;
 //             if (comparePassword) {
-//                 userDetail = await userModel.findOne({ where: query })
+//                 userDetail = await User.findOne({ where: query })
 //                 if (!userDetail) {
 //                     throw new Error(msg.USERNOTFOUND)
 //                 }
@@ -488,7 +488,7 @@
 //                         if (validPassword)
 //                             throw new Error(msg.CURRENT_PASSWORD_ALREADY_USED);
 //                         let passwordhash = await appUtils.bcryptPassword(params.password);
-//                         let result = await userModel.update({ password: passwordhash, otp: null, emailOtpExpiry: null }, { where: query });
+//                         let result = await User.update({ password: passwordhash, otp: null, emailOtpExpiry: null }, { where: query });
 //                         return result
 //                     }
 //                 }
@@ -508,7 +508,7 @@
 //         try {
 //             body.userType = Number(user.role);
 //             body.userId = user.uid
-//             let userDetail = await userModel.findOne({
+//             let userDetail = await User.findOne({
 //                 where: {
 //                     id: body.userId,
 //                     isCompleted: true,
@@ -554,7 +554,7 @@
 //         try {
 //             body.userType = Number(user.role);
 //             body.userId = user.uid
-//             let userDetail = await userModel.findOne({ where: { id: Number(body.userId), isCompleted: true } });
+//             let userDetail = await User.findOne({ where: { id: Number(body.userId), isCompleted: true } });
 //             if (!userDetail) {
 //                 throw new Error(msg.USERNOTFOUND)
 //             }
@@ -576,7 +576,7 @@
 //         try {
 //             body.userType = Number(user.role);
 //             body.userId = user.uid
-//             let userDetail = await userModel.findOne({ where: { id: user.uid, isCompleted: true } })
+//             let userDetail = await User.findOne({ where: { id: user.uid, isCompleted: true } })
 //             if (!userDetail) {
 //                 throw new Error(msg.USERNOTFOUND);
 //             }
@@ -590,7 +590,7 @@
 //         }
 //     }
 //     public async profileSetup(user: any, param: any) {
-//         let userInfo = await userModel.findOne({ where: { id: user.uid } })
+//         let userInfo = await User.findOne({ where: { id: user.uid } })
 //         if (!userInfo) {
 //             throw new Error(msg.USERNOTFOUND)
 //         }
@@ -605,7 +605,7 @@
 //             update.profilePic = param.profilePic
 //         }
 
-//         return userModel.update(update, { where: { id: user.uid }, returning: true, new: true })
+//         return User.update(update, { where: { id: user.uid }, returning: true, new: true })
 
 //     }
 
@@ -647,11 +647,11 @@
 //     /**************** DELETE MY ACCOUNT API ******************** */
 //     public async deleteMyAccount(params: any, user: any) {
 //         try {
-//             let userExist = await userModel.findOne({ where: { id: user.uid } });
+//             let userExist = await User.findOne({ where: { id: user.uid } });
 //             if (!userExist) {
 //                 throw new Error(msg.USERNOTFOUND)
 //             }
-//             return userModel.destroy({ where: { id: user.uid } });
+//             return User.destroy({ where: { id: user.uid } });
 //         } catch (error) {
 //             throw new Error(error)
 //         }
@@ -660,7 +660,7 @@
 
 //     public async changePassword(params: any, user: any) {
 //         try {
-//             let userExist = await userModel.findOne({ where: { id: user.uid } });
+//             let userExist = await User.findOne({ where: { id: user.uid } });
 //             if (!userExist) {
 //                 throw new Error(msg.USERNOTFOUND);
 //             }
@@ -673,7 +673,7 @@
 //                         let passwordhash = await appUtils.bcryptPassword(params.newPassword);
 //                         let updateData = <any>{};
 //                         updateData.password = passwordhash;
-//                         return userModel.update(updateData, { where: { id: user.uid } });
+//                         return User.update(updateData, { where: { id: user.uid } });
 //                     } else {
 //                         throw new Error(msg.NOT_SAME_PASSWORD)
 //                     }

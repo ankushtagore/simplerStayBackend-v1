@@ -11,7 +11,7 @@ import { ADMIN_ROLE, SUB_ADMIN_STATUS, STATUS } from "../utils/constant";
 import jwt from 'jsonwebtoken';
 import * as constants from "../utils/constant";
 import * as appUtils from "../utils/appUtils";
-import { userModel } from "../models/user";
+import { User } from "../models/user";
 
 
 export class OnboardingService {

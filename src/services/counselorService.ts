@@ -2,7 +2,7 @@
 // import * as appUtils from "../utils/appUtils";
 // import { msg } from "../utils/message";
 // import * as  constants from "../utils/constant";
-// import { userModel } from "../models/user";
+// import { User } from "../models/user";
 // import { bookingModel } from "../models/booking";
 // import { collaboratorCalenderModel } from "../models/consellorCalenderModel";
 // import { AppLogger } from "../utils/app-logger";
@@ -16,7 +16,7 @@
 // export class counselorService {
 //     public async deleteCounselor(params: any) {
 //         try {
-//             let counselorExist = await userModel.findOne({ where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } })
+//             let counselorExist = await User.findOne({ where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } })
 //             if (!counselorExist) {
 //                 throw new Error(msg.USER_NOT_FOUND)
 //             }
@@ -24,10 +24,10 @@
 //                 let role = counselorExist.role
 //                 let spliceIndex = role.findIndex(i => i == constants.ROLE.counselor)
 //                 role.splice(spliceIndex, 1)
-//                 const data = await userModel.update({ role: role }, { where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } })
+//                 const data = await User.update({ role: role }, { where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } })
 //                 return data;
 //             } else {
-//                 const data = await userModel.destroy({ where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } })
+//                 const data = await User.destroy({ where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } })
 //                 return data;
 
 //             }
@@ -38,7 +38,7 @@
 
 //     public async updateStatus(params: any) {
 //         try {
-//             let counselorExist = await userModel.findOne({ where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } })
+//             let counselorExist = await User.findOne({ where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } })
 //             let status;
 //             if (!counselorExist) {
 //                 throw new Error(msg.USER_NOT_FOUND)
@@ -51,7 +51,7 @@
 //             }
 //             let updateData = <any>{};
 //             updateData.collaboratorStatus = status;
-//             let resp = await userModel.update(updateData, { where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } });
+//             let resp = await User.update(updateData, { where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } } });
 //             return resp;
 
 //         } catch (error) {
@@ -75,7 +75,7 @@
 //                 } else if (params.status == 0) {
 //                     query.collaboratorStatus = constants.STATUS.inActive
 //                 }
-//                 response = await userModel.findAndCountAll({
+//                 response = await User.findAndCountAll({
 //                     where: query,
 //                     limit, offset,
 //                     order: [["createdAt", "DESC"]]
@@ -94,7 +94,7 @@
 //                 } else if (params.status == 0) {
 //                     query.collaboratorStatus = constants.STATUS.inActive
 //                 }
-//                 return userModel.findAndCountAll({
+//                 return User.findAndCountAll({
 //                     where: {
 //                         [Op.and]: [
 //                             {
@@ -129,7 +129,7 @@
 //                 })
 //             }
 
-//             response = await userModel.findAndCountAll({
+//             response = await User.findAndCountAll({
 //                 where: {
 //                     collaboratorStatus: [constants.STATUS.active, constants.STATUS.inActive],
 //                     stepStatus: constants.STEP_STATUS.completed,
@@ -154,7 +154,7 @@
 //                 let query = <any>{
 //                     collaboratorStatus: [constants.STATUS.pending]
 //                 }
-//                 return userModel.findAndCountAll({
+//                 return User.findAndCountAll({
 //                     where: {
 //                         [Op.and]: [
 //                             {
@@ -190,7 +190,7 @@
 //                 })
 //             }
 
-//             response = await userModel.findAndCountAll({
+//             response = await User.findAndCountAll({
 //                 where: {
 //                     collaboratorStatus: [constants.STATUS.pending],
 //                     stepStatus: constants.STEP_STATUS.completed,
@@ -209,7 +209,7 @@
 //     public async counselorRequestlistStatus(params: any) {
 //         try {
 //             let status;
-//             let counselorExist = await userModel.findOne({ where: { id: params.requestId, role: { [Op.contains]: [constants.ROLE.counselor] } } });
+//             let counselorExist = await User.findOne({ where: { id: params.requestId, role: { [Op.contains]: [constants.ROLE.counselor] } } });
 //             if (!counselorExist) {
 //                 throw new Error(msg.USERNOTFOUND)
 //             }
@@ -220,7 +220,7 @@
 //             }
 //             let updateData = <any>{};
 //             updateData.collaboratorStatus = status;
-//             await userModel.update(updateData, { where: { id: params.requestId, role: { [Op.contains]: [constants.ROLE.counselor] } } });
+//             await User.update(updateData, { where: { id: params.requestId, role: { [Op.contains]: [constants.ROLE.counselor] } } });
 //             if (params.status == 0) {
 //                 return false
 //             }
@@ -263,7 +263,7 @@
 //     public async upcomingBooking(params: any) {
 //         try {
 //             // decoded counselor id
-//             // userModel.belongsToMany(addictionModel, { foreignKey: 'addictionIds', sourceKey: 'id', targetKey: 'id' }); 
+//             // User.belongsToMany(addictionModel, { foreignKey: 'addictionIds', sourceKey: 'id', targetKey: 'id' }); 
 //             let id = params.uid
 //             let condition = <any>{}
 //             condition = {
@@ -276,7 +276,7 @@
 //                 where: condition,
 //                 include: [
 //                     {
-//                         model: userModel,
+//                         model: User,
 //                         // include: [
 //                         //     {
 //                         //         model: addictionModel,
@@ -337,7 +337,7 @@
 //                 where: condition,
 //                 include: [
 //                     {
-//                         model: userModel,
+//                         model: User,
 //                         required: true,
 //                         attributes: ["userName", "profilePic"],
 //                     },
@@ -364,7 +364,7 @@
 //                 where: condition,
 //                 include: [
 //                     {
-//                         model: userModel,
+//                         model: User,
 //                         required: true,
 //                         attributes: ["userName", "profilePic"],
 //                     },
@@ -385,7 +385,7 @@
 //                 where: { id: params.id },
 //                 include: [
 //                     {
-//                         model: userModel,
+//                         model: User,
 //                         required: true,
 //                         attributes: ["userName", "profilePic"],
 //                     },
@@ -402,7 +402,7 @@
 //     public async profileSetup(user: any, param: any) {
 //         try {
 //             AppLogger.info("consellor profile set up", JSON.stringify({ user, param }));
-//             let userInfo = await userModel.findOne({ where: { id: user.uid } });
+//             let userInfo = await User.findOne({ where: { id: user.uid } });
 //             userInfo = JSON.parse(JSON.stringify(userInfo));
 //             if (userInfo.stepStatus == constants.STEP_STATUS.completed)
 //                 throw new Error(msg.PROFILE_SETUP_ALREADY_DONE);
@@ -435,7 +435,7 @@
 //             if ((userInfo.profileSetup == constants.PROFILE_SETUP.profileInfo || update.profileSetup == constants.PROFILE_SETUP.profileInfo) && param.profilePic) {
 //                 update.profilePic = param.profilePic
 //             }
-//             await userModel.update(update, { where: { id: user.uid }, returning: true, new: true })
+//             await User.update(update, { where: { id: user.uid }, returning: true, new: true })
 //             await collaboratorCalenderModel.bulkCreate(calenderSlots);
 //             return {};
 //         }
@@ -466,7 +466,7 @@
 //                 "reviewToggle": param.reviewToggle
 //             }
 //             AppLogger.info("conselor enable/disable review toggle", JSON.stringify({ user, param }));
-//             await userModel.update(updateData, { where: { id: user.uid } });
+//             await User.update(updateData, { where: { id: user.uid } });
 //             return;
 //         }
 //         catch (err) {
@@ -481,7 +481,7 @@
 
 //     public async counsellorDetail(params: any) {
 //         try {
-//             let counselorExist = await userModel.findOne({ where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } }, attributes: { exclude: ['password', 'forgotPasswordToken', 'otp', 'emailOtpExpiry'] } })
+//             let counselorExist = await User.findOne({ where: { id: params.id, role: { [Op.contains]: [constants.ROLE.counselor] } }, attributes: { exclude: ['password', 'forgotPasswordToken', 'otp', 'emailOtpExpiry'] } })
 //             if (!counselorExist) {
 //                 throw new Error(msg.USER_NOT_FOUND)
 //             }

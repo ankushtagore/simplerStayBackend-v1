@@ -4,7 +4,7 @@
 // import { meetingModel } from "../models/paymentModal";
 // import * as constants from "../utils/constant";
 // import * as appUtils from "../utils/appUtils";
-// import { userModel } from "../models/user";
+// import { User } from "../models/user";
 // import { bookingModel } from "../models/booking";
 // import { userFcmModel } from "../models/userFcmModel";
 // import { notificationModel } from "../models/notifications";
@@ -162,7 +162,7 @@
 //                 }
 //             }
 
-//             let list = await userModel.findAndCountAll({
+//             let list = await User.findAndCountAll({
 //                 where: whereStatement,
 //                 order: [['createdAt', 'DESC']]
 //             });
@@ -188,7 +188,7 @@
 //                 where: condition,
 //                 include: [
 //                     {
-//                         model: userModel,
+//                         model: User,
 //                         required: true,
 //                         attributes: ["userName", "addictionIds"],
 //                     },
@@ -219,7 +219,7 @@
 
 //             /************ ROLE-->1 FOR ALL USERS ************** */
 //             if (params.role == 1) {
-//                 roleDetails = await userModel.findAll({
+//                 roleDetails = await User.findAll({
 //                     where: {
 //                         status: constants.USER_STATUS.active,
 //                         role: { [Op.contains]: [constants.ROLE.user] }
@@ -228,7 +228,7 @@
 //             }
 //             /************ ROLE-->2 FOR ALL CONTENT CREATER ************** */
 //             if (params.role == 2) {
-//                 roleDetails = await userModel.findAll({
+//                 roleDetails = await User.findAll({
 //                     where: {
 //                         collaboratorStatus: constants.STATUS.active,
 //                         role: { [Op.contains]: [constants.ROLE.contentCreater] }
@@ -237,7 +237,7 @@
 //             }
 //             /************ ROLE-->3 FOR ALL USERS & CONTENT CREATER ************** */
 //             if (params.role == 3) {
-//                 roleDetails = await userModel.findAll({
+//                 roleDetails = await User.findAll({
 //                     where: {
 //                         [Op.or]:
 //                             [

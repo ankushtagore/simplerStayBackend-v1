@@ -1,5 +1,5 @@
 // import { blockedUserModel } from "../models/blockedUserModel";
-// import { userModel } from '../models/user';
+// import { User } from '../models/user';
 // const Sequelize = require('sequelize');
 // const Op = Sequelize.Op;
 // import { sequelize } from "../connection";
@@ -18,7 +18,7 @@
 //                 blockedByRole: user.role,
 //                 blockToRole: []
 //             }
-//             let blockToUserDetail = await userModel.findOne({
+//             let blockToUserDetail = await User.findOne({
 //                 where: {
 //                     id: body.blockedTo
 //                 }
@@ -67,13 +67,13 @@
 //             AppLogger.info('my block user List Service', { params, user });
 //             let cond: any = {};
 //             cond.blockeddBy = user.uid;
-//             blockedUserModel.hasOne(userModel, { foreignKey: 'id', sourceKey: 'blockedTo' });
+//             blockedUserModel.hasOne(User, { foreignKey: 'id', sourceKey: 'blockedTo' });
 //             let [offset, limit] = appUtils.pagination(params.page, params.page_size);
 //             let resp = await blockedUserModel.findAndCountAll({
 //                 where: cond,
 //                 include: [
 //                     {
-//                         model: userModel,
+//                         model: User,
 //                         attributes: ['name', 'userName', 'profilePic'],
 //                         require: false
 //                     }
@@ -97,7 +97,7 @@
 //                 blockeddBy: user.uid,
 //                 blockedByRole: user.role,
 //             }
-//             let blockToUserDetail = await userModel.findOne({
+//             let blockToUserDetail = await User.findOne({
 //                 where: {
 //                     id: body.blockedTo
 //                 }
