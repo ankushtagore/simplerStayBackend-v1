@@ -1,16 +1,9 @@
-import { DataTypes } from "sequelize";
-import { sequelize } from "../connection";
+// userModel.js
+import { DataTypes } from 'sequelize';
+import { sequelize } from '../connection';
+import { Role } from './roles';
 
-const StatusType = Object.freeze({
-  Done: 'Done',
-  Pending: 'Pending',
-  Rejected: 'Rejected'
-});
-
-export default StatusType;
-
-
-export const User: any = sequelize.define('users', {
+export const User:any = sequelize.define('users', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -58,19 +51,23 @@ export const User: any = sequelize.define('users', {
     allowNull: true,
     defaultValue: 1, // active = 1, inactive = 0
   },
-  role: {
-    type: DataTypes.STRING(100),
+  role_id: {
+    type: DataTypes.INTEGER,
     allowNull: true,
-    //   type: DataTypes.ENUM,
-    //   values: Object.values(StatusType),
-    //   defaultValue: StatusType.Pending,
-    //   allowNull: false
-    },
+    references: {
+      model: Role,
+      key: 'id'
+    }
+  },
 }, {
   tableName: 'users',
   timestamps: false,
 });
+User.belongsTo(Role, { foreignKey: 'role_id' });
 
 User.sync({ alter: true }).then(() => {
   console.log('Users table synced');
+}).catch((error) => {
+  console.error('Error syncing users table:', error);
 });
+
