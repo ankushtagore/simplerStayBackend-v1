@@ -1,7 +1,6 @@
 import * as constants from '../utils/constant'
 import { msg } from "../utils/message";
 import jwt from 'jsonwebtoken';
-// import { adminModel } from '../models/admin'
 import { User } from '../models/user';
 import { legalServices } from '../models/legalServicesModel';
 
@@ -14,13 +13,15 @@ export const validateAdminToken = async (req, res, next) => {
             throw new Error(msg.TOKEN_MISSING);
         }
         const token = req.headers.authorization;
+        console.log(token)
         const decoded = jwt.verify(token, process.env.SECRET_KEY);
+        console.log(decoded, "decoded")
         let payload = {
 
             uid: decoded.id,
-            role:decoded.role
+            role: decoded.role
         }
-        if(payload.role != constants.ROLE.admin){
+        if (payload.role != constants.ROLE.admin) {
             response.status = 401;
 
             response.message = "unAuthorized Access"
@@ -49,17 +50,17 @@ export const validateAdminToken = async (req, res, next) => {
 }
 
 export const validateUserToken = async (req, res, next) => {
-    return next()
+    // return next()
     let response = { ...constants.defaultServerResponse };
     try {
         if (!req.headers.authorization) {
             throw new Error(msg.TOKEN_MISSING);
         }
-        const token = req.headers.authorization;
+        const token = req.headers.authorization; 
         const decoded = jwt.verify(token, process.env.SECRET_KEY);
         let payload = {
 
-            uid: decoded.id
+            user_id: decoded.id
 
         }
         req.user = payload;
@@ -96,7 +97,7 @@ export const validateTokenByRole = async (req, res, next) => {
         const token = req.headers.authorization;
         const decoded = jwt.verify(token, process.env.SECRET_KEY);
         switch (decoded.role) {
-            
+
             case 1:
                 user = await user.findByPk(decoded.id);
                 break;
@@ -120,7 +121,7 @@ export const validateTokenByRole = async (req, res, next) => {
             }
             let payload = {
                 uid: decoded.id,
-                role:decoded.role
+                role: decoded.role
 
             }
             req.user = payload;

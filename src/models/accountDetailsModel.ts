@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
-import { Tenant } from "./tenantModel";
-import { Owner } from "./ownerModel";
+import { User } from "./user";
+
 
 export const AccountDetails: any = sequelize.define('account_details', {
     id: {
@@ -12,6 +12,11 @@ export const AccountDetails: any = sequelize.define('account_details', {
     user_id: {
         type: DataTypes.INTEGER,
         allowNull: true,
+        references: {
+            model: User,
+            key: 'id'
+        },
+        onDelete: 'CASCADE'
     },
     account_holder_name: {
         type: DataTypes.STRING,
@@ -21,11 +26,11 @@ export const AccountDetails: any = sequelize.define('account_details', {
         type: DataTypes.STRING,
         allowNull: true,
     },
-       ifsc_number: {
+    ifsc_number: {
         type: DataTypes.STRING,
         allowNull: true,
     },
-    
+
     upi_id: {
         type: DataTypes.STRING,
         allowNull: true,
@@ -37,32 +42,13 @@ export const AccountDetails: any = sequelize.define('account_details', {
     user_type: {
         type: DataTypes.STRING,
         allowNull: true,
-    },
-    tenant_id: {  // Make sure this matches your database schema
-        type: DataTypes.INTEGER,
-        allowNull: true,
-        references: {
-            model: Tenant,
-            key: 'id'
-        },
-        onDelete: 'CASCADE'
-    },
-    owner_id: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-        references: {
-            model: Owner,
-            key: 'id'
-        },
-        onDelete: 'CASCADE'
-    },
+    }
 }, {
     tableName: 'account_details',
     timestamps: true, // Enable timestamps
 });
 
-AccountDetails.belongsTo(Owner, { foreignKey: 'owner_id' }); // Define the association
-AccountDetails.belongsTo(Tenant, { foreignKey: 'tenant_id' }); // Define the association
+AccountDetails.belongsTo(User, { foreignKey: 'user_id' }); // Define the association
 
 AccountDetails.sync({ alter: true }).then(async () => {
     // Code for synchronization completion

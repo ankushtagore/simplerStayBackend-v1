@@ -1,10 +1,10 @@
-// import express from "express";
-// const userRoute = express.Router();
-// import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
-// import * as auth from "../middleware/auth";
-// import { UserManagementController } from "../controllers/userManagementController";
-// import { activateOrDeActivate, deleteUser, signUp, resendOtp, verifyOtp, signIn, SendforgotPasswordOTP, SetNewPassword, SetAndUpdateAddress, getAddress, setupProfile, verifyEmail, clearAddress, birthdays, changePassword } from "../apiSchema/userSchema";
-// const userManagementController = new UserManagementController();
+import express from "express";
+const userRoute = express.Router();
+import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
+import * as auth from "../middleware/auth";
+import { UserManagementController } from "../controllers/userManagementController";
+import { activateOrDeActivate, deleteUser, signUp, resendOtp, verifyOtp, signIn, SendforgotPasswordOTP, SetNewPassword, SetAndUpdateAddress, getAddress, setupProfile, verifyEmail, clearAddress, birthdays, changePassword } from "../apiSchema/userSchema";
+const userManagementController = new UserManagementController();
 
 
 // userRoute.get("/userList", auth.validateAdminToken, userManagementController.userList);
@@ -14,12 +14,12 @@
 
 // userRoute.put("/activateOrDeActivateUser", auth.validateAdminToken, joiSchemaValidation.validateQueryParams(activateOrDeActivate), userManagementController.activateOrDeActivate)
 
-// userRoute.post("/signup", joiSchemaValidation.validateBody(signUp), userManagementController.userSignUp);
+userRoute.post("/signup", joiSchemaValidation.validateBody(signUp), userManagementController.signUp);
 
 // userRoute.post("/resendOtp", joiSchemaValidation.validateBody(resendOtp), userManagementController.resendOtp);
 // userRoute.post("/verifyEmail", joiSchemaValidation.validateBody(verifyEmail), userManagementController.verifyEmail);
 // userRoute.post("/verifyOtp", joiSchemaValidation.validateBody(verifyOtp), userManagementController.verifyOtp);
-// userRoute.post("/signIn", joiSchemaValidation.validateBody(signIn), userManagementController.signIn);
+userRoute.post("/signIn", joiSchemaValidation.validateBody(signIn), userManagementController.signIn);
 // userRoute.post("/forgotPassword", joiSchemaValidation.validateBody(SendforgotPasswordOTP), userManagementController.SendforgotPasswordOTP);
 // userRoute.post("/setNewPassword", joiSchemaValidation.validateBody(SetNewPassword), userManagementController.SetNewPassword);
 // userRoute.post("/addAddress", auth.validateTokenByRole, joiSchemaValidation.validateBody(SetAndUpdateAddress), userManagementController.SetNewAddress);
@@ -35,4 +35,4 @@
 // userRoute.delete("/delete", auth.validateUserToken, userManagementController.deleteMyAccount);
 // userRoute.put("/changePassword", auth.validateUserToken, joiSchemaValidation.validateBody(changePassword), userManagementController.changePassword);
 
-// export default userRoute
+export default userRoute

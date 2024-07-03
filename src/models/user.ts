@@ -1,9 +1,8 @@
-// userModel.js
-import { DataTypes } from 'sequelize';
+import { DataTypes, literal } from 'sequelize';
 import { sequelize } from '../connection';
 import { Role } from './roles';
 
-export const User:any = sequelize.define('users', {
+export const User: any = sequelize.define('users', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -60,12 +59,22 @@ export const User:any = sequelize.define('users', {
     allowNull: false,
     references: {
       model: Role,
-      key: 'id'
-    }
+      key: 'id',
+    },
+  },
+  createdAt: {
+    type: DataTypes.DATE,
+    allowNull: false,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
+  },
+  updatedAt: {
+    type: DataTypes.DATE,
+    allowNull: false,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
   },
 }, {
   tableName: 'users',
-  timestamps: false,
+  timestamps: false
 });
 User.belongsTo(Role, { foreignKey: 'role_id' });
 

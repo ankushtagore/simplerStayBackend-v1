@@ -30,10 +30,6 @@ export const addresssModel: any = sequelize.define("addresses", {
     zipCode: {
         type: DataTypes.STRING, allowNull: true
     },
-    point: {
-        type: DataTypes.GEOMETRY('POINT'),
-        allowNull: false
-    },
     isDefault: {
         type: DataTypes.BOOLEAN, allowNull: true, defaultValue: true
     },

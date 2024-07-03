@@ -54,14 +54,24 @@ export class PropertyController {
     }
   }
 
-public async  getOwnerBySenderId(req, res) {
+  public async getOwnerBySenderId(req, res) {
     try {
       const { propertyId, ownerId, tenantId } = req.query
       const properties = await propertyService.getOwnerBySenderId(propertyId, ownerId, tenantId);
       res.json(properties);
     } catch (error) {
       console.error('Error:', error);
-      res.status(500).json({ error: error.message});
+      res.status(500).json({ error: error.message });
+    }
+  }
+  public async getPropertiesByOwner(req, res) {
+    try {
+      const userId = req.user.user_id
+      const properties = await propertyService.getPropertiesByOwner(userId);
+      res.json(properties);
+    } catch (error) {
+      console.error('Error:', error);
+      res.status(500).json({ error: error.message });
     }
   }
 }

@@ -16,7 +16,7 @@ export class PropertyService {
       if (!property) {
         throw new Error('Property not found');
       }
-        return property;
+      return property;
     } catch (error) {
       throw new Error('Failed to fetch property');
     }
@@ -58,34 +58,51 @@ export class PropertyService {
   }
 
   public async getOwnerBySenderId(propertyId, ownerId, tenantId) {
-  try {
-    const whereCondition = {};
-    const parameters = [
-      { key: 'property_id', value: propertyId },
-      { key: 'owner_id', value: ownerId },
-      { key: 'tenant_id', value: tenantId }
+    try {
+      const whereCondition = {};
+      const parameters = [
+        { key: 'property_id', value: propertyId },
+        { key: 'owner_id', value: ownerId },
+        { key: 'tenant_id', value: tenantId }
 
-    ];
+      ];
 
-    parameters.forEach(param => {
-      if (param.value) {
-        whereCondition[param.key] = param.value;
+      parameters.forEach(param => {
+        if (param.value) {
+          whereCondition[param.key] = param.value;
+        }
+      });
+
+      const property = await Property.findAll({
+        where: whereCondition
+      });
+
+      if (!property || property.length === 0) {
+        throw new Error("property not found");
       }
-    });
 
-    const property = await Property.findAll({
-      where: whereCondition
-    });
-
-    if (!property || property.length === 0) {
-      throw new Error("property not found");
+      return property;
+    } catch (error) {
+      throw new Error("Failed to fetch properties");
     }
-
-    return property;
-  } catch (error) {
-    throw new Error("Failed to fetch properties");
   }
-}
 
+  public async getPropertiesByOwner(userId) {
+    try {
+      const whereCondition = {owner_id: userId};
+
+      const property = await Property.findAll({
+        where: whereCondition
+      });
+
+      if (!property || property.length === 0) {
+        throw new Error("property not found");
+      }
+
+      return property;
+    } catch (error) {
+      throw new Error("Failed to fetch properties");
+    }
+  }
 
 }
