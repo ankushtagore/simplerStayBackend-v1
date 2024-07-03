@@ -16,7 +16,7 @@ public async signIn (req, res) {
 };
 
 
-  public async createOwner(req, res) {
+  public async signUp(req, res) {
     try {
       const ownerData = req.body;
       const owner = await ownerService.signUp(ownerData);

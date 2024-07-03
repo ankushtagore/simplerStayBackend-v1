@@ -26,6 +26,10 @@ export const User:any = sequelize.define('users', {
     type: DataTypes.STRING(200),
     allowNull: true,
   },
+  image_url: {
+    type: DataTypes.STRING(200),
+    allowNull: true,
+  },
   aadhar: {
     type: DataTypes.STRING(100),
     allowNull: true,
@@ -53,7 +57,7 @@ export const User:any = sequelize.define('users', {
   },
   role_id: {
     type: DataTypes.INTEGER,
-    allowNull: true,
+    allowNull: false,
     references: {
       model: Role,
       key: 'id'
@@ -70,4 +74,3 @@ User.sync({ alter: true }).then(() => {
 }).catch((error) => {
   console.error('Error syncing users table:', error);
 });
-

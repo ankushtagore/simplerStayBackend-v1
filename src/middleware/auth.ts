@@ -1,7 +1,7 @@
 import * as constants from '../utils/constant'
 import { msg } from "../utils/message";
 import jwt from 'jsonwebtoken';
-import { adminModel } from '../models/admin'
+// import { adminModel } from '../models/admin'
 import { User } from '../models/user';
 import { legalServices } from '../models/legalServicesModel';
 
@@ -98,16 +98,14 @@ export const validateTokenByRole = async (req, res, next) => {
         switch (decoded.role) {
             
             case 1:
-                user = await User.findByPk(decoded.id);
+                user = await user.findByPk(decoded.id);
                 break;
             case 2:
-                user = await User.findByPk(decoded.id);
+                user = await user.findByPk(decoded.id);
                 break;
             case 3:
-                user = await User.findByPk(decoded.id);
+                user = await user.findByPk(decoded.id);
                 break;
-            case 4:
-                user = await adminModel.findByPk(decoded.id);
         }
         if (user) {
             if (user.status == constants.STATUS.inActive) {
