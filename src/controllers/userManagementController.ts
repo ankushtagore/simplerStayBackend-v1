@@ -23,5 +23,14 @@ export class UserManagementController {
         }
     }
 
+        public async addTenantByOwner(req, res) {
+        try {
+            const resp = await userManagementService.addTenantByOwner(req);
+            res.status(201).json(resp);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
 }
 

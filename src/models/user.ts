@@ -10,7 +10,7 @@ export const User: any = sequelize.define('users', {
   },
   name: {
     type: DataTypes.STRING(100),
-    allowNull: false,
+    allowNull: true,
   },
   email: {
     type: DataTypes.STRING(300),
