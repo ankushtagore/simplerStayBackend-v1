@@ -50,6 +50,12 @@ export const Rental: any = sequelize.define('rentals', {
 
 Rental.belongsTo(User, { foreignKey: 'user_id' }); // Define the association
 
-Rental.sync({ alter: true }).then(async () => {
-    // Code for synchronization completion
+// Rental.sync({ alter: true }).then(async () => {
+//     // Code for synchronization completion
+// });
+
+Rental.sync({ alter: true }).then(() => {
+    console.log('Rental table synced');
+}).catch((error) => {
+    console.error('Error syncing Rental table:', error);
 });

@@ -11,18 +11,6 @@ export const Tenant: any = sequelize.define('tenants', {
     autoIncrement: true,
     allowNull: false,
   },
-  password: {
-    type: DataTypes.STRING(300),
-    allowNull: true,
-},
-  name: {
-    type: DataTypes.STRING(100),
-    allowNull: false,
-  },
-  email: {
-    type: DataTypes.STRING(100),
-    allowNull: false,
-  },
   phone_number: {
     type: DataTypes.STRING(15),
     allowNull: false,
@@ -108,5 +96,11 @@ Tenant.belongsTo(Property, { foreignKey: 'property_id' }); // Define the associa
 
 
 
-Tenant.sync({ alter: true }).then(async () => {
+// Tenant.sync({ alter: true }).then(async () => {
+// });
+
+Tenant.sync({ alter: true }).then(() => {
+  console.log('Tenants table synced');
+}).catch((error) => {
+  console.error('Error syncing Tenants table:', error);
 });

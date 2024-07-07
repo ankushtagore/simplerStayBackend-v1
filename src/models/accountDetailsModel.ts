@@ -52,4 +52,5 @@ AccountDetails.belongsTo(User, { foreignKey: 'user_id' }); // Define the associa
 
 AccountDetails.sync({ alter: true }).then(async () => {
     // Code for synchronization completion
-});
+    console.log("AccountDetails table synced.")
+}); 

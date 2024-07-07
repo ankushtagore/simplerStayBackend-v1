@@ -56,5 +56,11 @@ export const Maintenance: any = sequelize.define('maintenance', {
   timestamps: false
 });
 
-Maintenance.sync({ alter: true }).then(async () => {
+// Maintenance.sync({ alter: true }).then(async () => {
+// });
+
+Maintenance.sync({ alter: true }).then(() => {
+  console.log('Maintenance table synced');
+}).catch((error) => {
+  console.error('Error syncing Maintenance table:', error);
 });

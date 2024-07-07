@@ -94,7 +94,13 @@ export const Property: any = sequelize.define('properties', {
 });
 
 
-Property.sync({ alter: true }).then(async () => {
+// Property.sync({ alter: true }).then(async () => {
+// });
+
+Property.sync({ alter: true }).then(() => {
+  console.log('Property table synced');
+}).catch((error) => {
+  console.error('Error syncing property table:', error);
 });
 
 Property.belongsTo(Owner, { foreignKey: 'owner_id', targetKey: 'id', as: 'owner' });

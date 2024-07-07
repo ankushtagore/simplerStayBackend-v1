@@ -4,7 +4,7 @@ import { Owner } from "./ownerModel";
 import { Tenant } from "./tenantModel";
 import { Property } from "./propertyModel";
 
-export const Payment:any = sequelize.define('payments', {
+export const Payment: any = sequelize.define('payments', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -64,6 +64,11 @@ export const Payment:any = sequelize.define('payments', {
   tableName: 'payments',
 });
 
-Payment.sync({ alter: true }).then(async () => {
-});
+// Payment.sync({ alter: true }).then(async () => {
+// });
 
+Payment.sync({ alter: true }).then(() => {
+  console.log('Payment table synced');
+}).catch((error) => {
+  console.error('Error syncing Payment table:', error);
+});

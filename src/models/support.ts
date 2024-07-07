@@ -39,13 +39,19 @@ export const supportModel: any = sequelize.define('support', {
         tableName: "support",
         indexes: [
             {
-              fields: ['send_by', 'send_by_role']
+                fields: ['send_by', 'send_by_role']
             },
             {
-              fields: ['send_to', 'send_to_role']
+                fields: ['send_to', 'send_to_role']
             }
-          ]
+        ]
     });
 
-supportModel.sync({ alter: false }).then(async () => {
+// supportModel.sync({ alter: false }).then(async () => {
+// });
+
+supportModel.sync({ alter: true }).then(() => {
+    console.log('Support table synced');
+}).catch((error) => {
+    console.error('Error syncing Support table:', error);
 });

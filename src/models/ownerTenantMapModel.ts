@@ -1,12 +1,12 @@
 
 import { sequelize } from "../connection";
 const { DataTypes } = require('sequelize');
-import {Tenant} from "./tenantModel"
+import { Tenant } from "./tenantModel"
 import { Property } from "./propertyModel";
 import { Owner } from "./ownerModel";
 
 
-export const OwnerTenantMapping:any = sequelize.define('OwnerTenantMapping', {
+export const OwnerTenantMapping: any = sequelize.define('OwnerTenantMapping', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -71,4 +71,11 @@ export const OwnerTenantMapping:any = sequelize.define('OwnerTenantMapping', {
   ],
 });
 
-OwnerTenantMapping.sync({ alter: false })
+// OwnerTenantMapping.sync({ alter: false })
+
+
+OwnerTenantMapping.sync({ alter: true }).then(() => {
+  console.log('OwnerTenantMapping table synced');
+}).catch((error) => {
+  console.error('Error syncing OwnerTenantMapping table:', error);
+});
