@@ -56,7 +56,7 @@ export const User: any = sequelize.define('users', {
   },
   role_id: {
     type: DataTypes.INTEGER,
-    allowNull: false,
+    allowNull: true,
     references: {
       model: Role,
       key: 'id',
