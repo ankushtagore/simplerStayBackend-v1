@@ -1,5 +1,4 @@
 import { User } from "../models/user";
-import { addresssModel } from "../models/addressModel";
 import _ from "lodash";
 import * as appUtils from "../utils/appUtils";
 import * as  constants from "../utils/constant";
@@ -419,91 +418,6 @@ export class UserManagementService {
     //         throw new Error(err.message);
     //     }
     // }
-    public async addAddress(user: any, body: any) {
-        try {
-            body.userType = Number(user.role_id);
-            body.userId = user.uid
-            let userDetail = await User.findOne({
-                where: {
-                    id: body.userId,
-                    isCompleted: true,
-                    role_id: { [Op.contains]: [body.userType] }
-                }
-            });
-            if (!userDetail) {
-                throw new Error(msg.USERNOTFOUND)
-            }
-            let addAddressDetail = await addresssModel.findOne({ where: { userId: body.userId, userType: body.userType, address: body.address } })
-            if (!addAddressDetail) {
-                body.point = {
-                    type: 'Point',
-                    coordinates: [body.latitude, body.longitude]
-                };
-                await addresssModel.update({ isDefault: false }, { where: { userId: body.userId, userType: body.userType } })
-
-                return addresssModel.create(body);
-            }
-            else {
-                addAddressDetail = JSON.parse(JSON.stringify(addAddressDetail));
-                let updateObject = {
-                    point: {
-                        type: 'Point',
-                        coordinates: [body.latitude, body.longitude]
-                    },
-                    city: body.city,
-                    state: body.state,
-                    zipCode: body.zipCode,
-                    isDefault: true
-                }
-                await addresssModel.update({ isDefault: false }, { where: { userId: body.userId, userType: body.userType } })
-                let addreessUpdate = await addresssModel.update(updateObject, { where: { id: addAddressDetail.id } });
-                return addreessUpdate;
-            }
-        }
-        catch (err) {
-            AppLogger.error("error in set addresss", JSON.stringify(err));
-            throw new Error(err)
-        }
-    }
-    public async getAddress(user: any, body: any) {
-        try {
-            body.userType = Number(user.role_id);
-            body.userId = user.uid
-            let userDetail = await User.findOne({ where: { id: Number(body.userId), isCompleted: true } });
-            if (!userDetail) {
-                throw new Error(msg.USERNOTFOUND)
-            }
-            let addressDetail = await addresssModel.findAll(
-                {
-                    where: {
-                        userId: Number(body.userId), userType: body.userType,
-                    },
-                    order: [['updatedAt', 'DESC']]
-                })
-            return addressDetail;
-        }
-        catch (err) {
-            AppLogger.error("error in get addresss", JSON.stringify(err));
-            throw new Error(err)
-        }
-    }
-    public async clearAddress(user: any, body: any) {
-        try {
-            body.userType = Number(user.role_id);
-            body.userId = user.uid
-            let userDetail = await User.findOne({ where: { id: user.uid, isCompleted: true } })
-            if (!userDetail) {
-                throw new Error(msg.USERNOTFOUND);
-            }
-            let clearAddressDetail = await addresssModel.destroy({ where: { userId: user.uid, userType: body.userType, isDefault: false } });
-
-            return clearAddressDetail;
-
-        }
-        catch (err) {
-            throw new Error(err)
-        }
-    }
     public async profileSetup(user: any, param: any) {
         let userInfo = await User.findOne({ where: { id: user.uid } })
         if (!userInfo) {
