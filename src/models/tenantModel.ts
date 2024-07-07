@@ -2,6 +2,7 @@ import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
 import { Owner } from "./ownerModel";
 import { Property } from "./propertyModel";
+import { User } from "./user";
 
 export const Tenant: any = sequelize.define('tenants', {
   id: {
@@ -76,6 +77,14 @@ export const Tenant: any = sequelize.define('tenants', {
       key: 'id'
     }
 },
+    user_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: User, // Reference the Owner model
+      key: 'id'
+    }
+},
   property_id: {
     type: DataTypes.INTEGER,
     allowNull: true,
@@ -93,6 +102,7 @@ export const Tenant: any = sequelize.define('tenants', {
     tableName: "tenants",
 }
 );
+Tenant.belongsTo(User, { foreignKey: 'user_id' }); // Define the association
 Tenant.belongsTo(Owner, { foreignKey: 'owner_id' }); // Define the association
 Tenant.belongsTo(Property, { foreignKey: 'property_id' }); // Define the association
 
