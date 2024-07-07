@@ -1,6 +1,5 @@
 import { AccountDetails } from "./../models/accountDetailsModel";
 import { msg } from "../utils/message";
-import { Rental } from "../models/rental";
 
 export class AccountDetailsService {
 
@@ -13,7 +12,7 @@ export class AccountDetailsService {
         data.owner_id = data.user_id
       }
       
-      return await Rental.create(data);
+      return await AccountDetails.create(data);
     } catch (error) {
       throw new Error(error.message);
     }
@@ -21,7 +20,7 @@ export class AccountDetailsService {
 
   public async getAccountDetailsByUserId(user_id) {
     try {
-      return await Rental.findOne({ where: { user_id} });
+      return await AccountDetails.findOne({ where: { user_id} });
     } catch (error) {
       throw new Error(error.message);
     }
@@ -29,7 +28,7 @@ export class AccountDetailsService {
 
   public async updateAccountDetailsByUserId(user_id, data) {
     try {
-      const [updatedRowsCount, updatedRows] = await Rental.update(data, {
+      const [updatedRowsCount, updatedRows] = await AccountDetails.update(data, {
         where: { user_id },
         returning: true,
       });
@@ -42,7 +41,7 @@ export class AccountDetailsService {
 
   public async deleteAccountDetailsByUserId(user_id) {
     try {
-      const deletedRowCount = await Rental.destroy({ where: { user_id } });
+      const deletedRowCount = await AccountDetails.destroy({ where: { user_id } });
       if (deletedRowCount === 0) throw new Error('Account details not found');
     } catch (error) {
       throw new Error(error.message);

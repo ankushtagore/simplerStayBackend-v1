@@ -1,7 +1,7 @@
 import { Property } from "../models/propertyModel";
 
 export class PropertyService {
-  public async createProperty(propertyData) {
+  public async createProperty(propertyData:any) {
     try {
       const property = await Property.create(propertyData);
       return property;
@@ -10,7 +10,7 @@ export class PropertyService {
     }
   }
 
-  public async getProperty(propertyId) {
+  public async getProperty(propertyId:any) {
     try {
       const property = await Property.findByPk(propertyId);
       if (!property) {
@@ -31,7 +31,7 @@ export class PropertyService {
     }
   }
 
-  public async updateProperty(propertyId, propertyData) {
+  public async updateProperty(propertyId:any, propertyData:any) {
     try {
       const property = await Property.findByPk(propertyId);
       if (!property) {

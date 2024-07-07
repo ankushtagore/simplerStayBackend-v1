@@ -16,10 +16,12 @@ public async signIn (req, res) {
 };
 
 
-  public async signUp(req, res) {
+  public async addOwnerDetails(req, res) {
     try {
       const ownerData = req.body;
-      const owner = await ownerService.signUp(ownerData);
+      console.log('request----------', req.user.user_id)
+      ownerData.user_id = req.user.user_id
+      const owner = await ownerService.addOrUpdateOwnerDetails(ownerData);
       res.status(201).json(owner);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -28,7 +30,7 @@ public async signIn (req, res) {
 
   public async getOwner(req, res) {
     try {
-      const ownerId = req.params.id;
+      const ownerId = req.user.user_id;
       const owner = await ownerService.getOwner(ownerId);
       res.json(owner);
     } catch (error) {

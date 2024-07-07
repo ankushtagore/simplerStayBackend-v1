@@ -5,6 +5,7 @@ export class AccountDetailsController {
 
   public async createAccountDetails(req, res) {
     try {
+      req.body.user_id = req.user.user_id
       const accountDetails = await accountDetailsService.createAccountDetails(req.body);
       res.status(201).json(accountDetails);
     } catch (error) {
@@ -14,8 +15,8 @@ export class AccountDetailsController {
 
   public async getAccountDetailsByUserId(req, res) {
     try {
-      const { userId } = req.params;
-            const accountDetails = await accountDetailsService.getAccountDetailsByUserId(userId);
+      const userId = req.user.user_id
+      const accountDetails = await accountDetailsService.getAccountDetailsByUserId(userId);
       if (!accountDetails) return res.status(404).json({ message: 'Account details not found' });
       res.status(200).json(accountDetails);
     } catch (error) {

@@ -11,6 +11,7 @@ const moment = require('moment');
 import { AppLogger } from "../utils/app-logger";
 import { QueryTypes } from "sequelize";
 import { Tenant } from "../models/tenantModel";
+import { PropertyService } from "./propertyService";
 export class UserManagementService {
 
     public async userList(params: any) {
@@ -170,13 +171,16 @@ export class UserManagementService {
       public async addTenantByOwner(params: any) {
         try {
             // console.log("add tenant", params.user)
-            params.email = params.body.email.trim();
-            params.role_id = params.body.role_id
+            const propertyService = new PropertyService();
+
+            const reqData = params.body;
+            params.email = reqData.email.trim();
+            params.role_id = reqData.role_id
             let tableName = User;
             const tenantDetails = {
-                  "owner_id": params.body.owner_id,
-                    "email": params.body.email.trim(),
-                    "property_id":params.body.porperty_id
+                  "owner_id": reqData.owner_id,
+                    "email": reqData.email.trim(),
+                    "property_id":reqData.porperty_id
             }
 
             // send the email to tenant to that he is added to a property. email will have propertyName or just Owner name.
@@ -188,7 +192,7 @@ export class UserManagementService {
 
 
             await tableName.create(params);
-            await Tenant.create(tenantDetails)
+            await propertyService.updateProperty(reqData.property_id, tenantDetails)
             return { message: "New account created successfully!" };
         } catch (err) {
             console.log(err);

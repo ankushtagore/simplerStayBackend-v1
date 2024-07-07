@@ -9,26 +9,37 @@ import _ from 'lodash';
 
 export class OwnerService {
 
-  public async signUp(params: any) {
-    try {
-      params.email = params.email.trim();
-      let tableName = Owner;
-      /******************For Hashing password **********************/
-      let passwordHash = await appUtils.bcryptPassword(params.password);
-      params.password = passwordHash;
-      /******************check for existing email ****************************************/
-      let userEmailExist = await tableName.findOne({ where: { email: params.email } });
-      if (userEmailExist) {
-        throw new Error(msg.EMAIL_ID_EXISTS);
-      }
-      await tableName.create(params);
-      return { message: "New account created successfully!" };
-    } catch (err) {
-      console.log(err)
-      throw new Error(err.message);
-    }
-  }
 
+public async addOrUpdateOwnerDetails(params: any) {
+    try {
+        // Trim email if it exists
+        if (params.email) {
+            params.email = params.email.trim();
+        }
+        const tableName = Owner;
+        // Check if an owner with the given user_id already exists
+        const existingOwner = await tableName.findOne({ where: { user_id: params.user_id } });
+        // if (existingOwner) {
+        //     // Update the existing owner
+        //     await tableName.update(params, { where: { user_id: params.user_id } });
+        //     return { message: "Owner details updated successfully!" };
+        // } else {
+            // Create a new owner
+            if (params.email) {
+                // Check for existing email only when creating a new record
+                const userEmailExist = await tableName.findOne({ where: { email: params.email } });
+                if (userEmailExist) {
+                    throw new Error(msg.EMAIL_ID_EXISTS);
+                }
+            }
+            await tableName.create(params);
+            return { message: existingOwner ? "Owner Details Updated" : "New owner account created successfully!" };
+        
+    } catch (err) {
+        console.error(err);
+        throw new Error(err.message);
+    }
+}
   public async signIn(params: any) {
     try {
       params.email = params.email.trim();
@@ -54,17 +65,22 @@ export class OwnerService {
   }
 
 
-  public async getOwner(ownerId) {
+public async getOwner(ownerId: any) {
     try {
-      const owner = await User.findByPk(ownerId);
-      if (!owner) {
-        throw new Error('Owner not found');
-      }
-      return owner;
+        const owner = await Owner.findOne({
+            where: { user_id: ownerId },
+            order: [['createdAt', 'DESC']],
+        });
+        if (!owner) {
+            throw new Error('Owner not found');
+        }
+        return owner;
     } catch (error) {
-      throw new Error('Failed to fetch owner');
+        console.error(error);
+        throw new Error('Failed to fetch owner');
     }
-  }
+}
+
 
   public async getAllOwners() {
     try {

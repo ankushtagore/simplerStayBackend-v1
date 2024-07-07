@@ -60,20 +60,17 @@ export class TenantService {
     }
   }
 
-  public async signUp(params: any) {
+  public async addTenantDetails(params: any) {
     try {
-      params.email = params.email.trim();
+      // params.email = params.email.trim();
       let tableName = Tenant;
       /******************For Hashing password **********************/
-      let passwordHash = await appUtils.bcryptPassword(params.password);
-      params.password = passwordHash;
+      // let passwordHash = await appUtils.bcryptPassword(params.password);
+      // params.password = passwordHash;
       /******************check for existing email ****************************************/
-      let userEmailExist = await tableName.findOne({ where: { email: params.email} });
-      if (userEmailExist) {
-        throw new Error(msg.EMAIL_ID_EXISTS);
-      }
+      let userExist = await tableName.findOne({ where: { user_id: params.user_id} });
       await tableName.create(params);
-      await helperFunction.sendEmail('a')
+      // await helperFunction.sendEmail('a')
       return { message: "New account created successfully!" };  
     } catch (err) {
           console.log(err)

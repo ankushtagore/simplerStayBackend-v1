@@ -15,11 +15,18 @@ export class TenantController {
     }
   };
 
-  public createTenant = async (req: any, res: any) => {
+  public addTenantDetails = async (req: any, res: any) => {
     try {
-      const tenant = await tenantService.signUp(req.body);
+      console.log('params-----------s--', req)
+
+      req.body.user_id = req.user.user_id
+      console.log('params-------------', req.body)
+
+      const tenant = await tenantService.addTenantDetails(req.body);
       res.status(201).json(tenant);
     } catch (error) {
+      console.log('params-------------', req.body)
+
       res.status(error.statusCode || 500).json({ error: error.message });
     }
   };

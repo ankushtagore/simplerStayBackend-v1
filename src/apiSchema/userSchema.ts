@@ -37,8 +37,8 @@ export const verifyOtp = Joi.object({
     userType: Joi.number().optional().allow(null).allow("")
 })
 export const signIn = Joi.object({
-    // email: Joi.string().trim().max(45).required(),
-    // password: Joi.string().required(),
+    email: Joi.string().trim().max(45).required(),
+    password: Joi.string().required(),
     // userType: Joi.number().optional().allow(null).allow("")
 })
 export const SendforgotPasswordOTP = Joi.object({

@@ -65,7 +65,7 @@ export const Tenant: any = sequelize.define('tenants', {
       key: 'id'
     }
 },
-    user_id: {
+  user_id: {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
