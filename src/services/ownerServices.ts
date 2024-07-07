@@ -12,7 +12,7 @@ export class OwnerService {
   public async signUp(params: any) {
     try {
       params.email = params.email.trim();
-      let tableName = User;
+      let tableName = Owner;
       /******************For Hashing password **********************/
       let passwordHash = await appUtils.bcryptPassword(params.password);
       params.password = passwordHash;
