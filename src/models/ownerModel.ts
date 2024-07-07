@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
+import { User } from "./user";
 
 export const Owner: any = sequelize.define('owners', {
   id: {
@@ -49,11 +50,20 @@ aadhar: {
     allowNull: true,
     defaultValue: 1, //active = 1, inactive = 0
   },
+      user_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: User, // Reference the Owner model
+      key: 'id'
+    }
+},
 }, {
   tableName: 'owners',
   timestamps: false,
 
 });
+Owner.belongsTo(User, { foreignKey: 'user_id' }); // Define the association
 
 Owner.sync({ alter: true }).then(async () => {
 });
