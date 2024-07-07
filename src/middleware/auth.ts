@@ -66,12 +66,59 @@ export const validateUserToken = async (req, res, next) => {
         req.user = payload;
 
         let isUserExist = await User.findOne(req.user)
+
         if (!isUserExist) {
             response.status = 401;
             response.message = "User has been deleted please contact admin"
 
             return res.status(response.status).send(response);
 
+        }
+
+        return next();
+
+    } catch (error) {
+
+        response.message = error.message;
+
+        response.status = 401;
+
+    }
+
+    return res.status(response.status).send(response)
+}
+
+export const validateOwnerToken = async (req, res, next) => {
+    // return next()
+    let response = { ...constants.defaultServerResponse };
+    try {
+        if (!req.headers.authorization) {
+            throw new Error(msg.TOKEN_MISSING);
+        }
+        const token = req.headers.authorization; 
+        const decoded = jwt.verify(token, process.env.SECRET_KEY);
+        let payload = {
+
+            user_id: decoded.id
+
+        }
+        req.user = payload;
+
+        let isUserExist = await User.findOne(req.user)
+        
+        if (!isUserExist) {
+            response.status = 401;
+            response.message = "User has been deleted please contact admin"
+
+            return res.status(response.status).send(response);
+
+        }
+
+        if (isUserExist.role_id != 2){
+            response.status = 401;
+            response.message = "Only owner can access this resources"
+
+            return res.status(response.status).send(response);
         }
 
         return next();

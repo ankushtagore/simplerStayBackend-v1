@@ -6,7 +6,6 @@ export class PropertyController {
 
   public async createProperty(req, res) {
     try {
-      console.log("req------", req)
       const userId = req.user.user_id
       req.body.owner_id = req.user.user_id
       const propertyData = req.body;

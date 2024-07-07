@@ -10,13 +10,13 @@ const propertyRoute = express.Router();
 // addProperty
 const propertyController = new PropertyController();
 
-propertyRoute.post("/property", propertyController.createProperty);
+propertyRoute.post("/add-property", auth.validateOwnerToken, propertyController.createProperty);
 propertyRoute.get("/property/:id", propertyController.getProperty);
 propertyRoute.get("/property", propertyController.getAllProperties);
 propertyRoute.put("/property/:id", auth.validateUserToken, propertyController.updateProperty);
 propertyRoute.delete("/property/:id", auth.validateUserToken, propertyController.deleteProperty);
 propertyRoute.get('/owner-properties', propertyController.getOwnerBySenderId);
-propertyRoute.get('/properties-by-owner', auth.validateUserToken, propertyController.getPropertiesByOwner);
+propertyRoute.get('/properties-by-owner', auth.validateOwnerToken, propertyController.getPropertiesByOwner);
 
 
 export default propertyRoute;
