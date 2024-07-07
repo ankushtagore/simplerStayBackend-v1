@@ -6,7 +6,7 @@ const accountDetailsController = new AccountDetailsController();
 const accountDetailsRoute = express.Router();
 
 accountDetailsRoute.post('/', auth.validateUserToken,  accountDetailsController.createAccountDetails);
-accountDetailsRoute.get('/:userId', auth.validateUserToken,  accountDetailsController.getAccountDetailsByUserId);
+accountDetailsRoute.get('/', auth.validateUserToken,  accountDetailsController.getAccountDetailsByUserId);
 accountDetailsRoute.put('/:userId', auth.validateUserToken,  accountDetailsController.updateAccountDetailsByUserId);
 accountDetailsRoute.delete('/:userId', auth.validateUserToken,  accountDetailsController.deleteAccountDetailsByUserId);
 

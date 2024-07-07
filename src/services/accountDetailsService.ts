@@ -18,13 +18,19 @@ export class AccountDetailsService {
     }
   }
 
-  public async getAccountDetailsByUserId(user_id) {
-    try {
-      return await AccountDetails.findOne({ where: { user_id} });
-    } catch (error) {
-      throw new Error(error.message);
-    }
+async getAccountDetailsByUserId(userId) {
+  try {
+    console.log("userId--------", userId)
+    const accountDetails = await AccountDetails.findAll({
+      where: { user_id: userId }
+    });
+        console.log("userId-------nimmd- accountDetails", accountDetails)
+
+    return accountDetails;
+  } catch (error) {
+    throw new Error('Error fetching account details');
   }
+}
 
   public async updateAccountDetailsByUserId(user_id, data) {
     try {

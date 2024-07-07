@@ -13,16 +13,22 @@ export class AccountDetailsController {
     }
   }
 
-  public async getAccountDetailsByUserId(req, res) {
-    try {
-      const userId = req.user.user_id
-      const accountDetails = await accountDetailsService.getAccountDetailsByUserId(userId);
-      if (!accountDetails) return res.status(404).json({ message: 'Account details not found' });
-      res.status(200).json(accountDetails);
-    } catch (error) {
-      res.status(500).json({ message: error.message });
+ public async getAccountDetailsByUserId(req, res) {
+  try {
+    const userId = req.user.user_id;
+    console.log(   "userId     accountDetails",userId)
+
+    const accountDetails = await accountDetailsService.getAccountDetailsByUserId(userId);
+    console.log("accountDetails",accountDetails)
+    if (!accountDetails || accountDetails.length === 0) {
+      return res.status(404).json({ message: 'Account details not found' });
     }
+
+    res.status(200).json(accountDetails);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
+}
 
   public async updateAccountDetailsByUserId(req, res) {
     try {
