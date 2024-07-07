@@ -10,12 +10,13 @@ import { sequelize } from "../connection";
 const moment = require('moment');
 import { AppLogger } from "../utils/app-logger";
 import { QueryTypes } from "sequelize";
+import { Tenant } from "../models/tenantModel";
 export class UserManagementService {
 
     public async userList(params: any) {
         try {
             let [offset, limit] = appUtils.pagination(params.page, params.page_size);
-            let attribute = ['id', 'name', 'userName', 'email', 'status', 'createdAt', 'role_id']
+            let attribute = ['id', 'name', 'email', 'status', 'createdAt', 'role_id']
             let whereStatement = <any>{}
             whereStatement = {
                 role_id: { [Op.contains]: ![constants.ROLE.admin] },
@@ -45,9 +46,6 @@ export class UserManagementService {
                         },
                         {
                             email: { [Op.iLike]: '%' + params.searchKey + '%' }
-                        },
-                        {
-                            userName: { [Op.iLike]: '%' + params.searchKey + '%' }
                         },
                         {
                             phoneNumber: { [Op.iLike]: '%' + params.searchKey + '%' }
@@ -141,6 +139,7 @@ export class UserManagementService {
 
     public async signUp(params: any) {
         try {
+            console.log("signup--------", params)
             params.email = params.email.trim();
             let tableName = User;
 
@@ -174,6 +173,11 @@ export class UserManagementService {
             params.email = params.body.email.trim();
             params.role_id = params.body.role_id
             let tableName = User;
+            const tenantDetails = {
+                  "owner_id": params.body.owner_id,
+                    "email": params.body.email.trim(),
+                    "property_id":params.body.porperty_id
+            }
 
             // send the email to tenant to that he is added to a property. email will have propertyName or just Owner name.
             /****************** Check for existing email ****************************************/
@@ -182,7 +186,9 @@ export class UserManagementService {
                 throw new Error(msg.EMAIL_ID_EXISTS);
             }
 
+
             await tableName.create(params);
+            await Tenant.create(tenantDetails)
             return { message: "New account created successfully!" };
         } catch (err) {
             console.log(err);
@@ -191,7 +197,242 @@ export class UserManagementService {
     }
 
 
-    // public async resendOTP(params: any) {
+
+    public async signIn(request: any) {
+        try {
+            console.log(request)
+            if (_.isEmpty(request.body.email.trim()) || _.isEmpty(request.body.password)) {
+                throw new Error(msg.REQUEST_VALIDATION_MESSAGE);
+            }
+            let query: any = {};
+
+            query[Op.or] = [
+                {
+                    email: request.body.email.trim()
+                }
+            ]
+            let attributes = ['id', 'name', 'email', 'phone_number', 'createdAt', 'updatedAt', 'password', 'role_id']
+            let userExist = await User.findOne({
+                where: query,
+                attributes
+            });
+            if (_.isEmpty(userExist)) {
+                throw new Error(msg.INVALID_EMAIL_USERNAME);
+            }
+            const validPassword = await appUtils.comparePassword(request.body.password, userExist.password);
+            if (!validPassword) {
+                throw new Error(msg.WRONG_PASSWORD);
+            }
+            let token = await helperFunction.generateAuthToken(userExist, '365d')
+            return { UserData: userExist, token }
+        }
+        catch (error) {
+            AppLogger.error('error in sigin', error);
+            throw new Error(error.message);
+        }
+    }
+   
+    public async profileSetup(user: any, param: any) {
+        let userInfo = await User.findOne({ where: { id: user.uid } })
+        if (!userInfo) {
+            throw new Error(msg.USERNOTFOUND)
+        }
+        if (param && typeof (param.addictionIds) == "string") {
+            param.addictionIds = param.addictionIds.split(",")
+        }
+        let update = {
+            ...param,
+            profileSetupStep: constants.PROFILE_SETUP.profileInfo
+        }
+        if ((userInfo.profileSetup == constants.PROFILE_SETUP.profileInfo || update.profileSetup == constants.PROFILE_SETUP.profileInfo) && param.profilePic) {
+            update.profilePic = param.profilePic
+        }
+
+        return User.update(update, { where: { id: user.uid }, returning: true, new: true })
+
+    }
+
+
+    /**************** DELETE MY ACCOUNT API ******************** */
+    public async deleteMyAccount(params: any, user: any) {
+        try {
+            let userExist = await User.findOne({ where: { id: user.uid } });
+            if (!userExist) {
+                throw new Error(msg.USERNOTFOUND)
+            }
+            return User.destroy({ where: { id: user.uid } });
+        } catch (error) {
+            throw new Error(error)
+        }
+    }
+
+
+    public async changePassword(params: any, user: any) {
+        try {
+            let userExist = await User.findOne({ where: { id: user.uid } });
+            if (!userExist) {
+                throw new Error(msg.USERNOTFOUND);
+            }
+            let compare = params.newPassword === params.confirmPassword;
+
+            if (compare) {
+                let comparePassword = await appUtils.comparePassword(params.currentPassword, userExist.password);
+                if (comparePassword) {
+                    if (params.newPassword !== params.currentPassword) {
+                        let passwordhash = await appUtils.bcryptPassword(params.newPassword);
+                        let updateData = <any>{};
+                        updateData.password = passwordhash;
+                        return User.update(updateData, { where: { id: user.uid } });
+                    } else {
+                        throw new Error(msg.NOT_SAME_PASSWORD)
+                    }
+                } else {
+                    throw new Error(msg.CURRENT_PASSWORD_DOES_NOT_MATCH)
+                }
+            }
+            else {
+                throw new Error(msg.NOT_SAME_PASSWORD)
+            }
+        } catch (error) {
+            throw new Error(error)
+        }
+    }
+
+
+}
+
+
+
+
+
+
+
+
+ // public async SendforgotPasswordOtp(body: any) {
+    //     try {
+    //         let query: any = {};
+    //         body.userType = Number(body.userType);
+    //         if (body.userType == constants.ROLE.contentCreater) {
+    //             query.role_id = { [Op.contains]: [constants.ROLE.contentCreater] };
+    //         }
+    //         else if (body.userType == constants.ROLE.counselor) {
+    //             query.role_id = { [Op.contains]: [constants.ROLE.counselor] }
+    //         }
+    //         else {
+    //             query.role_id = { [Op.contains]: [constants.ROLE.user] }
+    //         }
+    //         query.email = body.email.trim();
+    //         query.isCompleted = true;
+    //         let userDetails = await User.findOne({ where: query });
+    //         if (!userDetails) {
+    //             throw new Error(msg.USERNOTFOUND)
+    //         }
+    //         let otp = appUtils.generateRandom(4);
+    //         let result = await User.update({ otp: otp, emailOtpExpiry: Date.now() + 150000 }, { where: query })
+    //         if (result) {
+    //             const mailParams = <any>{};
+    //             mailParams.to = body.email;
+    //             mailParams.html = `Hi ${userDetails.name}
+    //          <br> OTP to reset your password is ${otp} <br>
+    //          <br> Please Note: For security purposes, th  is link expires in ${process.env.FORGOT_PASSWORD_LINK_EXPIRE_IN_MINUTES}.
+    //          `;
+    //             mailParams.subject = "Reset Password Request";
+    //             mailParams.name = "SOBER"
+    //             await helperFunction.sendEmail(mailParams)
+    //         }
+    //     } catch (error) {
+    //         AppLogger.error("error in sending otp for forgot password", JSON.stringify(error));
+    //         throw new Error(error)
+    //     }
+
+    // }
+    // public async setNewPassword(params: any) {
+    //     try {
+    //         let query: any = {};
+    //         params.userType = Number(params.userType);
+    //         if (params.userType == constants.ROLE.contentCreater) {
+    //             query.role_id = { [Op.contains]: [constants.ROLE.contentCreater] };
+    //         }
+    //         else if (params.userType == constants.ROLE.counselor) {
+    //             query.role_id = { [Op.contains]: [constants.ROLE.counselor] }
+    //         }
+    //         else {
+    //             query.role_id = { [Op.contains]: [constants.ROLE.user] };
+    //         }
+    //         query.email = params.email.trim();
+    //         query.isCompleted = true;
+    //         let userDetail;
+    //         let comparePassword = params.password === params.confirm_Password;
+    //         if (comparePassword) {
+    //             userDetail = await User.findOne({ where: query })
+    //             if (!userDetail) {
+    //                 throw new Error(msg.USERNOTFOUND)
+    //             }
+    //             if (userDetail.emailOtpExpiry) {
+    //                 if (Date.now() > Number(userDetail.emailOtpExpiry))
+    //                     throw new Error(msg.ERROR_OTP_EXPIRED);
+    //                 if (params.otp != userDetail.otp)
+    //                     throw new Error(msg.INVALID_OTP);
+    //                 if (userDetail.otp == params.otp) {
+    //                     const validPassword = await appUtils.comparePassword(params.password, userDetail.password);
+    //                     if (validPassword)
+    //                         throw new Error(msg.CURRENT_PASSWORD_ALREADY_USED);
+    //                     let passwordhash = await appUtils.bcryptPassword(params.password);
+    //                     let result = await User.update({ password: passwordhash, otp: null, emailOtpExpiry: null }, { where: query });
+    //                     return result
+    //                 }
+    //             }
+    //             else {
+    //                 throw new Error(msg.ERROR_OTP_EXPIRED);
+    //             }
+    //         }
+    //         else {
+    //             throw new Error(msg.SAME_PASSWORD);
+    //         }
+    //     }
+    //     catch (err) {
+    //         throw new Error(err.message);
+    //     }
+    // }
+
+
+
+        // public async home(user: any, param: any) {
+    //     if (user.role_id == constants.ROLE.counselor)
+    //         throw new Error(msg.UNAUTHORISED_ACCOUNT);
+    //     /****************************Variable declarations ***********************************/
+    //     param.type = Number(param.type);
+    //     let month = moment().month() + 1;
+    //     let today = moment().date();
+
+    //     /************ Finding records of users who have birthday today************** */
+    //     let [offset, limit] = appUtils.pagination(param.page, param.page_size);
+    //     if (param.type === 1) {
+    //         let rawCoustomerBirthdayQuery = `SELECT "users"."id", "name", "profilePic", 
+    //     (date_part('year', CURRENT_DATE::date) - date_part('year', "soberDate")) * 12 +
+    //     (date_part('month', CURRENT_DATE::date) - date_part('month',"soberDate")) as noOfMonths,
+    //     "soberDate" ,"support"."send_by_role"  FROM "users" AS "users"
+    //     LEFT OUTER JOIN "support" AS "support" ON "users"."id" = "support"."send_to" AND "support"."send_by" = ${user.uid}
+    //     WHERE ("users"."isCompleted" = true AND "users"."id" != ${user.uid} AND EXTRACT(Month from "soberDate")=(${month}) AND EXTRACT(Day from "soberDate")=(${today})) AND "support"."send_by_role" IS NOT NULL ORDER BY "users"."name" LIMIT ${limit} OFFSET ${offset}`;
+    //         let birthdays: any = await sequelize.query(rawCoustomerBirthdayQuery,
+    //             { type: QueryTypes.SELECT });
+    //         return birthdays;
+    //     }
+    //     /**************************other Birthday List **************************/
+    //     if (param.type === 2) {
+    //         let rawCoustomerBirthdayQuery = `SELECT "users"."id", "name", "profilePic", 
+    //         (date_part('year', CURRENT_DATE::date) - date_part('year', "soberDate")) * 12 +
+    //         (date_part('month', CURRENT_DATE::date) - date_part('month',"soberDate")) as noOfMonths,
+    //         "soberDate" ,"support"."send_by_role"  FROM "users" AS "users"
+    //         LEFT OUTER JOIN "support" AS "support" ON "users"."id" = "support"."send_to" AND "support"."send_by" = ${user.uid}
+    //         WHERE ("users"."isCompleted" = true AND "users"."id" != ${user.uid} AND EXTRACT(Month from "soberDate")=(${month}) AND EXTRACT(Day from "soberDate")=(${today})) AND "support"."send_by_role" IS NULL ORDER BY "users"."name" LIMIT ${limit} OFFSET ${offset}`;
+    //         let birthdays: any = await sequelize.query(rawCoustomerBirthdayQuery,
+    //             { type: QueryTypes.SELECT });
+    //         return birthdays
+    //     }
+    // }
+
+       // public async resendOTP(params: any) {
     //     let query: any = {};
     //     query.email = params.email;
     //     params.userType = Number(params.userType)
@@ -299,224 +540,3 @@ export class UserManagementService {
     //         throw new Error(err.message);
     //     }
     // }
-    public async signIn(request: any) {
-        try {
-            console.log(request)
-            if (_.isEmpty(request.body.email.trim()) || _.isEmpty(request.body.password)) {
-                throw new Error(msg.REQUEST_VALIDATION_MESSAGE);
-            }
-            let query: any = {};
-
-            query[Op.or] = [
-                {
-                    email: request.body.email.trim()
-                }
-            ]
-            let attributes = ['id', 'name', 'email', 'phone_number', 'createdAt', 'updatedAt', 'password', 'role_id']
-            let userExist = await User.findOne({
-                where: query,
-                attributes
-            });
-            if (_.isEmpty(userExist)) {
-                throw new Error(msg.INVALID_EMAIL_USERNAME);
-            }
-            const validPassword = await appUtils.comparePassword(request.body.password, userExist.password);
-            if (!validPassword) {
-                throw new Error(msg.WRONG_PASSWORD);
-            }
-            let token = await helperFunction.generateAuthToken(userExist, '365d')
-            return { UserData: userExist, token }
-        }
-        catch (error) {
-            AppLogger.error('error in sigin', error);
-            throw new Error(error.message);
-        }
-    }
-    // public async SendforgotPasswordOtp(body: any) {
-    //     try {
-    //         let query: any = {};
-    //         body.userType = Number(body.userType);
-    //         if (body.userType == constants.ROLE.contentCreater) {
-    //             query.role_id = { [Op.contains]: [constants.ROLE.contentCreater] };
-    //         }
-    //         else if (body.userType == constants.ROLE.counselor) {
-    //             query.role_id = { [Op.contains]: [constants.ROLE.counselor] }
-    //         }
-    //         else {
-    //             query.role_id = { [Op.contains]: [constants.ROLE.user] }
-    //         }
-    //         query.email = body.email.trim();
-    //         query.isCompleted = true;
-    //         let userDetails = await User.findOne({ where: query });
-    //         if (!userDetails) {
-    //             throw new Error(msg.USERNOTFOUND)
-    //         }
-    //         let otp = appUtils.generateRandom(4);
-    //         let result = await User.update({ otp: otp, emailOtpExpiry: Date.now() + 150000 }, { where: query })
-    //         if (result) {
-    //             const mailParams = <any>{};
-    //             mailParams.to = body.email;
-    //             mailParams.html = `Hi ${userDetails.name}
-    //          <br> OTP to reset your password is ${otp} <br>
-    //          <br> Please Note: For security purposes, th  is link expires in ${process.env.FORGOT_PASSWORD_LINK_EXPIRE_IN_MINUTES}.
-    //          `;
-    //             mailParams.subject = "Reset Password Request";
-    //             mailParams.name = "SOBER"
-    //             await helperFunction.sendEmail(mailParams)
-    //         }
-    //     } catch (error) {
-    //         AppLogger.error("error in sending otp for forgot password", JSON.stringify(error));
-    //         throw new Error(error)
-    //     }
-
-    // }
-    // public async setNewPassword(params: any) {
-    //     try {
-    //         let query: any = {};
-    //         params.userType = Number(params.userType);
-    //         if (params.userType == constants.ROLE.contentCreater) {
-    //             query.role_id = { [Op.contains]: [constants.ROLE.contentCreater] };
-    //         }
-    //         else if (params.userType == constants.ROLE.counselor) {
-    //             query.role_id = { [Op.contains]: [constants.ROLE.counselor] }
-    //         }
-    //         else {
-    //             query.role_id = { [Op.contains]: [constants.ROLE.user] };
-    //         }
-    //         query.email = params.email.trim();
-    //         query.isCompleted = true;
-    //         let userDetail;
-    //         let comparePassword = params.password === params.confirm_Password;
-    //         if (comparePassword) {
-    //             userDetail = await User.findOne({ where: query })
-    //             if (!userDetail) {
-    //                 throw new Error(msg.USERNOTFOUND)
-    //             }
-    //             if (userDetail.emailOtpExpiry) {
-    //                 if (Date.now() > Number(userDetail.emailOtpExpiry))
-    //                     throw new Error(msg.ERROR_OTP_EXPIRED);
-    //                 if (params.otp != userDetail.otp)
-    //                     throw new Error(msg.INVALID_OTP);
-    //                 if (userDetail.otp == params.otp) {
-    //                     const validPassword = await appUtils.comparePassword(params.password, userDetail.password);
-    //                     if (validPassword)
-    //                         throw new Error(msg.CURRENT_PASSWORD_ALREADY_USED);
-    //                     let passwordhash = await appUtils.bcryptPassword(params.password);
-    //                     let result = await User.update({ password: passwordhash, otp: null, emailOtpExpiry: null }, { where: query });
-    //                     return result
-    //                 }
-    //             }
-    //             else {
-    //                 throw new Error(msg.ERROR_OTP_EXPIRED);
-    //             }
-    //         }
-    //         else {
-    //             throw new Error(msg.SAME_PASSWORD);
-    //         }
-    //     }
-    //     catch (err) {
-    //         throw new Error(err.message);
-    //     }
-    // }
-    public async profileSetup(user: any, param: any) {
-        let userInfo = await User.findOne({ where: { id: user.uid } })
-        if (!userInfo) {
-            throw new Error(msg.USERNOTFOUND)
-        }
-        if (param && typeof (param.addictionIds) == "string") {
-            param.addictionIds = param.addictionIds.split(",")
-        }
-        let update = {
-            ...param,
-            profileSetupStep: constants.PROFILE_SETUP.profileInfo
-        }
-        if ((userInfo.profileSetup == constants.PROFILE_SETUP.profileInfo || update.profileSetup == constants.PROFILE_SETUP.profileInfo) && param.profilePic) {
-            update.profilePic = param.profilePic
-        }
-
-        return User.update(update, { where: { id: user.uid }, returning: true, new: true })
-
-    }
-
-    // public async home(user: any, param: any) {
-    //     if (user.role_id == constants.ROLE.counselor)
-    //         throw new Error(msg.UNAUTHORISED_ACCOUNT);
-    //     /****************************Variable declarations ***********************************/
-    //     param.type = Number(param.type);
-    //     let month = moment().month() + 1;
-    //     let today = moment().date();
-
-    //     /************ Finding records of users who have birthday today************** */
-    //     let [offset, limit] = appUtils.pagination(param.page, param.page_size);
-    //     if (param.type === 1) {
-    //         let rawCoustomerBirthdayQuery = `SELECT "users"."id", "name", "profilePic", 
-    //     (date_part('year', CURRENT_DATE::date) - date_part('year', "soberDate")) * 12 +
-    //     (date_part('month', CURRENT_DATE::date) - date_part('month',"soberDate")) as noOfMonths,
-    //     "soberDate" ,"support"."send_by_role"  FROM "users" AS "users"
-    //     LEFT OUTER JOIN "support" AS "support" ON "users"."id" = "support"."send_to" AND "support"."send_by" = ${user.uid}
-    //     WHERE ("users"."isCompleted" = true AND "users"."id" != ${user.uid} AND EXTRACT(Month from "soberDate")=(${month}) AND EXTRACT(Day from "soberDate")=(${today})) AND "support"."send_by_role" IS NOT NULL ORDER BY "users"."name" LIMIT ${limit} OFFSET ${offset}`;
-    //         let birthdays: any = await sequelize.query(rawCoustomerBirthdayQuery,
-    //             { type: QueryTypes.SELECT });
-    //         return birthdays;
-    //     }
-    //     /**************************other Birthday List **************************/
-    //     if (param.type === 2) {
-    //         let rawCoustomerBirthdayQuery = `SELECT "users"."id", "name", "profilePic", 
-    //         (date_part('year', CURRENT_DATE::date) - date_part('year', "soberDate")) * 12 +
-    //         (date_part('month', CURRENT_DATE::date) - date_part('month',"soberDate")) as noOfMonths,
-    //         "soberDate" ,"support"."send_by_role"  FROM "users" AS "users"
-    //         LEFT OUTER JOIN "support" AS "support" ON "users"."id" = "support"."send_to" AND "support"."send_by" = ${user.uid}
-    //         WHERE ("users"."isCompleted" = true AND "users"."id" != ${user.uid} AND EXTRACT(Month from "soberDate")=(${month}) AND EXTRACT(Day from "soberDate")=(${today})) AND "support"."send_by_role" IS NULL ORDER BY "users"."name" LIMIT ${limit} OFFSET ${offset}`;
-    //         let birthdays: any = await sequelize.query(rawCoustomerBirthdayQuery,
-    //             { type: QueryTypes.SELECT });
-    //         return birthdays
-    //     }
-    // }
-
-    /**************** DELETE MY ACCOUNT API ******************** */
-    public async deleteMyAccount(params: any, user: any) {
-        try {
-            let userExist = await User.findOne({ where: { id: user.uid } });
-            if (!userExist) {
-                throw new Error(msg.USERNOTFOUND)
-            }
-            return User.destroy({ where: { id: user.uid } });
-        } catch (error) {
-            throw new Error(error)
-        }
-    }
-
-
-    public async changePassword(params: any, user: any) {
-        try {
-            let userExist = await User.findOne({ where: { id: user.uid } });
-            if (!userExist) {
-                throw new Error(msg.USERNOTFOUND);
-            }
-            let compare = params.newPassword === params.confirmPassword;
-
-            if (compare) {
-                let comparePassword = await appUtils.comparePassword(params.currentPassword, userExist.password);
-                if (comparePassword) {
-                    if (params.newPassword !== params.currentPassword) {
-                        let passwordhash = await appUtils.bcryptPassword(params.newPassword);
-                        let updateData = <any>{};
-                        updateData.password = passwordhash;
-                        return User.update(updateData, { where: { id: user.uid } });
-                    } else {
-                        throw new Error(msg.NOT_SAME_PASSWORD)
-                    }
-                } else {
-                    throw new Error(msg.CURRENT_PASSWORD_DOES_NOT_MATCH)
-                }
-            }
-            else {
-                throw new Error(msg.NOT_SAME_PASSWORD)
-            }
-        } catch (error) {
-            throw new Error(error)
-        }
-    }
-
-
-}

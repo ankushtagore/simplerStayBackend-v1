@@ -16,7 +16,7 @@ export class UserManagementController {
 
     public async signUp(req, res) {
         try {
-            const resp = await userManagementService.signUp(req);
+            const resp = await userManagementService.signUp(req.body);
             res.status(201).json(resp);
         } catch (error) {
             res.status(500).json({ error: error.message });

@@ -13,11 +13,11 @@ export const Tenant: any = sequelize.define('tenants', {
   },
   phone_number: {
     type: DataTypes.STRING(15),
-    allowNull: false,
+    allowNull: true,
   },
   address: {
     type: DataTypes.STRING(1000),
-    allowNull: false,
+    allowNull: true,
   },
   occupation: {
     type: DataTypes.STRING(100),

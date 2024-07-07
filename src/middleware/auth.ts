@@ -49,43 +49,35 @@ export const validateAdminToken = async (req, res, next) => {
     return res.status(response.status).send(response)
 }
 
-export const validateUserToken = async (req, res, next) => {
-    // return next()
+export const validateUserToken = async (req:any, res:any, next:any) => {
     let response = { ...constants.defaultServerResponse };
+
     try {
         if (!req.headers.authorization) {
             throw new Error(msg.TOKEN_MISSING);
         }
-        const token = req.headers.authorization; 
-        const decoded = jwt.verify(token, process.env.SECRET_KEY);
-        let payload = {
 
-            user_id: decoded.id
+        const token = req.headers.authorization.split(' ')[1]; // Extract the token after 'Bearer '
 
+        if (!token) {
+            throw new Error(msg.TOKEN_MISSING);
         }
-        req.user = payload;
-
-        let isUserExist = await User.findOne(req.user)
+        const decoded = jwt.verify(token, process.env.SECRET_KEY);
+        req.user = { user_id: decoded.id };
+        const isUserExist = await User.findByPk(req.user.user_id);
         if (!isUserExist) {
             response.status = 401;
-            response.message = "User has been deleted please contact admin"
-
+            response.message = "User has been deleted, please contact admin";
             return res.status(response.status).send(response);
-
         }
-
-        return next();
-
+        next();
     } catch (error) {
-
         response.message = error.message;
-
         response.status = 401;
-
+        res.status(response.status).send(response);
     }
+};
 
-    return res.status(response.status).send(response)
-}
 
 export const validateTokenByRole = async (req, res, next) => {
     let response = { ...constants.defaultServerResponse };

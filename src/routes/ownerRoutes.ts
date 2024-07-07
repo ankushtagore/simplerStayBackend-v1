@@ -7,10 +7,10 @@ import { OwnerController } from "../controllers/ownerController";
 const ownerController = new OwnerController();
 
 ownerRoute.post("/signup", ownerController.signUp);
-ownerRoute.get("/owner/:id", auth.validateUserToken, ownerController.getOwner);
-ownerRoute.put("/owner/:id", auth.validateUserToken, ownerController.updateOwner);
+ownerRoute.get("/:id", auth.validateUserToken, ownerController.getOwner);
+ownerRoute.put("/:id", auth.validateUserToken, ownerController.updateOwner);
 ownerRoute.get("/owners", auth.validateUserToken, ownerController.getAllOwners);
-ownerRoute.delete('owner/:id',auth.validateUserToken, ownerController.deleteOwner);
+ownerRoute.delete('/:id',auth.validateUserToken, ownerController.deleteOwner);
 ownerRoute.post("/signin", ownerController.signIn);
 
 

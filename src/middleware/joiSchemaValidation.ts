@@ -30,6 +30,7 @@ export const validateBody = (schema) => {
 
 /* function for validating the request params */
 export const validateQueryParams = (schema) => {
+    
     return (req, res, next) => {
         const error = validateObjectSchema(req.query, schema);
         if (error) {

@@ -14,13 +14,13 @@ export const viewProfile = Joi.object({
     userId: Joi.number().required()
 })
 export const signUp = Joi.object({
-    name: Joi.string().optional().allow(null).allow(""),
-    email: Joi.string().trim().max(45).email().required(),
-    userName: Joi.string().required(),
-    phoneNumber: Joi.string().optional().allow(null).allow(""),
-    password: Joi.string().required(),
-    anonymusUser: Joi.boolean().optional().allow(null),
-    userType: Joi.number().optional().allow(null).allow("")
+    // name: Joi.string().optional().allow(null).allow(""),
+    // email: Joi.string().trim().max(45).email().required(),
+    // // userName: Joi.string().required(),
+    // // phoneNumber: Joi.string().optional().allow(null).allow(""),
+    // password: Joi.string().required(),
+    // anonymusUser: Joi.boolean().optional().allow(null),
+    // userType: Joi.number().optional().allow(null).allow("")
 })
 export const resendOtp = Joi.object({
     email: Joi.string().trim().max(45).email().required(),
@@ -37,9 +37,9 @@ export const verifyOtp = Joi.object({
     userType: Joi.number().optional().allow(null).allow("")
 })
 export const signIn = Joi.object({
-    email: Joi.string().trim().max(45).required(),
-    password: Joi.string().required(),
-    userType: Joi.number().optional().allow(null).allow("")
+    // email: Joi.string().trim().max(45).required(),
+    // password: Joi.string().required(),
+    // userType: Joi.number().optional().allow(null).allow("")
 })
 export const SendforgotPasswordOTP = Joi.object({
     email: Joi.string().trim().max(45).email().required(),

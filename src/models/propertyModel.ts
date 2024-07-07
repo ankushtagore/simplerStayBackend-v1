@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
 import { Owner } from "./ownerModel"
+import { Tenant } from "./tenantModel";
 // import { Tenant } from "./tenantModel";
 
 export const Property: any = sequelize.define('properties', {
@@ -83,6 +84,14 @@ export const Property: any = sequelize.define('properties', {
       key: 'id',
     },
   },
+  //   tenant_id: {
+  //   type: DataTypes.INTEGER,
+  //   allowNull: true,
+  //   references: {
+  //     model: Tenant,
+  //     key: 'id',
+  //   },
+  // },
   status: {
     type: DataTypes.SMALLINT,
     allowNull: true,
@@ -92,8 +101,6 @@ export const Property: any = sequelize.define('properties', {
 }, {
   tableName: 'properties',
 });
-
-
 // Property.sync({ alter: true }).then(async () => {
 // });
 
@@ -104,3 +111,5 @@ Property.sync({ alter: true }).then(() => {
 });
 
 Property.belongsTo(Owner, { foreignKey: 'owner_id', targetKey: 'id', as: 'owner' });
+// Property.hasMany(Tenant, { foreignKey: 'tenant_id', targetKey: 'id', as: 'tenant' });
+

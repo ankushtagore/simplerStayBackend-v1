@@ -10,7 +10,7 @@ const propertyRoute = express.Router();
 // addProperty
 const propertyController = new PropertyController();
 
-propertyRoute.post("/property", propertyController.createProperty);
+propertyRoute.post("/property", auth.validateUserToken, propertyController.createProperty);
 propertyRoute.get("/property/:id", propertyController.getProperty);
 propertyRoute.get("/property", propertyController.getAllProperties);
 propertyRoute.put("/property/:id", auth.validateUserToken, propertyController.updateProperty);
