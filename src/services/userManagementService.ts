@@ -69,28 +69,7 @@ export class UserManagementService {
         }
     }
 
-    public async viewProfile(params: any, user: any) {
-        try {
-            let attributes = ['id', 'name', 'userName', 'email', 'aboutMe', 'role_id', 'status', 'profilePic', 'createdAt', 'addictionStory']
-            let condition = {
-                where: {
-                    id: params.userId,
-                    status: {
-                        [Op.ne]: constants.USER_STATUS.deleted
-                    },
-                    role_id: { [Op.contains]: ![constants.ROLE.admin] },
-                    isCompleted: true,
-                }, attributes: attributes, raw: true
-            };
-            let userExist = await User.findOne(condition);
-            if (!userExist) {
-                throw new Error(msg.USERNOTFOUND);
-            }
-            return userExist;
-        } catch (error) {
-            throw new Error(error);
-        }
-    }
+
 
     public async deleteUser(params: any, user: any) {
         try {
@@ -189,6 +168,29 @@ export class UserManagementService {
             throw new Error(err.message);
         }
     }
+
+      public async addTenantByOwner(params: any) {
+        try {
+            // console.log("add tenant", params.user)
+            params.email = params.body.email.trim();
+            params.role_id = params.body.role_id
+            let tableName = User;
+
+            // send the email to tenant to that he is added to a property. email will have propertyName or just Owner name.
+            /****************** Check for existing email ****************************************/
+            let userEmailExist = await tableName.findOne({ where: { email: params.email } });
+            if (userEmailExist) {
+                throw new Error(msg.EMAIL_ID_EXISTS);
+            }
+
+            await tableName.create(params);
+            return { message: "New account created successfully!" };
+        } catch (err) {
+            console.log(err);
+            throw new Error(err.message);
+        }
+    }
+
 
     // public async resendOTP(params: any) {
     //     let query: any = {};
