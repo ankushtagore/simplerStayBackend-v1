@@ -1,8 +1,9 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
-import {Owner} from "./ownerModel"
+import { Owner } from "./ownerModel"
+// import { Tenant } from "./tenantModel";
 
-export const Property:any = sequelize.define('properties', {
+export const Property: any = sequelize.define('properties', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -52,7 +53,7 @@ export const Property:any = sequelize.define('properties', {
   },
   property_type: { // 0 === "House, villa, flat", 1=== PG, 2 === Shops
     type: DataTypes.INTEGER,
-    allowNull: true, 
+    allowNull: true,
     comment: '0: House, 1: PG, 2: Shop, 3: Other', // Comment explaining property types
   },
   area: {
