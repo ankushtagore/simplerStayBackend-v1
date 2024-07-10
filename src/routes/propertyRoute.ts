@@ -15,8 +15,8 @@ propertyRoute.get("/property/:id", propertyController.getProperty);
 propertyRoute.get("/property", propertyController.getAllProperties);
 propertyRoute.put("/property/:id", auth.validateUserToken, propertyController.updateProperty);
 propertyRoute.delete("/property/:id", auth.validateUserToken, propertyController.deleteProperty);
-propertyRoute.get('/owner-properties', propertyController.getOwnerBySenderId);
-propertyRoute.get('/properties-by-owner', auth.validateUserToken, propertyController.getPropertiesByOwner);
+propertyRoute.get('/details-any-id', propertyController.getOwnerBySenderId);
+propertyRoute.get('/details-by-id', auth.validateUserToken, propertyController.getPropertiesByOwner);
 
 
 export default propertyRoute;

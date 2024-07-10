@@ -9,7 +9,7 @@ const tenantController = new TenantController();
     tenantRoute.post("/tenants",  auth.validateUserToken,tenantController.addTenantDetails);
     tenantRoute.post("/tenant-owner", auth.validateUserToken, tenantController.createTenantByOwner);
     tenantRoute.get("/tenants",auth.validateUserToken, tenantController.getAllTenants);
-    tenantRoute.get("/owners-all-tenant",auth.validateUserToken, tenantController.getTenantBySenderId);
+    tenantRoute.get("/owners-tenants",auth.validateUserToken, tenantController.getTenantBySenderId);
     tenantRoute.get("/tenants/:id",auth.validateUserToken,  tenantController.getTenantById);
     tenantRoute.put("/tenants/:id",auth.validateUserToken, tenantController.updateTenant);
     tenantRoute.delete("/tenants/:id",auth.validateUserToken, auth.validateAdminToken,  tenantController.deleteTenant);

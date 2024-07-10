@@ -6,8 +6,7 @@ export class PaymentService {
       const payment = await Payment.create(paymentData);
       return payment;
     } catch (error) {
-      // Log the error or handle it as needed
-      throw new Error('Failed to create payment');
+      throw new Error(error.message);
     }
   }
 

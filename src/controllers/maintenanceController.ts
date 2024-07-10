@@ -4,9 +4,8 @@ const maintenanceService = new MaintenanceService();
 export class MaintenanceController {
   public async createMaintenance(req,res) {
     try {
-      // Extract maintenance data from the request body
+      req.body.sender_id = req.user.user_id
       const maintenanceData = req.body;
-      // Create maintenance using the service
       const maintenance = await maintenanceService.createMaintenance(maintenanceData);
       res.status(201).json(maintenance);
     } catch (error) {
@@ -28,7 +27,8 @@ export class MaintenanceController {
     public async getMaintenancebySenderId(req,res) {
     try {
 
-      const { propertyId, senderType, senderId } = req.query
+      const { propertyId, senderType } = req.query
+      const senderId = req.user.user_id
 
       // Get maintenance by ID using the service
       const maintenance = await maintenanceService.getMaintenanceBySenderId(propertyId, senderType, senderId);

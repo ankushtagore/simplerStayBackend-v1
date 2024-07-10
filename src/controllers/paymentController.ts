@@ -4,9 +4,9 @@ import { PaymentService } from "../services/paymentService";
 const paymentService = new PaymentService();
 
 export class PaymentController {
-
   public async createPayment(req: Request, res: Response) {
     try {
+      req.body.tenant_id = req.user.user_id
       const paymentData = req.body;
       const payment = await paymentService.createPayment(paymentData);
       res.status(201).json(payment);

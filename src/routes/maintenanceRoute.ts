@@ -1,14 +1,16 @@
 import express from "express";
 import { MaintenanceController } from "../controllers/maintenanceController";
+import * as auth from "../middleware/auth";
 
 const maintenanceRoute = express.Router();
 const maintenanceController = new MaintenanceController();
 
-maintenanceRoute.post("/", maintenanceController.createMaintenance);
-maintenanceRoute.get("/maintenanceData", maintenanceController.getMaintenancebySenderId);
-maintenanceRoute.get("/:id", maintenanceController.getMaintenance);
-maintenanceRoute.put("/:id", maintenanceController.updateMaintenance);
-maintenanceRoute.get("/", maintenanceController.getAllMaintenances);
-maintenanceRoute.delete("/:id", maintenanceController.deleteMaintenance);
+maintenanceRoute.post("/", auth.validateUserToken, maintenanceController.createMaintenance);
+maintenanceRoute.get("/maintenanceData", auth.validateUserToken, maintenanceController.getMaintenancebySenderId);
+// {{localEnv}}maintenance/maintenanceData?propertyId=11&senderId=3&senderType=owner
+maintenanceRoute.get("/:id", auth.validateUserToken, maintenanceController.getMaintenance);
+maintenanceRoute.put("/:id", auth.validateUserToken, maintenanceController.updateMaintenance);
+maintenanceRoute.get("/", auth.validateUserToken, maintenanceController.getAllMaintenances);
+maintenanceRoute.delete("/:id", auth.validateUserToken, maintenanceController.deleteMaintenance);
 
 export default maintenanceRoute;
