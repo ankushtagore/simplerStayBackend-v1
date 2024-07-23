@@ -1,17 +1,18 @@
+// models/paymentModel.js
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
 import { Owner } from "./ownerModel";
 import { Tenant } from "./tenantModel";
 import { Property } from "./propertyModel";
 
-export const Payment: any = sequelize.define('payments', {
+export const Payment:any = sequelize.define('Payment', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true
   },
   amount: {
-    type: DataTypes.DECIMAL(),
+    type: DataTypes.DECIMAL,
     allowNull: false
   },
   payment_date: {
@@ -26,12 +27,9 @@ export const Payment: any = sequelize.define('payments', {
   },
   status: {
     type: DataTypes.INTEGER,
-    // type: DataTypes.ENUM('unpaid', 'pending', 'paid'),
-    // defaultValue: 'unpaid'
   },
   payment_mode: {
     type: DataTypes.INTEGER,
-    // type: DataTypes.ENUM('online', 'offline')
   },
   property_id: {
     type: DataTypes.INTEGER,
@@ -64,11 +62,15 @@ export const Payment: any = sequelize.define('payments', {
   tableName: 'payments',
 });
 
-// Payment.sync({ alter: true }).then(async () => {
-// });
+// Define associations
+Payment.belongsTo(Owner, { foreignKey: 'owner_id' });
+Payment.belongsTo(Property, { foreignKey: 'property_id' });
+Payment.belongsTo(Tenant, { foreignKey: 'tenant_id' });
 
+
+// Sync model
 Payment.sync({ alter: true }).then(() => {
-  console.log('Payment table synced');
+  console.log('Payments table synced');
 }).catch((error) => {
-  console.error('Error syncing Payment table:', error);
+  console.error('Error syncing Payments table:', error);
 });

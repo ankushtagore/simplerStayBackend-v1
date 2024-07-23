@@ -1,4 +1,5 @@
 import { Payment } from "../models/paymentModal";
+import { Tenant } from "../models/tenantModel";
 
 export class PaymentService {
   public async createPayment(paymentData: any) {
@@ -10,13 +11,12 @@ export class PaymentService {
     }
   }
 
-  public async getPaymentByOwnerId(propertyId, ownerId, senderId) {
+  public async getPaymentByOwnerId(propertyId, ownerId) {
     try {
       const whereCondition = {};
       const parameters = [
-        { key: 'property_id', value: propertyId },
+        // { key: 'property_id', value: propertyId },
         { key: 'owner_id', value: ownerId },
-        { key: 'sender_id', value: senderId }
       ];
 
       parameters.forEach(param => {
@@ -25,17 +25,35 @@ export class PaymentService {
         }
       });
 
-      const maintenance = await Payment.findAll({
-        where: whereCondition
-      });
+      // const payment = await Payment.findAll({
+      //   where: whereCondition,
+      //   includes: []
+      // });
+                console.log('data in payments',ownerId)
 
-      if (!maintenance || maintenance.length === 0) {
-        throw new Error("Maintenance not found");
+          const payment = await Payment.findAll({
+            where: {
+              owner_id: ownerId
+            },
+            include: {
+              model: Tenant,
+              attributes: { exclude: [] }
+      }
+    });
+          console.log('data in payments', payment)
+
+      // const tenantId = payment[0].dataValues.tenant_id;
+
+
+
+      if (!payment || payment.length === 0) {
+        throw new Error("payment not found");
       }
 
-      return maintenance;
+      return payment;
     } catch (error) {
-      throw new Error("Failed to fetch maintenances");
+      console.log("error in pay", error.message)
+      throw new Error(error.message);
     }
   }
 
@@ -48,7 +66,7 @@ export class PaymentService {
       return payment;
     } catch (error) {
       // Log the error or handle it as needed
-      throw new Error('Failed to fetch payment');
+      throw new Error('Failed to fetch paymentd');
     }
   }
 

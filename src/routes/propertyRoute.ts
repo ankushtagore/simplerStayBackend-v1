@@ -11,7 +11,7 @@ const propertyRoute = express.Router();
 const propertyController = new PropertyController();
 
 propertyRoute.post("/property", auth.validateUserToken, propertyController.createProperty);
-propertyRoute.get("/property/:id", propertyController.getProperty);
+propertyRoute.get("/property/:id",auth.validateUserToken, propertyController.getProperty);
 propertyRoute.get("/property", propertyController.getAllProperties);
 propertyRoute.put("/property/:id", auth.validateUserToken, propertyController.updateProperty);
 propertyRoute.delete("/property/:id", auth.validateUserToken, propertyController.deleteProperty);

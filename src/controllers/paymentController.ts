@@ -15,17 +15,19 @@ export class PaymentController {
     }
   }
 
-  public async getMaintenancebySenderId(req,res) {
+  public async getPaymentbySenderId(req,res) {
     try {
 
-      const { propertyId, senderId, ownerId } = req.query
+      const { propertyId } = req.query
+      req.body.owner_id = req.user.user_id
+      // Get payment by ID using the service
+      console.log("first", req.body.owner_id)
+      const payment = await paymentService.getPaymentByOwnerId(propertyId, req.body.owner_id);
+      
 
-      // Get maintenance by ID using the service
-      const maintenance = await paymentService.getPaymentByOwnerId(propertyId, ownerId, senderId);
-
-      res.json(maintenance);
+      res.json(payment);
     } catch (error) {
-      res.status(500).json({ error: "Failed to fetch maintenances " + error.message });
+      res.status(500).json({ error: error.message});
     }
   }
 
