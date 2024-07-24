@@ -1,7 +1,7 @@
 import Joi from 'joi';
 
 export const addProperty = Joi.object({
-    name: Joi.string().required(),
+    // name: Joi.string().required(),
 })
 
 // export const sosPost = Joi.object({

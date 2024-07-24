@@ -59,35 +59,35 @@ export const httpRequestHandler = async (url: string, method: string = 'GET', da
 }
 
 export const sendEmail = async (params) => {
-    try {
-        let msg = <any>{
-            to: params.to,
-            from: {
-                email: process.env.SENDGRID_FROM_EMAIL,
-                name: params.name || 'SOBER'
-            },
-            subject: params.subject,
-            html: params.html,
-        };
-        if (params.attachments) {
-            msg = <any>{
-                to: params.to,
-                from: {
-                    email: process.env.SENDGRID_FROM_EMAIL,
-                    name: 'SOBER'
-                },
-                subject: params.subject,
-                html: params.html,
-                attachments: params.attachments,
-            };
-        }
-        await sgMail.send(msg);
-    } catch (error) {
-        if (error.response) {
-            throw new Error(error.response.body.errors[0].message);
-        }
-        throw new Error(error);
-    }
+    // try {
+    //     // sgMail.setApiKey(process.env.SENDGRID_API_KEY)
+    //     console.log('params------', params)
+    //     let msg = <any>{
+    //         to: params.to,
+    //         from: process.env.SENDGRID_FROM_EMAIL,
+                
+    //         subject: params.subject,
+    //         html: params.html,
+    //     };
+    //     if (params.attachments) {
+    //         msg = <any>{
+    //             to: params.to,
+    //             from: {
+    //                 email: process.env.SENDGRID_FROM_EMAIL,
+    //                 name: 'Ankush Tagore (RenTara)'
+    //             },
+    //             subject: params.subject,
+    //             html: params.html,
+    //             attachments: params.attachments,
+    //         };
+    //     }
+    //    const emailRes =  await sgMail.send(msg);
+    // } catch (error) {
+    //     if (error.response) {
+    //         throw new Error(error.response.body.errors[0].message);
+    //     }
+    //     throw new Error(error);
+    // }
 }
 
 export const sendMailNotification = async (params, attribute) => {
@@ -104,9 +104,7 @@ export const sendMailNotification = async (params, attribute) => {
     } catch (error) {
         throw new Error(error)
     }
-
 }
-
 
 /**function for push notification */
 export const sendPushNotification = async (response) => {

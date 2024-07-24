@@ -42,6 +42,12 @@ export const bcryptPassword = async (myPlaintextPassword) => {
     return bcrypt.hash(myPlaintextPassword, 10);
 }
 
+// export const bcryptPassword = async (myPlaintextPassword: string, userId: string) => {
+//     const saltRounds = 10;
+//     const salt = await bcrypt.genSalt(saltRounds);
+//     return bcrypt.hash(myPlaintextPassword + userId, salt);
+// }
+
 export const pagination = (page: number, page_size: number) => {
     if (page_size) {
         page_size = Number(page_size)
@@ -102,6 +108,34 @@ export const tConvertAMPMAbbrevation = (time) => {
     }
     return time.join(''); // return adjusted time or original string
 }
+
+export const camelCaseToSnakeCaseMiddleware = (req, res, next) => {
+    if (req.body) {
+        req.body = convertCamelCaseToSnakeCase(req.body);
+    }
+    next();
+};
+
+export const convertCamelCaseToSnakeCase = (obj) => {
+    if (typeof obj !== 'object' || obj === null) {
+        return obj;
+    }
+
+    if (Array.isArray(obj)) {
+        return obj.map(convertCamelCaseToSnakeCase);
+    }
+
+    const snakeCaseObj = {};
+    for (const key in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            const value = obj[key];
+            const snakeCaseKey = key.replace(/[A-Z]/g, match => `_${match.toLowerCase()}`);
+            snakeCaseObj[snakeCaseKey] = convertCamelCaseToSnakeCase(value);
+        }
+    }
+    return snakeCaseObj;
+};
+
 
 
 

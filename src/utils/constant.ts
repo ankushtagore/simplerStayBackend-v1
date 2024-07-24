@@ -151,10 +151,9 @@ export const eventType = {
 }
 
 export const ROLE = {
-    user: 1,
-    counselor: 2,
-    contentCreater: 3,
-    admin: 4
+    admin: 1,
+    owner: 2,
+    tanent: 3
 }
 
 export const SOS_TYPE = {
@@ -241,75 +240,4 @@ export const event_status = {
     inactive: 2
 }
 
-export const ContentCreator_Status = {
-    pending: 0,
-    active: 1,
-    inActive: 2,
-    deleted: 3,
-    disapproved: 4
-}
 
-export const sobrietyTitle = [
-    {
-        id: 1,
-        name: "Sobar",
-        abbrevation: "Sobar"
-    },
-    {
-        id: 2,
-        name: "Clean",
-        abbrevation: "Clean"
-    },
-    {
-        id: 3,
-        name: "Dry",
-        abbrevation: "Dry"
-    },
-    {
-        id: 4,
-        name: "In Recovery",
-        abbrevation: "In Recovery"
-    },
-    {
-        id: 5,
-        name: "Enlightened",
-        abbrevation: "Enlightened"
-    },
-    {
-        id: 6,
-        name: "Clear Minded",
-        abbrevation: "Clear Minded"
-    },
-    {
-        id: 7,
-        name: "Abstinent",
-        abbrevation: "Abstinent"
-    },
-    {
-        id: 8,
-        name: "Teetotal",
-        abbrevation: "Teetotal"
-    },
-    {
-        id: 9,
-        name: "Exploring",
-        abbrevation: "Exploring"
-    },
-    {
-        id: 10,
-        name: "Living my Purpose",
-        abbrevation: "Living my Purpose"
-    }
-]
-
-
-export const GIF_STATUS = {
-    inActive: 0,
-    active: 1,
-    delete: 2
-}
-
-export const GIF_TYPE = {
-    soberCount: 1,
-    celebration: 2
-}

@@ -1,7 +1,7 @@
 import { Property } from "../models/propertyModel";
 
 export class PropertyService {
-  public async createProperty(propertyData) {
+  public async createProperty(propertyData:any) {
     try {
       const property = await Property.create(propertyData);
       return property;
@@ -10,13 +10,13 @@ export class PropertyService {
     }
   }
 
-  public async getProperty(propertyId) {
+  public async getProperty(propertyId:any) {
     try {
       const property = await Property.findByPk(propertyId);
       if (!property) {
         throw new Error('Property not found');
       }
-        return property;
+      return property;
     } catch (error) {
       throw new Error('Failed to fetch property');
     }
@@ -24,14 +24,14 @@ export class PropertyService {
 
   public async getAllProperties() {
     try {
-      const properties = await Property.findAll();
-      return properties;
+      const property = await Property.findAll();
+      return property;
     } catch (error) {
       throw new Error('Failed to fetch properties');
     }
   }
 
-  public async updateProperty(propertyId, propertyData) {
+  public async updateProperty(propertyId:any, propertyData:any) {
     try {
       const property = await Property.findByPk(propertyId);
       if (!property) {
@@ -57,19 +57,52 @@ export class PropertyService {
     }
   }
 
-public async  findPropertiesByOwnerId(ownerId) {
-  try {
-    const properties = await Property.findAll({
-      where: {
-        owner_id: ownerId,
-      },
-    });
+  public async getOwnerBySenderId(propertyId, ownerId, tenantId) {
+    try {
+      const whereCondition = {};
+      const parameters = [
+        { key: 'property_id', value: propertyId },
+        { key: 'owner_id', value: ownerId },
+        { key: 'tenant_id', value: tenantId }
 
-    return properties;
-  } catch (error) {
-    console.error('Error finding properties:', error);
-    throw error;
+      ];
+
+      parameters.forEach(param => {
+        if (param.value) {
+          whereCondition[param.key] = param.value;
+        }
+      });
+
+      const property = await Property.findAll({
+        where: whereCondition
+      });
+
+      if (!property || property.length === 0) {
+        throw new Error("property not found");
+      }
+
+      return property;
+    } catch (error) {
+      throw new Error("Failed to fetch properties");
+    }
   }
-}
+
+  public async getPropertiesByOwner(userId) {
+    try {
+      const whereCondition = {owner_id: userId};
+
+      const property = await Property.findAll({
+        where: whereCondition
+      });
+
+      if (!property || property.length === 0) {
+        throw new Error("property not found");
+      }
+
+      return property;
+    } catch (error) {
+      throw new Error("Failed to fetch properties");
+    }
+  }
 
 }

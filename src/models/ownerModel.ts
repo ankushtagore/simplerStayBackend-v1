@@ -1,59 +1,63 @@
-import { DataTypes } from "sequelize";
+import { DataTypes, literal } from "sequelize";
 import { sequelize } from "../connection";
+import { User } from "./user";
 
 export const Owner: any = sequelize.define('owners', {
-  id: {
-    type: DataTypes.INTEGER,
-    primaryKey: true,
-    autoIncrement: true,
-  },
-  name: {
-    type: DataTypes.STRING(100),
+    id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+    },
+    aadhar: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+    },
+    address: {
+        type: DataTypes.STRING(200),
+        allowNull: true,
+    },
+    city: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+    },
+    state: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+    },
+    zip_code: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+    },
+    status: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        defaultValue: 1, // active = 1, inactive = 0
+    },
+    user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+            model: User,
+            key: 'id'
+        }
+    },
+  createdAt: {
+    type: DataTypes.DATE,
     allowNull: false,
+    defaultValue: literal('CURRENT_TIMESTAMP'),
   },
-  email: {
-    type: DataTypes.STRING(300),
+  updatedAt: {
+    type: DataTypes.DATE,
     allowNull: false,
-    unique: true,
-  },
-  phone_number: {
-    type: DataTypes.STRING(30),
-    allowNull: true,
-  },
-  password: {
-    type: DataTypes.STRING(200),
-    allowNull: true,
-},
-aadhar: {
-  type: DataTypes.STRING(100),
-  allowNull: true,
-},
-  address: {
-    type: DataTypes.STRING(200),
-    allowNull: true,
-  },
-  city: {
-    type: DataTypes.STRING(100),
-    allowNull: true,
-  },
-  state: {
-    type: DataTypes.STRING(100),
-    allowNull: true,
-  },
-  zip_code: {
-    type: DataTypes.STRING(100),
-    allowNull: true,
-  },
-  status: {
-    type: DataTypes.INTEGER,
-    allowNull: true,
-    defaultValue: 1, //active = 1, inactive = 0
+    defaultValue: literal('CURRENT_TIMESTAMP'),
   },
 }, {
-  tableName: 'owners',
-  timestamps: false,
-
+    tableName: 'owners',
+    timestamps: true,
 });
 
+Owner.belongsTo(User, { foreignKey: 'user_id' });
+
 Owner.sync({ alter: true }).then(async () => {
+    // Syncing model changes
 });

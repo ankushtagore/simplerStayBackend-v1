@@ -12,4 +12,3 @@ export const legalServicesSchema = Joi.object({
   created_at: Joi.date().optional(),
   updated_at: Joi.date().optional(),
 });
-
