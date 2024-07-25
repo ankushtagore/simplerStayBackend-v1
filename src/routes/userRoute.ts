@@ -7,14 +7,18 @@ import { activateOrDeActivate, deleteUser, signUp, resendOtp, verifyOtp, signIn,
 const userManagementController = new UserManagementController();
 
 
-userRoute.post("/signup", joiSchemaValidation.validateBody(signUp), userManagementController.signUp);
+userRoute.post("/signup", 
+    // joiSchemaValidation.validateBody(signUp), 
+    userManagementController.signUp);
 userRoute.post("/add-tenant", userManagementController.addTenantByOwner);
 
 
 // userRoute.post("/resendOtp", joiSchemaValidation.validateBody(resendOtp), userManagementController.resendOtp);
 // userRoute.post("/verifyEmail", joiSchemaValidation.validateBody(verifyEmail), userManagementController.verifyEmail);
 // userRoute.post("/verifyOtp", joiSchemaValidation.validateBody(verifyOtp), userManagementController.verifyOtp);
-userRoute.post("/sign-in", joiSchemaValidation.validateBody(signIn), userManagementController.signIn);
+userRoute.post("/sign-in", 
+    // joiSchemaValidation.validateBody(signIn), 
+    userManagementController.signIn);
 
 
 export default userRoute
