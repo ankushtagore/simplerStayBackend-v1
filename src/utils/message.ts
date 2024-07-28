@@ -1,4 +1,5 @@
 export const msg = {
+  ROLE_ID_REQUIRED:"Role Id is required",
   BAD_REQUEST: "Getting error, due to bad request.",
   DUPLICATE_VALUE: 'You are trying to add duplicate value.',
   LOGOUT: "User logout Successfully.",
