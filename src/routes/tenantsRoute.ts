@@ -4,7 +4,7 @@ import {TenantController} from "./../controllers/tenantController"
 const tenantRoute = express.Router();
 
 const tenantController = new TenantController();
-
+    tenantRoute.post("/inviteTenantToProperty",  auth.validateUserToken,tenantController.inviteTenantToProperty);
     tenantRoute.post("/signin", auth.validateUserToken, tenantController.signIn);
     tenantRoute.post("/tenants",  auth.validateUserToken,tenantController.addTenantDetails);
     tenantRoute.post("/tenant-owner", auth.validateUserToken, tenantController.createTenantByOwner);
@@ -13,6 +13,7 @@ const tenantController = new TenantController();
     tenantRoute.get("/tenants/:id",auth.validateUserToken,  tenantController.getTenantById);
     tenantRoute.put("/tenants/:id",auth.validateUserToken, tenantController.updateTenant);
     tenantRoute.delete("/tenants/:id",auth.validateUserToken, auth.validateAdminToken,  tenantController.deleteTenant);
+    tenantRoute.put('/property/:propertyId',auth.validateUserToken, tenantController.updateTenantProperty);
 
 
 export default tenantRoute;

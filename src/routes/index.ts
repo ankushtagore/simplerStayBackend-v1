@@ -1,4 +1,5 @@
 import accountDetailsRoute from "./accountDetailsRoute";
+import invitesRoute from "./invitesRoute";
 import maintenanceRoute from "./maintenanceRoute";
 import ownerRoute from "./ownerRoutes";
 import paymentRoute from "./paymentRoute";
@@ -15,6 +16,9 @@ module.exports = function (app) {
   app.use(`/payment`, paymentRoute);
   app.use(`/maintenance`, maintenanceRoute);
   app.use(`/accountDetails`, accountDetailsRoute);
-  app.use(`/users`, userRoute)
+  app.use(`/users`, userRoute);
+  app.use(`/invites`, invitesRoute);
+
+  
 
 };

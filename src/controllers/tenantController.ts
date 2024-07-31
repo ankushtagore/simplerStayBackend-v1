@@ -17,16 +17,10 @@ export class TenantController {
 
   public addTenantDetails = async (req: any, res: any) => {
     try {
-      console.log('params-----------s--', req)
-
       req.body.user_id = req.user.user_id
-      console.log('params-------------', req.body)
-
       const tenant = await tenantService.addTenantDetails(req.body);
       res.status(201).json(tenant);
     } catch (error) {
-      console.log('params-------------', req.body)
-
       res.status(error.statusCode || 500).json({ error: error.message });
     }
   };
@@ -50,7 +44,6 @@ export class TenantController {
 
   public getTenantById = async (req: any, res: any) => {
     try {
-      console.log('tenant------', req)
       const tenant = await tenantService.getTenantById(req.params.id);
       res.status(200).json(tenant);
     } catch (error) {
@@ -83,6 +76,27 @@ export class TenantController {
       res.json(owners);
     } catch (error) {
       res.status(500).json({ error: error.message });
+    }
+  }
+
+  public async inviteTenantToProperty(req, res) {
+    try {
+      const { tenant_id, property_id, status} = req.body
+    const result = await tenantService.inviteTenant({ tenant_id, property_id, status });
+      res.json(result);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  public async updateTenantProperty(req, res) {
+    const tenantId = parseInt(req.user.user_id, 10);
+    const propertyId = parseInt(req.params.propertyId, 10);
+    try {
+      const response = await tenantService.updateTenantProperty(tenantId, propertyId);
+      return res.status(200).json(response);
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
     }
   }
 }

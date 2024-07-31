@@ -6,7 +6,10 @@ export class UserManagementController {
 
     public async signIn(req, res) {
         try {
+                        console.log('first', req)
+
             const result = await userManagementService.signIn(req);
+            console.log('first', result)
             return res.status(200).json(result);
         } catch (err) {
             return res.status(500).json({ error: err.message });

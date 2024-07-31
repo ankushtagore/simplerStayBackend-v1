@@ -235,7 +235,6 @@ public async addTenantByOwner(params: any) {
       property_id: reqData.property_id // Corrected typo here
     };
 
-    // send the email to tenant to that he is added to a property. email will have propertyName or just Owner name.
     /****************** Check for existing email ****************************************/
     let userEmailExist = await tableName.findOne({ where: { email: params.email } });
     if (userEmailExist) {
