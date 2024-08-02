@@ -87,3 +87,11 @@ app.listen(port, async () => {
   AppLogger.info('Listening on port: ', e.message)
 });
 
+
+
+    // Active: Usually represented by 1.
+    // Inactive: Usually represented by 0.
+    // Pending: Often represented by 2.
+    // Deleted: Sometimes represented by 3.
+    // Suspended: Sometimes represented by 4.
+    // Archived: Sometimes represented by 5.

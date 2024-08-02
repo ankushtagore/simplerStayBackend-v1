@@ -62,12 +62,7 @@ export class TenantService {
 
   public async addTenantDetails(params: any) {
     try {
-      // params.email = params.email.trim();
       let tableName = Tenant;
-      /******************For Hashing password **********************/
-      // let passwordHash = await appUtils.bcryptPassword(params.password);
-      // params.password = passwordHash;
-      /******************check for existing email ****************************************/
       let userExist = await tableName.findOne({ where: { user_id: params.user_id} });
       await tableName.create(params);
       // await helperFunction.sendEmail('a')
@@ -196,9 +191,12 @@ export class TenantService {
   }
 
   // Get a specific tenant by ID
-  public async getTenantById(id: number) {
+  public async getTenantById(userId: number) {
     try {
-      const tenant = await Tenant.findByPk(id);
+       const tenant = await Tenant.findOne({
+            where: { user_id: userId },
+            order: [['createdAt', 'DESC']],
+        });
       if (!tenant) {
         throw new Error("Tenant not found");
       }
@@ -209,16 +207,23 @@ export class TenantService {
   }
 
   // Update a tenant
-  public async updateTenant(id: number, data: any) {
+ public async upsertTenant(userId: number, data: any) {
     try {
-      const tenant = await Tenant.findByPk(id);
-      if (!tenant) {
-        throw new Error("Tenant not found");
+      // Check if the tenant exists with the given user_id
+      const existingTenant = await Tenant.findOne({ where: { user_id: userId } });
+
+      if (existingTenant) {
+        // If tenant exists, update the existing tenant's details
+        await existingTenant.update(data);
+        return { message: "Tenant details updated successfully!" };
+      } else {
+        // If tenant does not exist, create a new tenant
+        const newTenant = await Tenant.create({ ...data, user_id: userId });
+        return { message: "New tenant created successfully!", tenant: newTenant };
       }
-      await tenant.update(data);
-      return tenant;
     } catch (error) {
-      throw new Error("Failed to update tenant");
+      console.error("Error in upsertTenant:", error);
+      throw new Error("Failed to update or create tenant.");
     }
   }
 
@@ -235,15 +240,16 @@ export class TenantService {
     }
   }
 
-   public async updateTenantProperty(tenantId: number, propertyId: number) {
+   public async updateTenantProperty(userId: number, propertyId: number,ownerId:number, status:string) {
     try {
-      const tenant = await Tenant.findByPk(tenantId);
+      const tenant = await await Tenant.findOne({ where: { user_id: userId } });
       if (!tenant) {
         throw new Error("Tenant not found");
       }
 
       tenant.property_id = propertyId;
-      tenant.status = 'active';
+      tenant.status = status;
+      tenant.owner_id = ownerId
 
       await tenant.save();
       return { message: "Tenant's property and status updated successfully!", tenant };

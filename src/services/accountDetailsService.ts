@@ -1,5 +1,6 @@
 import { AccountDetails } from "./../models/accountDetailsModel";
 import { msg } from "../utils/message";
+const { Op } = require('sequelize');
 
 export class AccountDetailsService {
 
@@ -18,19 +19,29 @@ export class AccountDetailsService {
     }
   }
 
-async getAccountDetailsByUserId(userId) {
+public async getAccountDetailsByUserId(userId:number) {
   try {
-    console.log("userId--------", userId)
-    const accountDetails = await AccountDetails.findAll({
-      where: { user_id: userId }
+    // if (!Number.isInteger(userId) || userId <= 0) {
+    //   throw new Error('Invalid user ID');
+    // }
+    // Fetch only the latest account details
+    const accountDetails = await AccountDetails.findOne({
+      where: { user_id: userId },
+      order: [['updatedAt', 'DESC']],
+      // attributes: ['*'] // Adjust attributes as necessary
     });
-        console.log("userId-------nimmd- accountDetails", accountDetails)
+
+    if (!accountDetails) {
+      throw new Error('Account details not found');
+    }
 
     return accountDetails;
   } catch (error) {
+    console.error(`Error fetching account details for user ID ${userId}: ${error.message}`);
     throw new Error('Error fetching account details');
   }
 }
+
 
   public async updateAccountDetailsByUserId(user_id, data) {
     try {
