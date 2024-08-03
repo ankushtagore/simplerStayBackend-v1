@@ -19,9 +19,8 @@ export class PaymentController {
     try {
 
       const { propertyId } = req.query
-      req.body.owner_id = req.user.user_id
       // Get payment by ID using the service
-      const payment = await paymentService.getPaymentByOwnerId(propertyId, req.body.owner_id);
+      const payment = await paymentService.getPaymentByOwnerId(propertyId, req.user.user_id);
       
 
       res.json(payment);
