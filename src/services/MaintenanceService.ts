@@ -3,14 +3,17 @@ import { Maintenance } from "../models/maintenanceModel";
 export class MaintenanceService {
   public async createMaintenance(maintenanceData) {
     try {
+      console.log("first",maintenanceData)
       const maintenance = await Maintenance.create(maintenanceData);
+            console.log("maintenance",maintenance)
+
       return maintenance;
     } catch (error) {
       throw new Error(error.message);
     }
   }
 
-public async getMaintenanceBySenderId(propertyId, senderType, senderId) {
+public async getMaintenanceBySenderId(propertyId:number, senderType:any, senderId:number) {
   try {
     const whereCondition = {};
     const parameters = [
@@ -33,11 +36,17 @@ public async getMaintenanceBySenderId(propertyId, senderType, senderId) {
       throw new Error("Maintenance not found");
     }
 
-    return maintenance;
+    // Calculate the count of maintenance requests
+    const maintenanceCount = maintenance.length;
+
+    // Return the maintenance data along with the count
+    return { maintenance, count: maintenanceCount };
   } catch (error) {
+    console.error(error);
     throw new Error("Failed to fetch maintenances");
   }
 }
+
 
 
   public async getMaintenance(maintenanceId) {

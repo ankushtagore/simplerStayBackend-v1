@@ -41,12 +41,18 @@ export const Maintenance: any = sequelize.define('maintenance', {
     }
   },
   status: {
-    type: DataTypes.STRING(50),
-
-    // type: DataTypes.ENUM('pending', 'resolved'),
-    // defaultValue: 'pending',
-    // allowNull: true
-  },
+        type: DataTypes.STRING, // Store values as plain strings
+        allowNull: false,
+        defaultValue: '',
+        validate: {
+            customValidator: (value) => {
+                const enums = ['pending', 'resolved', 'rejected'] // These are your enum values
+                if (!enums.includes(value)) { // Use Array.includes() to validate.
+                    throw new Error('not a valid option')
+                }
+            }
+        }
+    },
   sender_name: {
     type: DataTypes.STRING(200),
     allowNull: true

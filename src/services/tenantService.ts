@@ -1,3 +1,4 @@
+import { Property } from "../models/propertyModel";
 import { Tenant } from "../models/tenantModel"; // Import the Tenant model
 import * as appUtils from "../utils/appUtils"
 import * as helperFunction from "../utils/helperFunction"
@@ -34,7 +35,6 @@ export class TenantService {
   }
 }
 
-
   // Create a new tenant
   public async signIn(params: any) {
     try {
@@ -62,12 +62,7 @@ export class TenantService {
 
   public async addTenantDetails(params: any) {
     try {
-      // params.email = params.email.trim();
       let tableName = Tenant;
-      /******************For Hashing password **********************/
-      // let passwordHash = await appUtils.bcryptPassword(params.password);
-      // params.password = passwordHash;
-      /******************check for existing email ****************************************/
       let userExist = await tableName.findOne({ where: { user_id: params.user_id} });
       await tableName.create(params);
       // await helperFunction.sendEmail('a')
@@ -78,58 +73,111 @@ export class TenantService {
     }
   }
 
-    public async OwnerSignUpTenant(params: any) {
+  // this api is for invitation handle suppose an owner is inviting a tenant to his property.
+  public async inviteTenant(params: any) {
     try {
-    //  <ul>
-    //       <li>Name: ${propertyData.name}</li>
-    //       <li>Address: ${propertyData.address_line_1}, ${propertyData.address_line_2}, ${propertyData.city}, ${propertyData.state}, ${propertyData.pincode}, ${propertyData.country}</li>
-    //       <li>Description: ${propertyData.description}</li>
-    //       <li>Price: ${propertyData.price}</li>
-    //       <li>Bedrooms: ${propertyData.bedrooms}</li>
-    //       <li>Bathrooms: ${propertyData.bathrooms}</li>
-    //       <li>Property Type: ${propertyData.property_type}</li>
-    //       <li>Area: ${propertyData.area}</li>
-    //       <li>Furnished: ${propertyData.furnished}</li>
-    //       <li>Pets Allowed: ${propertyData.pets_allowed}</li>
-    //       <li>Parking Available: ${propertyData.parking_available}</li>
-    //     </ul>
-      params.email = params.email.trim();
-      let tableName = Tenant;
-      /******************For Hashing password **********************/
-      const emailParams = {
-      to: params.email, // Tenant's email address
-      subject: 'You have been added as a tenant',
-      html: `
-        <p>Hello,</p>
-        <p>You have been added as a tenant for the property at .</p>
-        <p>Property Details:</p>
- 
-        <p>Please click on the following link to confirm your tenancy: <a href="http://example.com/confirm-tenancy/">Confirm Tenancy</a></p>
-       
-        <p>Thank you,</p>
-        <p>Ankush Tagore</p>
-        <p>CEO</p>
-        <p>+918171556685</p>
-
-
-      `,
-    };
-
-      /******************check for existing email ****************************************/
-      // let userEmailExist = await tableName.findOne({ where: { email: params.email} });
-      // if (userEmailExist) {
-      //   throw new Error(msg.EMAIL_ID_EXISTS);
-      // }
-      params.status = 2
-      // write a logic here so the email can send to the tenant where he can add the password plus check details
-      await tableName.create(params);
-      await helperFunction.sendEmail(emailParams)
+      const { tenant_id, property_id, status } = params;
       
-      return { message: "New account created successfully!" };  
+      // Update the tenant status to inactive for the property
+      await Tenant.update({ status }, { where: { id: tenant_id, property_id } });
+      
+      // Fetch tenant and property details for the email
+      const tenant = await Tenant.findByPk(tenant_id);
+      if (!tenant) {
+        throw new Error("Tenant not found");
+      }
+      const property = await Property.findByPk(property_id);
+      if (!property) {
+        throw new Error("Property not found");
+      }
+
+      // Prepare email content
+      const emailParams = {
+        to: tenant.email,
+        subject: 'Invitation to Confirm Tenancy',
+        html: `
+          <p>Hello ${tenant.name},</p>
+          <p>You have been invited to confirm your tenancy for the following property:</p>
+          <ul>
+            <li>Address: ${property.address_line_1}, ${property.city}, ${property.state}, ${property.pincode}</li>
+            <li>Description: ${property.description}</li>
+            <li>Price: ${property.price}</li>
+            <li>Bedrooms: ${property.bedrooms}</li>
+            <li>Bathrooms: ${property.bathrooms}</li>
+            <li>Area: ${property.area}</li>
+            <li>Furnished: ${property.furnished ? 'Yes' : 'No'}</li>
+            <li>Pets Allowed: ${property.pets_allowed ? 'Yes' : 'No'}</li>
+            <li>Parking Available: ${property.parking_available ? 'Yes' : 'No'}</li>
+          </ul>
+          <p>Please click on the following link to confirm your tenancy: <a href="http://example.com/confirm-tenancy/${property_id}">Confirm Tenancy</a></p>
+          <p>Thank you,</p>
+          <p>Ankush Tagore</p>
+          <p>CEO</p>
+          <p>+918171556685</p>
+        `,
+      };
+
+      // Send email
+      await helperFunction.sendEmail(emailParams);
+
+      return { message: "Tenant invited successfully!" };
     } catch (err) {
-          console.log(err)
       throw new Error(err.message);
     }
+  }
+
+    public async OwnerSignUpTenant(params: any) {
+  //   try {
+  //   //  <ul>
+  //   //       <li>Name: ${propertyData.name}</li>
+  //   //       <li>Address: ${propertyData.address_line_1}, ${propertyData.address_line_2}, ${propertyData.city}, ${propertyData.state}, ${propertyData.pincode}, ${propertyData.country}</li>
+  //   //       <li>Description: ${propertyData.description}</li>
+  //   //       <li>Price: ${propertyData.price}</li>
+  //   //       <li>Bedrooms: ${propertyData.bedrooms}</li>
+  //   //       <li>Bathrooms: ${propertyData.bathrooms}</li>
+  //   //       <li>Property Type: ${propertyData.property_type}</li>
+  //   //       <li>Area: ${propertyData.area}</li>
+  //   //       <li>Furnished: ${propertyData.furnished}</li>
+  //   //       <li>Pets Allowed: ${propertyData.pets_allowed}</li>
+  //   //       <li>Parking Available: ${propertyData.parking_available}</li>
+  //   //     </ul>
+  //     params.email = params.email.trim();
+  //     let tableName = Tenant;
+  //     /******************For Hashing password **********************/
+  //     const emailParams = {
+  //     to: params.email, // Tenant's email address
+  //     subject: 'You have been added as a tenant',
+  //     html: `
+  //       <p>Hello,</p>
+  //       <p>You have been added as a tenant for the property at .</p>
+  //       <p>Property Details:</p>
+ 
+  //       <p>Please click on the following link to confirm your tenancy: <a href="http://example.com/confirm-tenancy/">Confirm Tenancy</a></p>
+       
+  //       <p>Thank you,</p>
+  //       <p>Ankush Tagore</p>
+  //       <p>CEO</p>
+  //       <p>+918171556685</p>
+
+
+  //     `,
+  //   };
+
+  //     /******************check for existing email ****************************************/
+  //     // let userEmailExist = await tableName.findOne({ where: { email: params.email} });
+  //     // if (userEmailExist) {
+  //     //   throw new Error(msg.EMAIL_ID_EXISTS);
+  //     // }
+  //     params.status = 2
+  //     // write a logic here so the email can send to the tenant where he can add the password plus check details
+  //     await tableName.create(params);
+  //     await helperFunction.sendEmail(emailParams)
+      
+  //     return { message: "New account created successfully!" };  
+  //   } catch (err) {
+  //         console.log(err)
+  //     throw new Error(err.message);
+  //   }
   }
 
   // Get all tenants
@@ -143,9 +191,12 @@ export class TenantService {
   }
 
   // Get a specific tenant by ID
-  public async getTenantById(id: number) {
+  public async getTenantByUserId(userId: number) {
     try {
-      const tenant = await Tenant.findByPk(id);
+       const tenant = await Tenant.findOne({
+            where: { user_id: userId },
+            order: [['createdAt', 'DESC']],
+        });
       if (!tenant) {
         throw new Error("Tenant not found");
       }
@@ -155,17 +206,40 @@ export class TenantService {
     }
   }
 
-  // Update a tenant
-  public async updateTenant(id: number, data: any) {
+    public async getTenantById(userId: number) {
     try {
-      const tenant = await Tenant.findByPk(id);
+      console.log("tenant id", userId)
+       const tenant = await Tenant.findOne({where: {id: userId}});
+             console.log("tenant i", tenant)
+
       if (!tenant) {
         throw new Error("Tenant not found");
       }
-      await tenant.update(data);
       return tenant;
     } catch (error) {
-      throw new Error("Failed to update tenant");
+      throw new Error("Failed to fetch tenant"), error.message;
+    }
+  }
+
+
+  // Update a tenant
+ public async upsertTenant(userId: number, data: any) {
+    try {
+      // Check if the tenant exists with the given user_id
+      const existingTenant = await Tenant.findOne({ where: { user_id: userId } });
+
+      if (existingTenant) {
+        // If tenant exists, update the existing tenant's details
+        await existingTenant.update(data);
+        return { message: "Tenant details updated successfully!" };
+      } else {
+        // If tenant does not exist, create a new tenant
+        const newTenant = await Tenant.create({ ...data, user_id: userId });
+        return { message: "New tenant created successfully!", tenant: newTenant };
+      }
+    } catch (error) {
+      console.error("Error in upsertTenant:", error);
+      throw new Error("Failed to update or create tenant.");
     }
   }
 
@@ -179,6 +253,24 @@ export class TenantService {
       await tenant.destroy();
     } catch (error) {
       throw new Error("Failed to delete tenant");
+    }
+  }
+
+   public async updateTenantProperty(userId: number, propertyId: number,ownerId:number, status:string) {
+    try {
+      const tenant = await await Tenant.findOne({ where: { user_id: userId } });
+      if (!tenant) {
+        throw new Error("Tenant not found");
+      }
+
+      tenant.property_id = propertyId;
+      tenant.status = status;
+      tenant.owner_id = ownerId
+
+      await tenant.save();
+      return { message: "Tenant's property and status updated successfully!", tenant };
+    } catch (error) {
+      throw new Error("Failed to update tenant's property and status: " + error.message);
     }
   }
 }
