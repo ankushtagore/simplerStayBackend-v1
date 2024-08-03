@@ -12,18 +12,19 @@ export class OwnerService {
 
 public async addOrUpdateOwnerDetails(params: any) {
     try {
-        // Trim email if it exists
         if (params.email) {
             params.email = params.email.trim();
         }
+
         const tableName = Owner;
-        // Check if an owner with the given user_id already exists
         const existingOwner = await tableName.findOne({ where: { user_id: params.user_id } });
-        // if (existingOwner) {
-        //     // Update the existing owner
-        //     await tableName.update(params, { where: { user_id: params.user_id } });
-        //     return { message: "Owner details updated successfully!" };
-        // } else {
+
+        if (existingOwner) {
+            // Update the existing owner
+            await tableName.update(params, { where: { user_id: params.user_id } });
+            const updatedOwner = await tableName.findOne({ where: { user_id: params.user_id } });
+            return { message: "Owner details updated successfully!", data: updatedOwner };
+        } else {
             // Create a new owner
             if (params.email) {
                 // Check for existing email only when creating a new record
@@ -32,14 +33,15 @@ public async addOrUpdateOwnerDetails(params: any) {
                     throw new Error(msg.EMAIL_ID_EXISTS);
                 }
             }
-            await tableName.create(params);
-            return { message: existingOwner ? "Owner Details Updated" : "New owner account created successfully!" };
-        
+            const newOwner = await tableName.create(params);
+            return { message: "New owner account created successfully!", data: newOwner };
+        }
     } catch (err) {
         console.error(err);
         throw new Error(err.message);
     }
 }
+
   public async signIn(params: any) {
     try {
       params.email = params.email.trim();
@@ -69,7 +71,7 @@ public async getOwner(ownerId: any) {
     try {
         const owner = await Owner.findOne({
             where: { user_id: ownerId },
-            order: [['createdAt', 'DESC']],
+            order: [['updatedAt', 'DESC']],
         });
         if (!owner) {
             throw new Error('Owner not found');

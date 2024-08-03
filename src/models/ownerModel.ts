@@ -41,6 +41,10 @@ export const Owner: any = sequelize.define('owners', {
             key: 'id'
         }
     },
+       name: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+    },
   createdAt: {
     type: DataTypes.DATE,
     allowNull: false,

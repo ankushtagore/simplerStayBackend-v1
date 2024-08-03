@@ -191,7 +191,7 @@ export class TenantService {
   }
 
   // Get a specific tenant by ID
-  public async getTenantById(userId: number) {
+  public async getTenantByUserId(userId: number) {
     try {
        const tenant = await Tenant.findOne({
             where: { user_id: userId },
@@ -205,6 +205,22 @@ export class TenantService {
       throw new Error("Failed to fetch tenant");
     }
   }
+
+    public async getTenantById(userId: number) {
+    try {
+      console.log("tenant id", userId)
+       const tenant = await Tenant.findOne({where: {id: userId}});
+             console.log("tenant i", tenant)
+
+      if (!tenant) {
+        throw new Error("Tenant not found");
+      }
+      return tenant;
+    } catch (error) {
+      throw new Error("Failed to fetch tenant"), error.message;
+    }
+  }
+
 
   // Update a tenant
  public async upsertTenant(userId: number, data: any) {

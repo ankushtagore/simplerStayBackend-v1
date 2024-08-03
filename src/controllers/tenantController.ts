@@ -44,6 +44,17 @@ export class TenantController {
 
   public getTenantById = async (req: any, res: any) => {
     try {
+      const userId = req.params.id
+      const tenant = await tenantService.getTenantById(userId);
+
+      res.status(200).json(tenant);
+    } catch (error) {
+      res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  };
+
+   public getTenantByUserId = async (req: any, res: any) => {
+    try {
       const userId = req.user.user_id
       const tenant = await tenantService.getTenantById(userId);
       res.status(200).json(tenant);
