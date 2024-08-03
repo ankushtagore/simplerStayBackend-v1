@@ -3,10 +3,7 @@ import { Maintenance } from "../models/maintenanceModel";
 export class MaintenanceService {
   public async createMaintenance(maintenanceData) {
     try {
-      console.log("first",maintenanceData)
       const maintenance = await Maintenance.create(maintenanceData);
-            console.log("maintenance",maintenance)
-
       return maintenance;
     } catch (error) {
       throw new Error(error.message);

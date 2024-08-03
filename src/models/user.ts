@@ -26,7 +26,7 @@ export const User: any = sequelize.define('users', {
     allowNull: true,
   },
   image_url: {
-    type: DataTypes.STRING(200),
+    type: DataTypes.STRING(1000),
     allowNull: true,
   },
   aadhar: {

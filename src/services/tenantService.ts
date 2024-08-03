@@ -208,10 +208,7 @@ export class TenantService {
 
     public async getTenantById(userId: number) {
     try {
-      console.log("tenant id", userId)
        const tenant = await Tenant.findOne({where: {id: userId}});
-             console.log("tenant i", tenant)
-
       if (!tenant) {
         throw new Error("Tenant not found");
       }
