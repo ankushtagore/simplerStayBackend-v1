@@ -1,3 +1,5 @@
+import { sequelize } from "../connection";
+import { Invites } from "../models/invitesModel";
 import { Property } from "../models/propertyModel";
 import { Tenant } from "../models/tenantModel"; // Import the Tenant model
 import * as appUtils from "../utils/appUtils"
@@ -77,6 +79,7 @@ export class TenantService {
   public async inviteTenant(params: any) {
     try {
       const { tenant_id, property_id, status } = params;
+      console.log("first", tenant_id, property_id, status )
       
       // Update the tenant status to inactive for the property
       await Tenant.update({ status }, { where: { id: tenant_id, property_id } });
@@ -202,7 +205,7 @@ export class TenantService {
       }
       return tenant;
     } catch (error) {
-      throw new Error("Failed to fetch tenant");
+      throw new Error(error.message);
     }
   }
 
@@ -223,7 +226,7 @@ export class TenantService {
  public async upsertTenant(userId: number, data: any) {
     try {
       // Check if the tenant exists with the given user_id
-      const existingTenant = await Tenant.findOne({ where: { user_id: userId } });
+      const existingTenant = await Tenant.findOne({ where: { user_id: userId} });
 
       if (existingTenant) {
         // If tenant exists, update the existing tenant's details
@@ -253,21 +256,49 @@ export class TenantService {
     }
   }
 
-   public async updateTenantProperty(userId: number, propertyId: number,ownerId:number, status:string) {
-    try {
-      const tenant = await await Tenant.findOne({ where: { user_id: userId } });
-      if (!tenant) {
-        throw new Error("Tenant not found");
-      }
-
-      tenant.property_id = propertyId;
-      tenant.status = status;
-      tenant.owner_id = ownerId
-
-      await tenant.save();
-      return { message: "Tenant's property and status updated successfully!", tenant };
-    } catch (error) {
-      throw new Error("Failed to update tenant's property and status: " + error.message);
+public async updateTenantProperty(userId: number, propertyId: number, ownerId: number, status: any) {
+  const transaction = await sequelize.transaction(); // Start a transaction
+  try {
+    // Find the tenant by user_id
+    const tenant = await Tenant.findOne({ where: { user_id: userId }, transaction });
+    if (!tenant) {
+      throw new Error("Tenant not found");
     }
+
+    // Update tenant's property_id, status, and owner_id
+    tenant.property_id = propertyId;
+    tenant.status = status;
+    tenant.owner_id = ownerId;
+
+    // Save the tenant record
+    await tenant.save({ transaction });
+
+    // Find the invite by receiver_id (userId), property_id, and sender_id (ownerId)
+    const invite = await Invites.findOne({
+      where: {
+        receiver_id: userId,
+        property_id: propertyId,
+        sender_id: ownerId,
+      },
+      transaction,
+    });
+
+    if (!invite) {
+      throw new Error("Invite not found");
+    }
+
+    // Update the status of the invite
+    invite.status = status === 1 ? 'accepted' : 'rejected'; // Assuming '1' is for accepted and other values for declined
+    await invite.save({ transaction });
+
+    // Commit the transaction
+    await transaction.commit();
+
+    return { message: "Tenant's property and status updated successfully!",status: status === 1 ? 'accepted' : 'rejected', tenant };
+  } catch (error) {
+    // Rollback the transaction in case of error
+    await transaction.rollback();
+    throw new Error("Failed to update tenant's property and status: " + error.message);
   }
+}
 }

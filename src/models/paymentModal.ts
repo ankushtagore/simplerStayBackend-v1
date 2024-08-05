@@ -27,7 +27,7 @@ export const Payment:any = sequelize.define('Payment', {
   },
   status: {
     type: DataTypes.STRING,
-    allowNull: false,
+    allowNull: true,
     defaultValue: 'pending', // or another default state as needed
     validate: {
       isIn: [['pending', 'authorized', 'captured', 'failed', 'refunded', 'dispute', 'chargeback']]
@@ -62,6 +62,10 @@ export const Payment:any = sequelize.define('Payment', {
       key: 'id'
     },
     onDelete: 'CASCADE'
+  },
+  user_id: {
+    type: DataTypes.INTEGER,
+    allowNull:false
   },
 }, {
   tableName: 'payments',

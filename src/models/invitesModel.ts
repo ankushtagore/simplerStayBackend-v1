@@ -28,9 +28,18 @@ receiver_id: {
     allowNull: false,
   },
   status: {
-    type: DataTypes.STRING,
-    defaultValue: 'pending',
-  },
+        type: DataTypes.STRING, // Store values as plain strings
+        allowNull: false,
+        defaultValue: 'pending',
+        validate: {
+            customValidator: (value:string) => {
+                const enums = ['pending', 'accepted', 'rejected'] // These are your enum values
+                if (!enums.includes(value)) { // Use Array.includes() to validate.
+                    throw new Error('not a valid option')
+                }
+            }
+        }
+    },
   token: {
     type: DataTypes.STRING,
     allowNull: false,
