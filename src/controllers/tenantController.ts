@@ -56,7 +56,7 @@ export class TenantController {
    public getTenantByUserId = async (req: any, res: any) => {
     try {
       const userId = req.user.user_id
-      const tenant = await tenantService.getTenantById(userId);
+      const tenant = await tenantService.getTenantByUserId(userId);
       res.status(200).json(tenant);
     } catch (error) {
       res.status(error.statusCode || 500).json({ error: error.message });
@@ -66,11 +66,7 @@ export class TenantController {
   public updateTenant = async (req: any, res: any) => {
     try {
       const userId = req.user.user_id
-                  console.log("tenant", userId)
-
       const tenant = await tenantService.upsertTenant(userId, req.body);
-            console.log("tenant", tenant)
-
       res.status(200).json(tenant);
     } catch (error) {
       res.status(error.statusCode || 500).json({ error: error.message });

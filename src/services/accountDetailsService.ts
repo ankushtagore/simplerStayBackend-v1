@@ -43,18 +43,30 @@ public async getAccountDetailsByUserId(userId:number) {
 }
 
 
-  public async updateAccountDetailsByUserId(user_id, data) {
-    try {
-      const [updatedRowsCount, updatedRows] = await AccountDetails.update(data, {
+public async updateAccountDetailsByUserId(user_id, data) {
+  try {
+    // Try to update existing details
+    const [updatedRowsCount, updatedRows] = await AccountDetails.update(data, {
+      where: { user_id },
+      returning: true,
+    });
+
+    if (updatedRowsCount === 0) {
+      // If no rows were updated, try to create new details
+      const [accountDetails, created] = await AccountDetails.findOrCreate({
         where: { user_id },
-        returning: true,
+        defaults: data
       });
-      if (updatedRowsCount === 0) throw new Error('Account details not found');
+      return {message: "Details updated successfully",status:"active", accountDetails};
+    } else {
+      // If rows were updated, return the updated row
       return updatedRows[0];
-    } catch (error) {
-      throw new Error(error.message);
     }
+  } catch (error) {
+    throw new Error(error.message);
   }
+}
+
 
   public async deleteAccountDetailsByUserId(user_id) {
     try {
