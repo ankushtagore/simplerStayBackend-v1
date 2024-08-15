@@ -9,12 +9,11 @@ import { msg } from "../utils/message";
 // Create a service for handling CRUD operations on the Tenant model
 export class TenantService {
   
-  public async getTenantBySenderId(propertyId, ownerId) {
+  public async getTenantBySenderId(userId) {
   try {
     const whereCondition = {};
     const parameters = [
-      { key: 'property_id', value: propertyId },
-      { key: 'owner_id', value: ownerId }
+      { key: 'owner_user_id', value: userId } // all connection fk are userid
     ];
 
     parameters.forEach(param => {
@@ -46,8 +45,6 @@ export class TenantService {
       if (!user) {
         throw new Error('User not found');
       }
-      console.log('params-------------', params.password, user)
-
       // Compare the provided password with the stored hashed password
       const isPasswordValid = await appUtils.comparePassword(params.password, user.password);
       if (!isPasswordValid) {
@@ -265,10 +262,10 @@ public async updateTenantProperty(userId: number, propertyId: number, ownerId: n
       throw new Error("Tenant not found");
     }
 
-    // Update tenant's property_id, status, and owner_id
+    // Update tenant's property_id, status, and owner_user_id
     tenant.property_id = propertyId;
     tenant.status = status;
-    tenant.owner_id = ownerId;
+    tenant.owner_user_id = ownerId;
 
     // Save the tenant record
     await tenant.save({ transaction });

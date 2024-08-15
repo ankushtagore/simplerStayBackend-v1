@@ -84,8 +84,8 @@ export class TenantController {
 
       public async getTenantBySenderId(req, res) {
     try {
-      const { propertyId, ownerId } = req.query
-      const owners = await tenantService.getTenantBySenderId(propertyId, ownerId);
+      const userId = req.user.user_id
+      const owners = await tenantService.getTenantBySenderId(userId);
       res.json(owners);
     } catch (error) {
       res.status(500).json({ error: error.message });

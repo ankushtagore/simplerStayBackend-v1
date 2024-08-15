@@ -10,13 +10,15 @@ export class MaintenanceService {
     }
   }
 
-public async getMaintenanceBySenderId(propertyId:number, senderType:any, senderId:number) {
+public async getMaintenanceBySenderId(propertyId:number, senderType:any, receiverId:number) {
   try {
     const whereCondition = {};
     const parameters = [
       { key: 'property_id', value: propertyId },
       { key: 'sender_type', value: senderType },
-      { key: 'sender_id', value: senderId }
+      // { key: 'sender_id', value: receiverId },
+      { key: 'receiver_id', value: receiverId }
+
     ];
 
     parameters.forEach(param => {

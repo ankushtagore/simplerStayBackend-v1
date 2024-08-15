@@ -2,6 +2,7 @@ import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
 import { Owner } from "./ownerModel"
 import { Tenant } from "./tenantModel";
+import { User } from "./user";
 // import { Tenant } from "./tenantModel";
 
 export const Property: any = sequelize.define('properties', {
@@ -20,6 +21,8 @@ export const Property: any = sequelize.define('properties', {
   },
   address_line_2: {
     type: DataTypes.STRING(255),
+    allowNull: true,
+
   },
   city: {
     type: DataTypes.STRING(100),
@@ -75,12 +78,18 @@ export const Property: any = sequelize.define('properties', {
   },
   images: {
     type: DataTypes.JSONB,
+    allowNull: true,
+
   },
-  owner_id: {
+    owner_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+   user_id: {  // Changed from owner_id to user_id
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
-      model: Owner,
+      model: User,
       key: 'id',
     },
   },
@@ -104,12 +113,13 @@ export const Property: any = sequelize.define('properties', {
 // Property.sync({ alter: true }).then(async () => {
 // });
 
+
 Property.sync({ alter: true }).then(() => {
   console.log('Property table synced');
 }).catch((error) => {
   console.error('Error syncing property table:', error);
 });
-
-Property.belongsTo(Owner, { foreignKey: 'owner_id', targetKey: 'id', as: 'owner' });
+Property.belongsTo(User, { foreignKey: 'user_id', targetKey: 'id', as: 'user' });
+// Property.belongsTo(Owner, { foreignKey: 'owner_id', targetKey: 'id', as: 'owner' });
 // Property.hasMany(Tenant, { foreignKey: 'tenant_id', targetKey: 'id', as: 'tenant' });
 

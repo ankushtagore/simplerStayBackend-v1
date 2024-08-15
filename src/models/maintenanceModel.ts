@@ -33,6 +33,10 @@ export const Maintenance: any = sequelize.define('maintenance', {
     type: DataTypes.INTEGER,
     allowNull: false
   },
+    receiver_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false
+  },
   sender_type: {
     type: DataTypes.STRING(50),
     allowNull: false,

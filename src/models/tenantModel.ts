@@ -1,9 +1,7 @@
-// models/tenant.js
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
-import { Owner } from "./ownerModel";
-import { Property } from "./propertyModel";
 import { User } from "./user";
+import { Property } from "./propertyModel";
 import { Payment } from "./paymentModal";
 
 export const Tenant:any = sequelize.define('Tenant', {
@@ -61,11 +59,11 @@ export const Tenant:any = sequelize.define('Tenant', {
     type: DataTypes.STRING(150),
     allowNull: true,
   },
-  owner_id: {
+  owner_user_id: { // Renaming this to owner_user_id for clarity
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
-      model: Owner,
+      model: User, // Referencing the User model directly
       key: 'id'
     }
   },
@@ -94,8 +92,8 @@ export const Tenant:any = sequelize.define('Tenant', {
 });
 
 // Define associations
-Tenant.belongsTo(User, { foreignKey: 'user_id' });
-Tenant.belongsTo(Owner, { foreignKey: 'owner_id' });
+Tenant.belongsTo(User, { foreignKey: 'user_id', as: 'TenantUser' });
+Tenant.belongsTo(User, { foreignKey: 'owner_user_id', as: 'OwnerUser' });
 Tenant.belongsTo(Property, { foreignKey: 'property_id' });
 // Tenant.hasMany(Payment, { foreignKey: 'tenant_id' });
 

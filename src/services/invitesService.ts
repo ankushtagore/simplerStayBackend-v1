@@ -7,7 +7,7 @@ import { Invites } from "../models/invitesModel";
 import { User } from "../models/user";
 
 export class InviteService {
-  public async sendInvite(inviteData: any) {
+  public async sendInvite(userId: number, inviteData: any) {
     try {
       const token = uuidv4();
       const invite = await Invites.create({
@@ -16,7 +16,7 @@ export class InviteService {
         phone_number: inviteData.phone_number || null,
         property_id: inviteData.property_id,
         role: inviteData.role,
-        sender_id: inviteData.sender_id,
+        sender_id: userId,
         status: 'pending',
         token: token,
       });

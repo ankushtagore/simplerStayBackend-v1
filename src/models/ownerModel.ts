@@ -35,7 +35,7 @@ export const Owner: any = sequelize.define('owners', {
     },
     user_id: {
         type: DataTypes.INTEGER,
-        allowNull: true,
+        allowNull: false,
         references: {
             model: User,
             key: 'id'
