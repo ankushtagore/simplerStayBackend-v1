@@ -55,19 +55,37 @@ export const Property: any = sequelize.define('properties', {
     type: DataTypes.INTEGER,
     allowNull: true,
   },
-  property_type: { // 0 === "House, villa, flat", 1=== PG, 2 === Shops
-    type: DataTypes.INTEGER,
-    allowNull: true,
-    comment: '0: House, 1: PG, 2: Shop, 3: Other', // Comment explaining property types
-  },
+  property_type: {
+        type: DataTypes.STRING, // Store values as plain strings
+        allowNull: true,
+        defaultValue: '',
+        validate: {
+            customValidator: (value:string) => {
+                const enums = ['house', 'flat', 'shops', 'others', 'warehouse'] // These are your enum values
+                if (!enums.includes(value)) { // Use Array.includes() to validate.
+                    throw new Error('not a valid option')
+                }
+            }
+        }
+    },
   area: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
   },
-  furnished: {
-    type: DataTypes.BOOLEAN,
-    allowNull: true,
-  },
+  furnished:{
+    
+        type: DataTypes.STRING, // Store values as plain strings
+        allowNull: true,
+        defaultValue: '',
+        validate: {
+            customValidator: (value:string) => {
+                const enums = ['furnished', 'semi_furnished', 'unfurnished'] // These are your enum values
+                if (!enums.includes(value)) { // Use Array.includes() to validate.
+                    throw new Error('not a valid option')
+                }
+            }
+        }
+    },
   pets_allowed: {
     type: DataTypes.BOOLEAN,
     allowNull: true,
@@ -102,9 +120,8 @@ export const Property: any = sequelize.define('properties', {
   //   },
   // },
   status: {
-    type: DataTypes.SMALLINT,
-    allowNull: true,
-    defaultValue: 1,
+    type: DataTypes.STRING,
+    allowNull: true,  
   },
 
 }, {
@@ -122,4 +139,6 @@ Property.sync({ alter: true }).then(() => {
 Property.belongsTo(User, { foreignKey: 'user_id', targetKey: 'id', as: 'user' });
 // Property.belongsTo(Owner, { foreignKey: 'owner_id', targetKey: 'id', as: 'owner' });
 // Property.hasMany(Tenant, { foreignKey: 'tenant_id', targetKey: 'id', as: 'tenant' });
+
+
 

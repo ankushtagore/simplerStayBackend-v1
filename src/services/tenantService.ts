@@ -284,6 +284,7 @@ public async updateTenantProperty(userId: number, propertyId: number, ownerId: n
       throw new Error("Invite not found");
     }
 
+    
     // Update the status of the invite
     invite.status = status === 1 ? 'accepted' : 'rejected'; // Assuming '1' is for accepted and other values for declined
     await invite.save({ transaction });
