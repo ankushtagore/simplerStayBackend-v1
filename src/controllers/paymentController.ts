@@ -6,7 +6,7 @@ const paymentService = new PaymentService();
 export class PaymentController {
   public async createPayment(req: Request, res: Response) {
     try {
-      req.body.user_id = req.user.user_id
+      req.body.tenant_user_id = req.user.user_id
       const paymentData = req.body;
       const payment = await paymentService.createPayment(paymentData);
       res.status(201).json(payment);

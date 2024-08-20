@@ -1,7 +1,9 @@
 import { sequelize } from "../connection";
 import { Invites } from "../models/invitesModel";
+import { Payment } from "../models/paymentModal";
 import { Property } from "../models/propertyModel";
 import { Tenant } from "../models/tenantModel"; // Import the Tenant model
+import { User } from "../models/user";
 import * as appUtils from "../utils/appUtils"
 import * as helperFunction from "../utils/helperFunction"
 import { msg } from "../utils/message";
@@ -299,4 +301,43 @@ public async updateTenantProperty(userId: number, propertyId: number, ownerId: n
     throw new Error("Failed to update tenant's property and status: " + error.message);
   }
 }
+
+ public async getTenantDetails(tenantId: number) {
+  try {
+    const tenantDetails = await Tenant.findOne({
+      where: { id: tenantId },
+      include: [
+        {
+          model: User,
+          as: 'TenantUser',
+          attributes: ['id', 'name', 'email', 'phone_number'],  // Fetch specific user details
+        },
+        {
+          model: User,
+          as: 'OwnerUser',
+          attributes: ['id', 'name', 'email'],  // Fetch specific owner details
+        },
+        {
+          model: Property,
+          attributes: ['id', 'name', 'address_line_1', 'city'], // Fetch specific property details
+        },
+        {
+          model: Payment,
+          as: 'Payments',
+          attributes: ['id', 'amount', 'payment_date'],  // Optional: Fetch related payment details
+        }
+      ]
+    });
+
+    if (!tenantDetails) {
+      throw new Error('Tenant not found');
+    }
+
+    return tenantDetails;
+  } catch (error) {
+    console.error('Error fetching tenant details:', error.message);
+    throw new Error(error.message);
+  }
+}
+
 }

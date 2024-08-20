@@ -5,11 +5,19 @@ import { sequelize } from '../connection';
 export const Invites: any = sequelize.define('invites', {
   receiver_email: {
     type: DataTypes.STRING(100),
-    allowNull: true, // Made it optional as it might be an owner invite
+    allowNull: true,
+  },
+   sender_name: {
+    type: DataTypes.STRING(100),
+    allowNull: true,
+  },
+   sender_phone_number: {
+    type: DataTypes.STRING(20),
+    allowNull: true,
   },
 receiver_id: {
     type: DataTypes.INTEGER,
-    allowNull: true, // Made it optional as it might be an owner invite
+    allowNull: true,
   },
   phone_number: {
     type: DataTypes.STRING(15),
@@ -25,6 +33,10 @@ receiver_id: {
   },
   sender_id: {
     type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+   check_in_date: {
+    type: DataTypes.DATE,
     allowNull: false,
   },
   status: {

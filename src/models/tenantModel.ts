@@ -11,7 +11,7 @@ export const Tenant:any = sequelize.define('Tenant', {
     autoIncrement: true,
     allowNull: false,
   },
-  tenant_name: {
+  name: {
     type: DataTypes.STRING(80),
     allowNull: true,
   },
