@@ -17,10 +17,9 @@ export class PaymentController {
 
   public async getPaymentbySenderId(req,res) {
     try {
-
-      const { propertyId } = req.query
+      const { userType } = req.params
       // Get payment by ID using the service
-      const payment = await paymentService.getPaymentByOwnerId(propertyId, req.user.user_id);
+      const payment = await paymentService.getPaymentByOwnerId(userType, req.user.user_id);
       res.json(payment);
     } catch (error) {
       res.status(500).json({ error: error.message});

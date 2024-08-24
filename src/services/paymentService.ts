@@ -8,7 +8,7 @@ interface PaymentData {
   payment_date?: Date;
   description?: string;
   image?: string;
-  status?: 'pending' | 'authorized' | 'captured' | 'failed' | 'refunded' | 'dispute' | 'chargeback';
+  status?: 'pending' | 'authorized' | 'captured' | 'failed' | 'refunded' | 'dispute' | 'chargeback' | 'initiated';
   payment_mode?: number;
   property_id?: number;
   tenant_id: number;
@@ -19,6 +19,7 @@ interface PaymentData {
 export class PaymentService {
   public async createPayment(paymentData: PaymentData) {
     try {
+      paymentData.status ='initiated'
       const payment = await Payment.create(paymentData);
       return payment;
     } catch (error: any) {
@@ -26,14 +27,18 @@ export class PaymentService {
     }
   }
 
-public async getPaymentByOwnerId(propertyId: number | null, ownerId: number) {
+public async getPaymentByOwnerId(userType: string | null, userId: number) {
   try {
-    const whereCondition: any = { owner_user_id: ownerId };
-
-    if (propertyId) {
-      whereCondition.property_id = propertyId;
-    }
-
+    // if (propertyId) {
+    //   whereCondition.property_id = propertyId;
+    // }
+        let whereCondition:any
+        if (userType==='tenant') {
+             whereCondition = { tenant_user_id: userId };
+        }
+        if (userType==='owner') {
+             whereCondition = { owner_user_id: userId };
+        }
     const payments = await Payment.findAll({
       where: whereCondition,
       include: [
@@ -114,7 +119,7 @@ public async getPaymentByOwnerId(propertyId: number | null, ownerId: number) {
       await payment.update(paymentData);
       return payment;
     } catch (error: any) {
-      throw new Error('Failed to update payment');
+      throw new Error(error.message);
     }
   }
 

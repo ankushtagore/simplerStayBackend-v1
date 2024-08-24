@@ -255,7 +255,7 @@ export class TenantService {
     }
   }
 
-public async updateTenantProperty(userId: number, propertyId: number, ownerId: number, status: any) {
+public async updateTenantProperty(userId: number, propertyId: number, ownerId: number, status: any, checkInDate: any) {
   const transaction = await sequelize.transaction(); // Start a transaction
   try {
     // Find the tenant by user_id
@@ -268,6 +268,7 @@ public async updateTenantProperty(userId: number, propertyId: number, ownerId: n
     tenant.property_id = propertyId;
     tenant.status = status;
     tenant.owner_user_id = ownerId;
+    tenant.check_in_date = checkInDate;
 
     // Save the tenant record
     await tenant.save({ transaction });

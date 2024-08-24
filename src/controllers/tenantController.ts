@@ -107,8 +107,9 @@ export class TenantController {
     const propertyId = parseInt(req.params.propertyId, 10);
     const ownerId = parseInt(req.body.owner_user_id, 10);
     const status = req.body.status
+    const checkInDate = req.body.check_in_date
     try {
-      const response = await tenantService.updateTenantProperty(tenantId, propertyId, ownerId, status);
+      const response = await tenantService.updateTenantProperty(tenantId, propertyId, ownerId, status, checkInDate);
       return res.status(200).json(response);
     } catch (error) {
       return res.status(500).json({ message: error.message });

@@ -31,7 +31,7 @@ export const Payment:any = sequelize.define('Payment', {
     allowNull: true,
     defaultValue: 'pending', // or another default state as needed
     validate: {
-      isIn: [['pending', 'authorized', 'captured', 'failed', 'refunded', 'dispute', 'chargeback']]
+      isIn: [['pending','initiated', 'authorized', 'captured', 'failed', 'refunded', 'dispute', 'chargeback']]
     }
   },
    payment_mode: {
