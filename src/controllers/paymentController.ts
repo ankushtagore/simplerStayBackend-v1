@@ -6,7 +6,7 @@ const paymentService = new PaymentService();
 export class PaymentController {
   public async createPayment(req: Request, res: Response) {
     try {
-      req.body.user_id = req.user.user_id
+      req.body.tenant_user_id = req.user.user_id
       const paymentData = req.body;
       const payment = await paymentService.createPayment(paymentData);
       res.status(201).json(payment);
@@ -17,10 +17,9 @@ export class PaymentController {
 
   public async getPaymentbySenderId(req,res) {
     try {
-
-      const { propertyId } = req.query
+      const { userType } = req.params
       // Get payment by ID using the service
-      const payment = await paymentService.getPaymentByOwnerId(propertyId, req.user.user_id);
+      const payment = await paymentService.getPaymentByOwnerId(userType, req.user.user_id);
       res.json(payment);
     } catch (error) {
       res.status(500).json({ error: error.message});

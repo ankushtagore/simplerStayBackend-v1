@@ -1,96 +1,116 @@
-import { Payment } from "../models/paymentModal";
 import { Tenant } from "../models/tenantModel";
+import { Owner } from "../models/ownerModel";
+import { Payment } from "../models/paymentModal";
+import { User } from "../models/user";
+
+interface PaymentData {
+  amount: number;
+  payment_date?: Date;
+  description?: string;
+  image?: string;
+  status?: 'pending' | 'received' | 'done' | 'not successful' | 'money returned' | 'checking' | 'problem reported' | 'initiated';
+  payment_mode?: number;
+  property_id?: number;
+  tenant_id: number;
+  owner_id: number;
+  user_id: number;
+}
 
 export class PaymentService {
-  public async createPayment(paymentData: any) {
+  public async createPayment(paymentData: PaymentData) {
     try {
+      paymentData.status ='initiated'
       const payment = await Payment.create(paymentData);
       return payment;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message);
     }
   }
 
-  public async getPaymentByOwnerId(propertyId, ownerId) {
-    try {
-      const whereCondition = {};
-      const parameters = [
-        // { key: 'property_id', value: propertyId },
-        { key: 'owner_id', value: ownerId },
-      ];
-
-      parameters.forEach(param => {
-        if (param.value) {
-          whereCondition[param.key] = param.value;
+public async getPaymentByOwnerId(userType: string | null, userId: number) {
+  try {
+    // if (propertyId) {
+    //   whereCondition.property_id = propertyId;
+    // }
+        let whereCondition:any
+        if (userType==='tenant') {
+             whereCondition = { tenant_user_id: userId };
         }
-      });
-
-      // const payment = await Payment.findAll({
-      //   where: whereCondition,
-      //   includes: []
-      // });
-                console.log('data in payments',ownerId)
-
-          const payment = await Payment.findAll({
-            where: {
-              owner_id: ownerId
-            },
-            include: {
-              model: Tenant,
-              attributes: { exclude: [] }
-      }
+        if (userType==='owner') {
+             whereCondition = { owner_user_id: userId };
+        }
+    const payments = await Payment.findAll({
+      where: whereCondition,
+      include: [
+        {
+          model: User,
+          as: 'Tenant', // Alias must match the association alias
+          attributes: ['id', 'name', 'email', 'phone_number', 'address'], // Select the fields you want
+        },
+      ],
     });
-          console.log('data in payments', payment)
 
-      // const tenantId = payment[0].dataValues.tenant_id;
-
-
-
-      if (!payment || payment.length === 0) {
-        throw new Error("payment not found");
-      }
-
-      return payment;
-    } catch (error) {
-      console.log("error in pay", error.message)
-      throw new Error(error.message);
+    if (!payments || payments.length === 0) {
+      throw new Error("Payments not found");
     }
+
+    return payments;
+  } catch (error: any) {
+    console.log("Error in getPaymentByOwnerId:", error.message);
+    throw new Error(error.message);
   }
+}
 
   public async getPayment(paymentId: number) {
     try {
-      const payment = await Payment.findByPk(paymentId);
+      const payment = await Payment.findByPk(paymentId, {
+        include: [
+          { model: Tenant, attributes: { exclude: [] } },
+          { model: Owner, attributes: { exclude: [] } }
+        ]
+      });
+
       if (!payment) {
         throw new Error('Payment not found');
       }
       return payment;
-    } catch (error) {
-      // Log the error or handle it as needed
-      throw new Error('Failed to fetch paymentd');
+    } catch (error: any) {
+      throw new Error('Failed to fetch payment');
     }
   }
 
   public async getPaymentsByPropertyId(propertyId: number) {
     try {
-      const payments = await Payment.findAll({ where: { property_id: propertyId } });
-      return payments
-    } catch (error) {
-      console.error(error);
-      throw new Error(error);
+      const payments = await Payment.findAll({
+        where: { property_id: propertyId },
+        include: [
+          { model: Tenant, attributes: { exclude: [] } },
+          { model: Owner, attributes: { exclude: [] } }
+        ]
+      });
+
+      return payments;
+    } catch (error: any) {
+      console.error("Error in getPaymentsByPropertyId:", error.message);
+      throw new Error(error.message);
     }
   }
 
   public async getAllPayments() {
     try {
-      const payments = await Payment.findAll();
+      const payments = await Payment.findAll({
+        include: [
+          { model: Tenant, attributes: { exclude: [] } },
+          { model: Owner, attributes: { exclude: [] } }
+        ]
+      });
       return payments;
-    } catch (error) {
-      // Log the error or handle it as needed
+    } catch (error: any) {
       throw new Error('Failed to fetch payments');
     }
   }
 
-  public async updatePayment(paymentId: number, paymentData: any) {
+  public async updatePayment(paymentId: number, paymentData: PaymentData) {
     try {
       const payment = await Payment.findByPk(paymentId);
       if (!payment) {
@@ -98,9 +118,8 @@ export class PaymentService {
       }
       await payment.update(paymentData);
       return payment;
-    } catch (error) {
-      // Log the error or handle it as needed
-      throw new Error('Failed to update payment');
+    } catch (error: any) {
+      throw new Error(error.message);
     }
   }
 
@@ -112,8 +131,7 @@ export class PaymentService {
       }
       await payment.destroy();
       return { message: 'Payment deleted successfully' };
-    } catch (error) {
-      // Log the error or handle it as needed
+    } catch (error: any) {
       throw new Error('Failed to delete payment');
     }
   }

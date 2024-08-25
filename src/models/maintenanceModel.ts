@@ -1,70 +1,78 @@
 import { sequelize } from "../connection";
 import { Property } from "./propertyModel";
+import { User } from "./user";
 const { DataTypes } = require('sequelize');
 
 export const Maintenance: any = sequelize.define('maintenance', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
-    autoIncrement: true
+    autoIncrement: true,
   },
   description: {
     type: DataTypes.STRING(1000),
-    allowNull: true
+    allowNull: true,
   },
   images: {
-    type: DataTypes.JSONB
+    type: DataTypes.JSONB,
   },
   urgency_level: {
     type: DataTypes.STRING(50),
-    // type: DataTypes.ENUM('low', 'medium', 'high'),
-    // defaultValue: 'low',
-    // allowNull: true
   },
   property_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
       model: Property,
-      key: 'id'
+      key: 'id',
     },
   },
   sender_id: {
     type: DataTypes.INTEGER,
-    allowNull: false
+    allowNull: false,
+  },
+  receiver_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
   },
   sender_type: {
     type: DataTypes.STRING(50),
     allowNull: false,
     validate: {
-      isIn: [['tenant', 'owner']]
-    }
+      isIn: [['tenant', 'owner']],
+    },
   },
   status: {
-        type: DataTypes.STRING, // Store values as plain strings
-        allowNull: false,
-        defaultValue: '',
-        validate: {
-            customValidator: (value) => {
-                const enums = ['pending', 'resolved', 'rejected'] // These are your enum values
-                if (!enums.includes(value)) { // Use Array.includes() to validate.
-                    throw new Error('not a valid option')
-                }
-            }
+    type: DataTypes.STRING,
+    allowNull: false,
+    defaultValue: '',
+    validate: {
+      customValidator: (value) => {
+        const enums = ['pending', 'resolved', 'rejected'];
+        if (!enums.includes(value)) {
+          throw new Error('Not a valid option');
         }
+      },
     },
+  },
+    receiver_update: {
+    type: DataTypes.STRING(200),
+    allowNull: true,
+  },
   sender_name: {
     type: DataTypes.STRING(200),
-    allowNull: true
-  }
+    allowNull: true,
+  },
 }, {
   tableName: 'maintenance',
-  timestamps: false
+  timestamps: false,
 });
 
-// Maintenance.sync({ alter: true }).then(async () => {
-// });
+// Define the associations
+Maintenance.belongsTo(User, { as: 'sender', foreignKey: 'sender_id' });
+Maintenance.belongsTo(User, { as: 'receiver', foreignKey: 'receiver_id' });
 
+// Sync the Maintenance table with the database
 Maintenance.sync({ alter: true }).then(() => {
   console.log('Maintenance table synced');
 }).catch((error) => {

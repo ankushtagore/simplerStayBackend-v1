@@ -4,8 +4,8 @@ import invitesService from "../services/invitesService";
 export class InviteController {
   public async sendInvite(req, res) {
     try {
-      const result = await invitesService.sendInvite(req.body);
-
+      const userId = req.user.user_id;
+      const result = await invitesService.sendInvite(userId, req.body);
       return res.status(200).json(result);
     } catch (error) {
       return res.status(500).json({ error: error.message });
@@ -25,7 +25,6 @@ export class InviteController {
   public async getInvite(req, res) {
     try {
       const userId = req.user.user_id;
-                          console.log('req.user.user_id', userId)
       const inviteDetails = await invitesService.getInvites(userId);
     //   if (!inviteDetails || inviteDetails.length === 0) {
     //     return res.status(404).json({ message: "Account details not found" });

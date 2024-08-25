@@ -29,9 +29,10 @@ export class MaintenanceController {
 
       const { propertyId, senderType } = req.query
       const senderId = req.user.user_id
+      const {userType} = req.params
 
       // Get maintenance by ID using the service
-      const maintenance = await maintenanceService.getMaintenanceBySenderId(propertyId, senderType, senderId);
+      const maintenance = await maintenanceService.getMaintenanceBySenderId(propertyId, senderType, senderId, userType);
 
       res.json(maintenance);
     } catch (error) {
@@ -45,7 +46,7 @@ export class MaintenanceController {
       const maintenanceData = req.body;
 
       // Update maintenance using the service
-      const maintenance = await maintenanceService.updateMaintenance(id, maintenanceData);
+      const maintenance = await maintenanceService.updateMaintenance(parseInt(id), maintenanceData);
 
       res.json(maintenance);
     } catch (error) {

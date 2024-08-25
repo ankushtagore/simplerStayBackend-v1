@@ -1,15 +1,24 @@
 // models/inviteModel.js
 import { Model, DataTypes } from 'sequelize';
 import { sequelize } from '../connection';
+import { Property } from './propertyModel'; // Import Property model
 
 export const Invites: any = sequelize.define('invites', {
   receiver_email: {
     type: DataTypes.STRING(100),
-    allowNull: true, // Made it optional as it might be an owner invite
+    allowNull: true,
   },
-receiver_id: {
+  sender_name: {
+    type: DataTypes.STRING(100),
+    allowNull: true,
+  },
+  sender_phone_number: {
+    type: DataTypes.STRING(20),
+    allowNull: true,
+  },
+  receiver_id: {
     type: DataTypes.INTEGER,
-    allowNull: true, // Made it optional as it might be an owner invite
+    allowNull: true,
   },
   phone_number: {
     type: DataTypes.STRING(15),
@@ -18,6 +27,10 @@ receiver_id: {
   property_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
+    references: {
+      model: Property, // Reference to Property model
+      key: 'id',
+    },
   },
   role: {
     type: DataTypes.STRING,
@@ -27,19 +40,23 @@ receiver_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
   },
+  check_in_date: {
+    type: DataTypes.DATE,
+    allowNull: false,
+  },
   status: {
-        type: DataTypes.STRING, // Store values as plain strings
-        allowNull: false,
-        defaultValue: 'pending',
-        validate: {
-            customValidator: (value:string) => {
-                const enums = ['pending', 'accepted', 'rejected'] // These are your enum values
-                if (!enums.includes(value)) { // Use Array.includes() to validate.
-                    throw new Error('not a valid option')
-                }
-            }
+    type: DataTypes.STRING,
+    allowNull: false,
+    defaultValue: 'pending',
+    validate: {
+      customValidator: (value: string) => {
+        const enums = ['pending', 'accepted', 'rejected'];
+        if (!enums.includes(value)) {
+          throw new Error('not a valid option');
         }
+      },
     },
+  },
   token: {
     type: DataTypes.STRING,
     allowNull: false,
@@ -48,8 +65,13 @@ receiver_id: {
   tableName: 'invites',
 });
 
-Invites.sync({ alter: true }).then(async () => {
-  console.log('Invites table synced.');
-}).catch((error) => {
-  console.error('Error synchronizing Invites model:', error);
-});
+// Define association with Property
+Invites.belongsTo(Property, { foreignKey: 'property_id', targetKey: 'id', as: 'property' });
+
+Invites.sync({ alter: true })
+  .then(() => {
+    console.log('Invites table synced.');
+  })
+  .catch((error) => {
+    console.error('Error synchronizing Invites model:', error);
+  });

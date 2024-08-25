@@ -1,7 +1,9 @@
 import { sequelize } from "../connection";
 import { Invites } from "../models/invitesModel";
+import { Payment } from "../models/paymentModal";
 import { Property } from "../models/propertyModel";
 import { Tenant } from "../models/tenantModel"; // Import the Tenant model
+import { User } from "../models/user";
 import * as appUtils from "../utils/appUtils"
 import * as helperFunction from "../utils/helperFunction"
 import { msg } from "../utils/message";
@@ -9,12 +11,11 @@ import { msg } from "../utils/message";
 // Create a service for handling CRUD operations on the Tenant model
 export class TenantService {
   
-  public async getTenantBySenderId(propertyId, ownerId) {
+  public async getTenantBySenderId(userId) {
   try {
     const whereCondition = {};
     const parameters = [
-      { key: 'property_id', value: propertyId },
-      { key: 'owner_id', value: ownerId }
+      { key: 'owner_user_id', value: userId } // all connection fk are userid
     ];
 
     parameters.forEach(param => {
@@ -46,8 +47,6 @@ export class TenantService {
       if (!user) {
         throw new Error('User not found');
       }
-      console.log('params-------------', params.password, user)
-
       // Compare the provided password with the stored hashed password
       const isPasswordValid = await appUtils.comparePassword(params.password, user.password);
       if (!isPasswordValid) {
@@ -256,7 +255,7 @@ export class TenantService {
     }
   }
 
-public async updateTenantProperty(userId: number, propertyId: number, ownerId: number, status: any) {
+public async updateTenantProperty(userId: number, propertyId: number, ownerId: number, status: any, checkInDate: any) {
   const transaction = await sequelize.transaction(); // Start a transaction
   try {
     // Find the tenant by user_id
@@ -265,10 +264,11 @@ public async updateTenantProperty(userId: number, propertyId: number, ownerId: n
       throw new Error("Tenant not found");
     }
 
-    // Update tenant's property_id, status, and owner_id
+    // Update tenant's property_id, status, and owner_user_id
     tenant.property_id = propertyId;
     tenant.status = status;
-    tenant.owner_id = ownerId;
+    tenant.owner_user_id = ownerId;
+    tenant.check_in_date = checkInDate;
 
     // Save the tenant record
     await tenant.save({ transaction });
@@ -287,6 +287,7 @@ public async updateTenantProperty(userId: number, propertyId: number, ownerId: n
       throw new Error("Invite not found");
     }
 
+    
     // Update the status of the invite
     invite.status = status === 1 ? 'accepted' : 'rejected'; // Assuming '1' is for accepted and other values for declined
     await invite.save({ transaction });
@@ -301,4 +302,43 @@ public async updateTenantProperty(userId: number, propertyId: number, ownerId: n
     throw new Error("Failed to update tenant's property and status: " + error.message);
   }
 }
+
+ public async getTenantDetails(tenantId: number) {
+  try {
+    const tenantDetails = await Tenant.findOne({
+      where: { id: tenantId },
+      include: [
+        {
+          model: User,
+          as: 'TenantUser',
+          attributes: ['id', 'name', 'email', 'phone_number'],  // Fetch specific user details
+        },
+        {
+          model: User,
+          as: 'OwnerUser',
+          attributes: ['id', 'name', 'email'],  // Fetch specific owner details
+        },
+        {
+          model: Property,
+          attributes: ['id', 'name', 'address_line_1', 'city'], // Fetch specific property details
+        },
+        {
+          model: Payment,
+          as: 'Payments',
+          attributes: ['id', 'amount', 'payment_date'],  // Optional: Fetch related payment details
+        }
+      ]
+    });
+
+    if (!tenantDetails) {
+      throw new Error('Tenant not found');
+    }
+
+    return tenantDetails;
+  } catch (error) {
+    console.error('Error fetching tenant details:', error.message);
+    throw new Error(error.message);
+  }
+}
+
 }

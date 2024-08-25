@@ -6,9 +6,9 @@ const paymentRoute = express.Router();
 const paymentController = new PaymentController();
 
 
-paymentRoute.get("/paymentOwner", auth.validateUserToken, paymentController.getPaymentbySenderId);
+paymentRoute.get("/:userType", auth.validateUserToken, paymentController.getPaymentbySenderId);
 paymentRoute.get("/payment-property/:id", auth.validateUserToken, paymentController.getPaymentsByPropertyId);
-paymentRoute.put("/updatePayment/:id", auth.validateUserToken, paymentController.updatePayment);
+paymentRoute.put("/:userType/:id", auth.validateUserToken, paymentController.updatePayment);
 paymentRoute.post("/", auth.validateUserToken, paymentController.createPayment);
 paymentRoute.get("/:id", auth.validateUserToken, paymentController.getPayment);
 paymentRoute.get("/", auth.validateUserToken, paymentController.getAllPayments);

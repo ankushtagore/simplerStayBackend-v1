@@ -5,9 +5,10 @@ import { sendEmail } from "../utils/helperFunction";
 import { v4 as uuidv4 } from "uuid";
 import { Invites } from "../models/invitesModel";
 import { User } from "../models/user";
+import { Property } from "../models/propertyModel";
 
 export class InviteService {
-  public async sendInvite(inviteData: any) {
+  public async sendInvite(userId: number, inviteData: any) {
     try {
       const token = uuidv4();
       const invite = await Invites.create({
@@ -15,8 +16,11 @@ export class InviteService {
         receiver_email: inviteData.receiver_email || null,
         phone_number: inviteData.phone_number || null,
         property_id: inviteData.property_id,
+        check_in_date:inviteData.check_in_date,
         role: inviteData.role,
-        sender_id: inviteData.sender_id,
+        sender_name: inviteData.sender_name,
+        sender_phone_number: inviteData.sender_phone_number,
+        sender_id: userId,
         status: 'pending',
         token: token,
       });
@@ -76,30 +80,44 @@ export class InviteService {
     }
   }
 
- public async getInvites(userId: number) {
-    try {
-      // Check if the user exists
-    //   const user = await User.findByPk(userId);
-    //   if (!user) {
-    //     return { message: 'User does not exist', invites: [] };
-    //   }
+public async getInvites(userId: number) {
+  try {
+    // Fetch the invites along with property data using a JOIN
+    const invites = await Invites.findAll({
+      where: { receiver_id: userId, status: 'pending' },
+      include: [
+        {
+          model: Property, // Ensure you've defined the relationship between Invites and Property
+          as: 'property',
+          attributes: [
+            'id', 
+            'property_type', 
+            'address_line_1', 
+            'city', 
+            'state', 
+            'pincode', 
+            'price', 
+            'bedrooms', 
+            'furnished', 
+            'images'
+          ],
+        },
+      ],
+    });
 
-      // Fetch the invites
-      const invites = await Invites.findAll({
-        where: { receiver_id: userId, status: 'pending' },
-      });
-
-      if (invites.length === 0) {
-        return { message: 'No pending invites', invites: [] };
-      }
-
-      // Return the invites if found
-      return { message: 'Invites found', invites };
-    } catch (error) {
-      // Handle any unexpected errors
-      return { message: 'An error occurred', error: error.message };
+    if (invites.length === 0) {
+      return { message: 'No pending invites', invites: [] };
     }
+
+    // Return the invites along with the associated property data
+    return { message: 'Invites found', invites };
+  } catch (error) {
+    // Handle any unexpected errors
+    return { message: 'An error occurred', error: error.message };
   }
+}
+
+
 }
 
 const inviteService = new InviteService();

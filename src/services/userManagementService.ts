@@ -12,6 +12,7 @@ import { AppLogger } from "../utils/app-logger";
 import { QueryTypes } from "sequelize";
 import { Tenant } from "../models/tenantModel";
 import { PropertyService } from "./propertyService";
+import { Owner } from "../models/ownerModel";
 export class UserManagementService {
 
     public async userList(params: any) {
@@ -136,33 +137,46 @@ export class UserManagementService {
     }
 
     public async signUp(params: any) {
-        try {
-            console.log("signup--------", params)
-            params.email = params.email.trim();
-            let tableName = User;
+       try {
+        // Trim email and hash password
+        params.email = params.email.trim();
+        let tableName = User;
+        let passwordHash = await appUtils.bcryptPassword(params.password);
+        params.password = passwordHash;
 
-            /****************** For Hashing password **********************/
-            let passwordHash = await appUtils.bcryptPassword(params.password);
-            params.password = passwordHash;
-
-            /****************** Check for valid role (owner or tenant) **********************/
-            const validRoles = [2, 3]; // Replace with the actual role IDs for owner and tenant
-            if (!validRoles.includes(params.role_id)) {
-                throw new Error("Invalid role. Only owner and tenant can sign up.");
-            }
-
-            /****************** Check for existing email ****************************************/
-            let userEmailExist = await tableName.findOne({ where: { email: params.email } });
-            if (userEmailExist) {
-                throw new Error(msg.EMAIL_ID_EXISTS);
-            }
-
-            await tableName.create(params);
-            return { message: "New account created successfully!" };
-        } catch (err) {
-            console.log(err);
-            throw new Error(err.message);
+        // Check for valid role (owner or tenant)
+        const validRoles = [2, 3]; // Replace with actual role IDs for owner and tenant
+        if (!validRoles.includes(params.role_id)) {
+            throw new Error("Invalid role. Only owner and tenant can sign up.");
         }
+
+        // Check for existing email
+        let userEmailExist = await tableName.findOne({ where: { email: params.email } });
+        if (userEmailExist) {
+            throw new Error("Email ID already exists.");
+        }
+
+        // Create new user
+        const newUser = await tableName.create(params);
+
+        // Create entry in the appropriate table based on role_id
+        if (params.role_id === 2) { // Assuming role_id 2 is for Owner
+            await Owner.create({
+                user_id: newUser.id,
+                ...params, // Spread user params into owner params
+            });
+        } else if (params.role_id === 3) { // Assuming role_id 3 is for Tenant
+            await Tenant.create({
+                user_id: newUser.id,
+                ...params, // Spread user params into tenant params
+            });
+        }
+
+        return { message: "New account created successfully!" };
+    } catch (err) {
+        console.log(err);
+        throw new Error(err.message);
+    }
     }
 
 public async findUser(params: any) {
@@ -250,12 +264,8 @@ public async addTenantByOwner(params: any) {
   }
 }
 
-
-
-
     public async signIn(request: any) {
         try {
-            console.log(request)
             if (_.isEmpty(request.body.email.trim()) || _.isEmpty(request.body.password)) {
                 throw new Error(msg.REQUEST_VALIDATION_MESSAGE);
             }

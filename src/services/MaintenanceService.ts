@@ -1,4 +1,5 @@
 import { Maintenance } from "../models/maintenanceModel";
+import { User } from "../models/user";
 
 export class MaintenanceService {
   public async createMaintenance(maintenanceData) {
@@ -10,14 +11,16 @@ export class MaintenanceService {
     }
   }
 
-public async getMaintenanceBySenderId(propertyId:number, senderType:any, senderId:number) {
+public async getMaintenanceBySenderId(propertyId: number, senderType: any, receiverId: number, userType: string) {
   try {
-    const whereCondition = {};
+    const whereCondition: any = {};
     const parameters = [
       { key: 'property_id', value: propertyId },
       { key: 'sender_type', value: senderType },
-      { key: 'sender_id', value: senderId }
     ];
+
+    const roleKey = userType === 'owner' ? 'receiver_id' : 'sender_id';
+    parameters.push({ key: roleKey, value: receiverId });
 
     parameters.forEach(param => {
       if (param.value) {
@@ -25,30 +28,37 @@ public async getMaintenanceBySenderId(propertyId:number, senderType:any, senderI
       }
     });
 
-    const maintenance = await Maintenance.findAll({
-      where: whereCondition
+      const maintenance = await Maintenance.findAll({
+      where: whereCondition,
+      include: [{
+        model: User,
+        as: 'sender', 
+        attributes: ['name', 'phone_number'], 
+        required: true, 
+      }],
     });
+
+
 
     if (!maintenance || maintenance.length === 0) {
       throw new Error("Maintenance not found");
     }
 
-    // Calculate the count of maintenance requests
     const maintenanceCount = maintenance.length;
-
-    // Return the maintenance data along with the count
-    return { maintenance, count: maintenanceCount };
+    return {
+      maintenance,
+      count: maintenanceCount,
+    };
   } catch (error) {
     console.error(error);
     throw new Error("Failed to fetch maintenances");
   }
 }
 
-
-
   public async getMaintenance(maintenanceId) {
     try {
       const maintenance = await Maintenance.findByPk(maintenanceId);
+      
       if (!maintenance) {
         throw new Error("Maintenance not found");
       }

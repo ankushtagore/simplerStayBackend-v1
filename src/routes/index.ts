@@ -6,6 +6,7 @@ import paymentRoute from "./paymentRoute";
 import propertyRoute from "./propertyRoute";
 import tenantRoute from "./tenantsRoute";
 import userRoute from "./userRoute";
+// import tenantOwnerPropertyRoute from "./viewsRoute";
 
 
 // const ROUTE_PREFIX = process.env.ROUTE_PREFIX;
@@ -18,6 +19,8 @@ module.exports = function (app) {
   app.use(`/accountDetails`, accountDetailsRoute);
   app.use(`/users`, userRoute);
   app.use(`/invites`, invitesRoute);
+  // app.use(`/views`, tenantOwnerPropertyRoute);
+
 
   
 
