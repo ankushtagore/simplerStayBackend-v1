@@ -8,7 +8,7 @@ interface PaymentData {
   payment_date?: Date;
   description?: string;
   image?: string;
-  status?: 'pending' | 'authorized' | 'captured' | 'failed' | 'refunded' | 'dispute' | 'chargeback' | 'initiated';
+  status?: 'pending' | 'received' | 'done' | 'not successful' | 'money returned' | 'checking' | 'problem reported' | 'initiated';
   payment_mode?: number;
   property_id?: number;
   tenant_id: number;
