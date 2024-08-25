@@ -12,6 +12,7 @@ import { AppLogger } from "../utils/app-logger";
 import { QueryTypes } from "sequelize";
 import { Tenant } from "../models/tenantModel";
 import { PropertyService } from "./propertyService";
+import { Owner } from "../models/ownerModel";
 export class UserManagementService {
 
     public async userList(params: any) {
@@ -67,8 +68,6 @@ export class UserManagementService {
         }
     }
 
-
-
     public async deleteUser(params: any, user: any) {
         try {
 
@@ -95,7 +94,6 @@ export class UserManagementService {
             throw new Error(error)
         }
     }
-
 
     public async activateOrDeActivate(params: any, user: any) {
         try {
@@ -139,72 +137,135 @@ export class UserManagementService {
     }
 
     public async signUp(params: any) {
-        try {
-            console.log("signup--------", params)
-            params.email = params.email.trim();
-            let tableName = User;
+       try {
+        // Trim email and hash password
+        params.email = params.email.trim();
+        let tableName = User;
+        let passwordHash = await appUtils.bcryptPassword(params.password);
+        params.password = passwordHash;
 
-            /****************** For Hashing password **********************/
-            let passwordHash = await appUtils.bcryptPassword(params.password);
-            params.password = passwordHash;
-
-            /****************** Check for valid role (owner or tenant) **********************/
-            const validRoles = [2, 3]; // Replace with the actual role IDs for owner and tenant
-            if (!validRoles.includes(params.role_id)) {
-                throw new Error("Invalid role. Only owner and tenant can sign up.");
-            }
-
-            /****************** Check for existing email ****************************************/
-            let userEmailExist = await tableName.findOne({ where: { email: params.email } });
-            if (userEmailExist) {
-                throw new Error(msg.EMAIL_ID_EXISTS);
-            }
-
-            await tableName.create(params);
-            return { message: "New account created successfully!" };
-        } catch (err) {
-            console.log(err);
-            throw new Error(err.message);
+        // Check for valid role (owner or tenant)
+        const validRoles = [2, 3]; // Replace with actual role IDs for owner and tenant
+        if (!validRoles.includes(params.role_id)) {
+            throw new Error("Invalid role. Only owner and tenant can sign up.");
         }
+
+        // Check for existing email
+        let userEmailExist = await tableName.findOne({ where: { email: params.email } });
+        if (userEmailExist) {
+            throw new Error("Email ID already exists.");
+        }
+
+        // Create new user
+        const newUser = await tableName.create(params);
+
+        // Create entry in the appropriate table based on role_id
+        if (params.role_id === 2) { // Assuming role_id 2 is for Owner
+            await Owner.create({
+                user_id: newUser.id,
+                ...params, // Spread user params into owner params
+            });
+        } else if (params.role_id === 3) { // Assuming role_id 3 is for Tenant
+            await Tenant.create({
+                user_id: newUser.id,
+                ...params, // Spread user params into tenant params
+            });
+        }
+
+        return { message: "New account created successfully!" };
+    } catch (err) {
+        console.log(err);
+        throw new Error(err.message);
+    }
     }
 
-      public async addTenantByOwner(params: any) {
-        try {
-            // console.log("add tenant", params.user)
-            const propertyService = new PropertyService();
+public async findUser(params: any) {
+  try {
+    let whereStatement: any = {};
 
-            const reqData = params.body;
-            params.email = reqData.email.trim();
-            params.role_id = reqData.role_id
-            let tableName = User;
-            const tenantDetails = {
-                  "owner_id": reqData.owner_id,
-                    "email": reqData.email.trim(),
-                    "property_id":reqData.porperty_id
-            }
+    // Create an array of possible search conditions
+    const searchConditions = [];
 
-            // send the email to tenant to that he is added to a property. email will have propertyName or just Owner name.
-            /****************** Check for existing email ****************************************/
-            let userEmailExist = await tableName.findOne({ where: { email: params.email } });
-            if (userEmailExist) {
-                throw new Error(msg.EMAIL_ID_EXISTS);
-            }
-
-
-            await tableName.create(params);
-            await propertyService.updateProperty(reqData.property_id, tenantDetails)
-            return { message: "New account created successfully!" };
-        } catch (err) {
-            console.log(err);
-            throw new Error(err.message);
-        }
+    // Check and add search conditions for email
+    if (params.email) {
+      searchConditions.push({ email: params.email.trim() });
+    }
+    // Check and add search conditions for phone number
+    if (params.phone_number) {
+      searchConditions.push({ phone_number: params.phone_number.trim() });
     }
 
+    if (params.role_id) {
+      whereStatement.role_id = params.role_id;
+    } else {
+      throw new Error(msg.ROLE_ID_REQUIRED); // Define a corresponding message in your msg file.
+    }
 
+    // Combine search conditions with role_id
+    if (searchConditions.length > 0) {
+      whereStatement = {
+        ...whereStatement,
+        [Op.or]: searchConditions
+      };
+    }
+
+    let user = await User.findOne({
+      where: whereStatement,
+      attributes: ['id', 'name', 'email', 'phone_number', 'role_id', 'status',]
+    });
+
+    // if (!user) {
+    //   // User not found, create a new account
+    //   const newAccountParams = {
+    //     body: {
+    //       email: params.email,
+    //       role_id: params.role_id,
+    //       owner_id: params.owner_id, // Ensure owner_id is passed in params
+    //       property_id: params.property_id // Ensure property_id is passed in params
+    //     }
+    //   };
+
+    // //   await this.addTenantByOwner(newAccountParams);
+    //   return { message: "New account created successfully!" };
+    // }
+
+    return user;
+  } catch (error) {
+    throw new Error(error.message);
+  }
+}
+
+public async addTenantByOwner(params: any) {
+  try {
+    const propertyService = new PropertyService();
+
+    const reqData = params.body;
+    params.email = reqData.email.trim();
+    params.role_id = reqData.role_id;
+    let tableName = User;
+    const tenantDetails = {
+      owner_id: reqData.owner_id,
+      email: reqData.email.trim(),
+      property_id: reqData.property_id // Corrected typo here
+    };
+
+    /****************** Check for existing email ****************************************/
+    let userEmailExist = await tableName.findOne({ where: { email: params.email } });
+    if (userEmailExist) {
+      throw new Error(msg.EMAIL_ID_EXISTS);
+    }
+
+    await tableName.create(params);
+    await propertyService.updateProperty(reqData.property_id, tenantDetails);
+    return { message: "New account created successfully!" };
+  } catch (err) {
+    console.log(err);
+    throw new Error(err.message);
+  }
+}
 
     public async signIn(request: any) {
         try {
-            console.log(request)
             if (_.isEmpty(request.body.email.trim()) || _.isEmpty(request.body.password)) {
                 throw new Error(msg.REQUEST_VALIDATION_MESSAGE);
             }

@@ -1,5 +1,6 @@
 import { AccountDetails } from "./../models/accountDetailsModel";
 import { msg } from "../utils/message";
+const { Op } = require('sequelize');
 
 export class AccountDetailsService {
 
@@ -18,32 +19,54 @@ export class AccountDetailsService {
     }
   }
 
-async getAccountDetailsByUserId(userId) {
+public async getAccountDetailsByUserId(userId:number) {
   try {
-    console.log("userId--------", userId)
-    const accountDetails = await AccountDetails.findAll({
-      where: { user_id: userId }
+    // if (!Number.isInteger(userId) || userId <= 0) {
+    //   throw new Error('Invalid user ID');
+    // }
+    // Fetch only the latest account details
+    const accountDetails = await AccountDetails.findOne({
+      where: { user_id: userId },
+      order: [['updatedAt', 'DESC']],
+      // attributes: ['*'] // Adjust attributes as necessary
     });
-        console.log("userId-------nimmd- accountDetails", accountDetails)
+
+    if (!accountDetails) {
+      throw new Error('Account details not found');
+    }
 
     return accountDetails;
   } catch (error) {
+    console.error(`Error fetching account details for user ID ${userId}: ${error.message}`);
     throw new Error('Error fetching account details');
   }
 }
 
-  public async updateAccountDetailsByUserId(user_id, data) {
-    try {
-      const [updatedRowsCount, updatedRows] = await AccountDetails.update(data, {
+
+public async updateAccountDetailsByUserId(user_id, data) {
+  try {
+    // Try to update existing details
+    const [updatedRowsCount, updatedRows] = await AccountDetails.update(data, {
+      where: { user_id },
+      returning: true,
+    });
+
+    if (updatedRowsCount === 0) {
+      // If no rows were updated, try to create new details
+      const [accountDetails, created] = await AccountDetails.findOrCreate({
         where: { user_id },
-        returning: true,
+        defaults: data
       });
-      if (updatedRowsCount === 0) throw new Error('Account details not found');
+      return {message: "Details updated successfully",status:"active", accountDetails};
+    } else {
+      // If rows were updated, return the updated row
       return updatedRows[0];
-    } catch (error) {
-      throw new Error(error.message);
     }
+  } catch (error) {
+    throw new Error(error.message);
   }
+}
+
 
   public async deleteAccountDetailsByUserId(user_id) {
     try {

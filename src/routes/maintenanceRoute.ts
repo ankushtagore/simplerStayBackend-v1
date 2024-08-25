@@ -6,9 +6,9 @@ const maintenanceRoute = express.Router();
 const maintenanceController = new MaintenanceController();
 
 maintenanceRoute.post("/", auth.validateUserToken, maintenanceController.createMaintenance);
-maintenanceRoute.get("/maintenanceData", auth.validateUserToken, maintenanceController.getMaintenancebySenderId);
+maintenanceRoute.get("/:userType", auth.validateUserToken, maintenanceController.getMaintenancebySenderId);
 // {{localEnv}}maintenance/maintenanceData?propertyId=11&senderId=3&senderType=owner
-maintenanceRoute.get("/:id", auth.validateUserToken, maintenanceController.getMaintenance);
+maintenanceRoute.get("/details/:id", auth.validateUserToken, maintenanceController.getMaintenance);
 maintenanceRoute.put("/:id", auth.validateUserToken, maintenanceController.updateMaintenance);
 maintenanceRoute.get("/", auth.validateUserToken, maintenanceController.getAllMaintenances);
 maintenanceRoute.delete("/:id", auth.validateUserToken, maintenanceController.deleteMaintenance);

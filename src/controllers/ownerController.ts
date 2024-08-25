@@ -19,7 +19,6 @@ public async signIn (req, res) {
   public async addOwnerDetails(req, res) {
     try {
       const ownerData = req.body;
-      console.log('request----------', req.user.user_id)
       ownerData.user_id = req.user.user_id
       const owner = await ownerService.addOrUpdateOwnerDetails(ownerData);
       res.status(201).json(owner);
@@ -59,7 +58,7 @@ public async signIn (req, res) {
 
   public async updateOwner(req, res) {
     try {
-      const ownerId = req.params.id;
+      const ownerId = req.user.user_id;
       const ownerData = req.body;
       const owner = await ownerService.updateOwner(ownerId, ownerData);
       res.json(owner);

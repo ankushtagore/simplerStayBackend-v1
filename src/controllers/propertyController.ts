@@ -6,9 +6,9 @@ export class PropertyController {
 
   public async createProperty(req, res) {
     try {
-      req.body.owner_id = req.user.user_id
+      const userId = req.user.user_id
       const propertyData = req.body;
-      const property = await propertyService.createProperty(propertyData);
+      const property = await propertyService.createProperty(userId, propertyData);
       res.status(201).json(property);
     } catch (error) {
       res.status(500).json({ error: error.message });

@@ -8,7 +8,7 @@ const ownerController = new OwnerController();
 
 ownerRoute.post("/add-details", auth.validateUserToken, ownerController.addOwnerDetails);
 ownerRoute.get("/details", auth.validateUserToken, ownerController.getOwner);
-ownerRoute.put("/:id", auth.validateUserToken, ownerController.updateOwner);
+ownerRoute.put("/", auth.validateUserToken, ownerController.updateOwner);
 ownerRoute.get("/owners", auth.validateUserToken, ownerController.getAllOwners);
 ownerRoute.delete('/:id',auth.validateUserToken, ownerController.deleteOwner);
 ownerRoute.post("/signin", ownerController.signIn);

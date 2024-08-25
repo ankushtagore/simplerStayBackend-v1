@@ -1,8 +1,9 @@
 import { Property } from "../models/propertyModel";
 
 export class PropertyService {
-  public async createProperty(propertyData:any) {
+  public async createProperty(userId:number, propertyData:any) {
     try {
+      propertyData.user_id =userId
       const property = await Property.create(propertyData);
       return property;
     } catch (error) {
@@ -57,12 +58,12 @@ export class PropertyService {
     }
   }
 
-  public async getOwnerBySenderId(propertyId, ownerId, tenantId) {
+  public async getOwnerBySenderId(propertyId, ownerId:number, tenantId) {
     try {
       const whereCondition = {};
       const parameters = [
         { key: 'property_id', value: propertyId },
-        { key: 'owner_id', value: ownerId },
+        { key: 'user_id', value: ownerId }, // this is userid of owner
         { key: 'tenant_id', value: tenantId }
 
       ];
@@ -87,9 +88,9 @@ export class PropertyService {
     }
   }
 
-  public async getPropertiesByOwner(userId) {
+  public async getPropertiesByOwner(userId:number) {
     try {
-      const whereCondition = {owner_id: userId};
+      const whereCondition = {user_id: userId};
 
       const property = await Property.findAll({
         where: whereCondition

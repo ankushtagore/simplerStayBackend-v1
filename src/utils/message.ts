@@ -1,4 +1,5 @@
 export const msg = {
+  ROLE_ID_REQUIRED:"Role Id is required",
   BAD_REQUEST: "Getting error, due to bad request.",
   DUPLICATE_VALUE: 'You are trying to add duplicate value.',
   LOGOUT: "User logout Successfully.",
@@ -34,7 +35,7 @@ export const msg = {
   DELETED_ABOUT_US: "About us deleted",
   DELETED_SOBER_DAY_DELETED: "Sober Day Quote deleted",
   INVALID_EMAIL: "Email is invalid",
-  INVALID_EMAIL_USERNAME: "Email/User Name is wrong",
+  INVALID_EMAIL_USERNAME: "Email/Password is wrong",
   TEMP_PASSWORD: "Temp password added",
   NOT_ALLOWED: "Not authorized to view",
   SUB_ADMIN_ADDED: "Sub admin added",
