@@ -15,7 +15,7 @@ userRoute.post("/find-user",
     // joiSchemaValidation.validateBody(resendOtp), 
 userManagementController.findUser);
 // userRoute.post("/verifyEmail", joiSchemaValidation.validateBody(verifyEmail), userManagementController.verifyEmail);
-// userRoute.post("/verifyOtp", joiSchemaValidation.validateBody(verifyOtp), userManagementController.verifyOtp);
+userRoute.put("/change-password", auth.validateUserToken, userManagementController.changePassword);
 userRoute.post("/sign-in", 
     // joiSchemaValidation.validateBody(signIn), 
     userManagementController.signIn);

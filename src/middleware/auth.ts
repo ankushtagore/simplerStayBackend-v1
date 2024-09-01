@@ -56,7 +56,6 @@ export const validateUserToken = async (req:any, res:any, next:any) => {
         if (!req.headers.authorization) {
             throw new Error(msg.TOKEN_MISSING);
         }
-
         const token = req.headers.authorization.split(' ')[1]; // Extract the token after 'Bearer '
 
         if (!token) {

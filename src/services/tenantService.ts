@@ -208,17 +208,42 @@ export class TenantService {
     }
   }
 
-    public async getTenantById(userId: number) {
-    try {
-       const tenant = await Tenant.findOne({where: {id: userId}});
-      if (!tenant) {
-        throw new Error("Tenant not found");
+public async getTenantById(userId: number) {
+  try {
+    // Fetch tenant details
+    const tenantWithProperty = await Tenant.findOne({
+      where: { id: userId },
+    });
+
+    if (tenantWithProperty) {
+      // Extract the property_id from the tenant data
+      const { property_id } = tenantWithProperty;
+      
+      // Fetch property data with specific fields
+      const propertyData = await Property.findOne({
+        where: { id: property_id },
+        attributes: ['description', 'name', 'address_line_1', 'property_type', 'price'],
+      });
+
+      if (propertyData) {
+        // Add the property data to the tenant object
+        tenantWithProperty.setDataValue('propertyData', propertyData);
+
+        return tenantWithProperty;
+      } else {
+        // console.log('No property found with the provided property ID.');
+        return null;
       }
-      return tenant;
-    } catch (error) {
-      throw new Error("Failed to fetch tenant"), error.message;
+    } else {
+      // console.log('No tenant found with the provided user ID.');
+      return null;
     }
+
+  } catch (error) {
+    throw new Error(`Failed to fetch tenant: ${error.message}`);
   }
+}
+
 
 
   // Update a tenant
