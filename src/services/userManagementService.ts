@@ -332,36 +332,33 @@ public async addTenantByOwner(params: any) {
     }
 
 
-    public async changePassword(params: any, user: any) {
-        try {
-            let userExist = await User.findOne({ where: { id: user.uid } });
-            if (!userExist) {
-                throw new Error(msg.USERNOTFOUND);
-            }
-            let compare = params.newPassword === params.confirmPassword;
-
-            if (compare) {
-                let comparePassword = await appUtils.comparePassword(params.currentPassword, userExist.password);
-                if (comparePassword) {
-                    if (params.newPassword !== params.currentPassword) {
-                        let passwordhash = await appUtils.bcryptPassword(params.newPassword);
-                        let updateData = <any>{};
-                        updateData.password = passwordhash;
-                        return User.update(updateData, { where: { id: user.uid } });
-                    } else {
-                        throw new Error(msg.NOT_SAME_PASSWORD)
-                    }
-                } else {
-                    throw new Error(msg.CURRENT_PASSWORD_DOES_NOT_MATCH)
-                }
-            }
-            else {
-                throw new Error(msg.NOT_SAME_PASSWORD)
-            }
-        } catch (error) {
-            throw new Error(error)
+   public async changePassword(userId: number, params: any) {
+    try {
+        let userExist = await User.findOne({ where: { id: userId } });
+        if (!userExist) {
+            throw new Error('User not found');
         }
+        if (params.new_password !== params.confirm_password) {
+            throw new Error('Passwords do not match');
+        }
+        let comparePassword = await appUtils.comparePassword(params.current_password, userExist.password);
+        if (!comparePassword) {
+            throw new Error('Current password does not match');
+        }
+        if (params.new_password === params.current_password) {
+            throw new Error('New password cannot be the same as current password');
+        }
+
+        let passwordHash = await appUtils.bcryptPassword(params.new_password);
+        let updateData = { password: passwordHash };
+        await User.update(updateData, { where: { id: userId } });
+        return { message: 'Password updated successfully' };
+
+    } catch (error) {
+        throw new Error(error.message);
     }
+}
+
 
 
 }

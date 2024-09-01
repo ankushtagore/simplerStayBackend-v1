@@ -18,7 +18,9 @@ export class PropertyController {
   public async getProperty(req, res) {
     try {
       const propertyId = parseInt(req.params.id);
-      const property = await propertyService.getProperty(propertyId);
+      const userId = req.user.user_id;
+
+      const property = await propertyService.getProperty(propertyId, userId);
       res.json(property);
     } catch (error) {
       res.status(500).json({ error: error.message });

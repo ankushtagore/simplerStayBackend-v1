@@ -11,12 +11,15 @@ export class PropertyService {
     }
   }
 
-  public async getProperty(propertyId:any) {
+  public async getProperty(propertyId:any, userId:number) {
     try {
       const property = await Property.findByPk(propertyId);
       if (!property) {
         throw new Error('Property not found');
       }
+      // if (property.user_id !== userId) {
+      //     throw new Error("You don't have the access");
+      // }
       return property;
     } catch (error) {
       throw new Error('Failed to fetch property');
