@@ -40,9 +40,9 @@ public async getMaintenanceBySenderId(propertyId: number, senderType: any, recei
 
 
 
-    if (!maintenance || maintenance.length === 0) {
-      throw new Error("Maintenance not found");
-    }
+    // if (!maintenance || maintenance.length === 0) {
+    //   throw new Error("Maintenance not found");
+    // }
 
     const maintenanceCount = maintenance.length;
     return {

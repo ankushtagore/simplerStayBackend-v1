@@ -5,6 +5,7 @@ import * as appUtils from "./../utils/appUtils"
 import * as helperFunction from "../utils/helperFunction"
 const Sequelize = require('sequelize');
 import _ from 'lodash';
+import { sequelize } from "../connection";
 
 
 export class OwnerService {
@@ -114,29 +115,53 @@ public async getOwner(ownerId: any) {
         where: whereCondition
       });
 
-      if (!owner || owner.length === 0) {
-        throw new Error("Owner not found");
+      if (owner || owner.length < 0) {
+              return owner;
       }
+       throw new Error("Owner not found");
 
-      return owner;
+
     } catch (error) {
       throw new Error("Failed to fetch Owners");
     }
   }
 
 
-  public async updateOwner(ownerId, ownerData: any) {
-    try {
-      const owner = await Owner.findByPk(ownerId);
-      if (!owner) {
-        throw new Error('Owner not found');
-      }
-      await owner.update(ownerData);
-      return owner;
-    } catch (error) {
-      throw new Error('Failed to update owner');
+
+public async updateOwner(userId: number, ownerData: any) {
+  const transaction = await sequelize.transaction();
+
+  try {
+    // Find the owner by userId
+    const owner = await Owner.findOne({ where: { user_id: userId }, transaction });
+
+    if (!owner) {
+      throw new Error('Owner not found for the given user');
     }
+
+    // Update the owner data
+    await owner.update(ownerData, { transaction });
+
+    // Find the associated user record by owner ID (from the owner record found above)
+    const user = await User.findByPk(userId, { transaction });
+
+    if (user) {
+      // Update the user record if found
+      await user.update(ownerData, { transaction });
+    } else {
+      // Handle case where user is not found, if needed
+      throw new Error('Associated user not found');
+    }
+
+    // Commit the transaction if all operations are successful
+    await transaction.commit();
+    return { owner, user }; // Return both owner and user for further use if necessary
+  } catch (error) {
+    // Rollback the transaction if anything goes wrong
+    await transaction.rollback();
+    throw new Error(`Failed to update owner and user: ${error.message}`);
   }
+}
 
   public async deleteOwner(ownerId) {
     try {

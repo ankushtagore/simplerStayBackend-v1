@@ -136,49 +136,6 @@ export class UserManagementService {
         }
     }
 
-    public async signUp(params: any) {
-       try {
-        // Trim email and hash password
-        params.email = params.email.trim();
-        let tableName = User;
-        let passwordHash = await appUtils.bcryptPassword(params.password);
-        params.password = passwordHash;
-
-        // Check for valid role (owner or tenant)
-        const validRoles = [2, 3]; // Replace with actual role IDs for owner and tenant
-        if (!validRoles.includes(params.role_id)) {
-            throw new Error("Invalid role. Only owner and tenant can sign up.");
-        }
-
-        // Check for existing email
-        let userEmailExist = await tableName.findOne({ where: { email: params.email } });
-        if (userEmailExist) {
-            throw new Error("Email ID already exists.");
-        }
-
-        // Create new user
-        const newUser = await tableName.create(params);
-
-        // Create entry in the appropriate table based on role_id
-        if (params.role_id === 2) { // Assuming role_id 2 is for Owner
-            await Owner.create({
-                user_id: newUser.id,
-                ...params, // Spread user params into owner params
-            });
-        } else if (params.role_id === 3) { // Assuming role_id 3 is for Tenant
-            await Tenant.create({
-                user_id: newUser.id,
-                ...params, // Spread user params into tenant params
-            });
-        }
-
-        return { message: "New account created successfully!" };
-    } catch (err) {
-        console.log(err);
-        throw new Error(err.message);
-    }
-    }
-
 public async findUser(params: any) {
   try {
     let whereStatement: any = {};
@@ -264,6 +221,68 @@ public async addTenantByOwner(params: any) {
   }
 }
 
+ public async signUp(params: any) {
+  try {
+    // Trim email and hash password
+    params.email = params.email.trim();
+    let tableName = User;
+    const plainPassword = params.password;
+
+    let passwordHash = await appUtils.bcryptPassword(params.password);
+    params.password = passwordHash;
+
+    // Check for valid role (owner or tenant)
+    const validRoles = [2, 3]; // Replace with actual role IDs for owner and tenant
+    if (!validRoles.includes(params.role_id)) {
+      throw new Error("Invalid role. Only owner and tenant can sign up.");
+    }
+
+    // Check for existing email
+    let userEmailExist = await tableName.findOne({ where: { email: params.email } });
+    if (userEmailExist) {
+      throw new Error("Email ID already exists.");
+    }
+
+    // Create new user
+    const newUser = await tableName.create(params);
+
+    // Create entry in the appropriate table based on role_id
+    if (params.role_id === 2) { // Assuming role_id 2 is for Owner
+      await Owner.create({
+        user_id: newUser.id,
+        ...params, // Spread user params into owner params
+      });
+    } else if (params.role_id === 3) { // Assuming role_id 3 is for Tenant
+      await Tenant.create({
+        user_id: newUser.id,
+        ...params, // Spread user params into tenant params
+      });
+    }
+
+    // If signup successful, trigger login automatically
+    const loginParams = {
+      body: {
+        email: params.email,
+        password: plainPassword, // Use plain password, as it's already hashed
+      },
+    };
+
+    const signInResult = await this.signIn(loginParams);
+
+    return {
+      message: "New account created and logged in successfully!",
+      token: signInResult.token, // Return the login token
+      user: signInResult.UserData, // Optionally return user data
+    };
+
+  } catch (err) {
+    console.log(err);
+    throw new Error(err.message);
+  }
+}
+
+
+
     public async signIn(request: any) {
         try {
             if (_.isEmpty(request.body.email.trim()) || _.isEmpty(request.body.password)) {
@@ -276,7 +295,7 @@ public async addTenantByOwner(params: any) {
                     email: request.body.email.trim()
                 }
             ]
-            let attributes = ['id', 'name', 'email', 'phone_number', 'createdAt', 'updatedAt', 'password', 'role_id']
+            let attributes = ['id', 'name', 'email', 'phone_number', 'createdAt', 'updatedAt', 'password', 'role_id', 'image_url']
             let userExist = await User.findOne({
                 where: query,
                 attributes

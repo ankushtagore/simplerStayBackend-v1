@@ -1,5 +1,7 @@
 import accountDetailsRoute from "./accountDetailsRoute";
+import caseUpdateRoute from "./caseUpdateRoute";
 import invitesRoute from "./invitesRoute";
+import legalServicesRoute from "./legalServicesRoute";
 import maintenanceRoute from "./maintenanceRoute";
 import ownerRoute from "./ownerRoutes";
 import paymentRoute from "./paymentRoute";
@@ -19,6 +21,10 @@ module.exports = function (app) {
   app.use(`/accountDetails`, accountDetailsRoute);
   app.use(`/users`, userRoute);
   app.use(`/invites`, invitesRoute);
+  app.use(`/legal-services`, legalServicesRoute);
+  app.use(`/case-update`, caseUpdateRoute);
+
+
   // app.use(`/views`, tenantOwnerPropertyRoute);
 
 

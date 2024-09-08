@@ -50,10 +50,6 @@ public async getPaymentByOwnerId(userType: string | null, userId: number) {
       ],
     });
 
-    if (!payments || payments.length === 0) {
-      throw new Error("Payments not found");
-    }
-
     return payments;
   } catch (error: any) {
     console.log("Error in getPaymentByOwnerId:", error.message);

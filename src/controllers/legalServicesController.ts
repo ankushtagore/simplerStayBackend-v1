@@ -1,115 +1,72 @@
-const LegalServices = require('../path/to/your/LegalServices/model');
-const express = require('express')
-const router = express.Router();
+import { Request, Response } from "express";
+import { LegalServicesService } from "../services/legalServices";
 
+const legalServicesService = new LegalServicesService();
 
-
-// Get all legal services
-router.get('/', async (req, res) => {
-  try {
-    const legalServices = await LegalServices.findAll();
-    res.json(legalServices);
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch legal services' });
-  }
-});
-
-// Get a specific legal service by ID
-router.get('/:id', async (req, res) => {
-  const { id } = req.params;
-  try {
-    const legalService = await LegalServices.findByPk(id);
-    if (legalService) {
-      res.json(legalService);
-    } else {
-      res.status(404).json({ error: 'Legal service not found' });
+export class LegalServicesController {
+  public async createReport(req: Request, res: Response) {
+    try {
+      req.body.owner_user_id = req.user.user_id
+      const serviceData = req.body;
+      const legalService = await legalServicesService.createReport(serviceData);
+      res.status(201).json(legalService);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch legal service' });
   }
-});
 
-// Create a new legal service
-router.post('/', async (req, res) => {
-  const {
-    property_id,
-    owner_id,
-    tenant_id,
-    description,
-    service_cost,
-    invoice_date,
-    payment_status,
-    paid_date,
-  } = req.body;
-
-  try {
-    const legalService = await LegalServices.create({
-      property_id,
-      owner_id,
-      tenant_id,
-      description,
-      service_cost,
-      invoice_date,
-      payment_status,
-      paid_date,
-    });
-
-    res.status(201).json(legalService);
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to create legal service' });
-  }
-});
-
-// Update an existing legal service
-router.put('/:id', async (req, res) => {
-  const { id } = req.params;
-  const {
-    property_id,
-    owner_id,
-    tenant_id,
-    description,
-    service_cost,
-    invoice_date,
-    payment_status,
-    paid_date,
-  } = req.body;
-
-  try {
-    const legalService = await LegalServices.findByPk(id);
-    if (legalService) {
-      legalService.property_id = property_id;
-      legalService.owner_id = owner_id;
-      legalService.tenant_id = tenant_id;
-      legalService.description = description;
-      legalService.service_cost = service_cost;
-      legalService.invoice_date = invoice_date;
-      legalService.payment_status = payment_status;
-      legalService.paid_date = paid_date;
-
-      await legalService.save();
-      res.json(legalService);
-    } else {
-      res.status(404).json({ error: 'Legal service not found' });
+  public async getReportDetails(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const legalService = await legalServicesService.getReportDetails(parseInt(id, 10));
+      res.status(200).json(legalService);
+    } catch (error: any) {
+      res.status(404).json({ error: error.message });
     }
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to update legal service' });
   }
-});
 
-// Delete a legal service
-router.delete('/:id', async (req, res) => {
-  const { id } = req.params;
-  try {
-    const legalService = await LegalServices.findByPk(id);
-    if (legalService) {
-      await legalService.destroy();
-      res.json({ message: 'Legal service deleted successfully' });
-    } else {
-      res.status(404).json({ error: 'Legal service not found' });
+  public async getAllLegalServices(req: Request, res: Response) {
+    try {
+      const legalServices = await legalServicesService.getAllLegalServices();
+      res.status(200).json(legalServices);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to delete legal service' });
   }
-});
 
-module.exports = router;
+    public async getLegalServicesByOwner(req: Request, res: Response) {
+    try {
+            console.log("first", req.user)
+      const userId = req.user.user_id;
+      const legalServices = await legalServicesService.getLegalServicesByOwner(userId);
+                  console.log("firlegalServicesst", legalServices)
+
+      res.status(200).json(legalServices);
+    } catch (error: any) {
+            console.log("first", error)
+
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  public async updateReport(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const serviceData = req.body;
+      const legalService = await legalServicesService.updateReport(parseInt(id, 10), serviceData);
+      res.status(200).json(legalService);
+    } catch (error: any) {
+      res.status(404).json({ error: error.message });
+    }
+  }
+
+  public async deleteLegalService(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const response = await legalServicesService.deleteLegalService(parseInt(id, 10));
+      res.status(200).json(response);
+    } catch (error: any) {
+      res.status(404).json({ error: error.message });
+    }
+  }
+}
