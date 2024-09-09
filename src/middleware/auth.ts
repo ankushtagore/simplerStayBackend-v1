@@ -49,27 +49,42 @@ export const validateAdminToken = async (req, res, next) => {
     return res.status(response.status).send(response)
 }
 
-export const validateUserToken = async (req:any, res:any, next:any) => {
+export const validateUserToken = async (req: any, res: any, next: any) => {
     let response = { ...constants.defaultServerResponse };
 
     try {
+        // Check if Authorization header is present
         if (!req.headers.authorization) {
             throw new Error(msg.TOKEN_MISSING);
         }
-        const token = req.headers.authorization.split(' ')[1]; // Extract the token after 'Bearer '
+
+        // Extract token from the Authorization header
+        const token = req.headers.authorization.split(' ')[1];
 
         if (!token) {
             throw new Error(msg.TOKEN_MISSING);
         }
+
+        // Verify the token
         const decoded = jwt.verify(token, process.env.SECRET_KEY);
         req.user = { user_id: decoded.id };
+
+        // Check if user exists in the database
         const isUserExist = await User.findByPk(req.user.user_id);
+
         if (!isUserExist) {
             response.status = 401;
             response.message = "User has been deleted, please contact admin";
             return res.status(response.status).send(response);
         }
-        next();
+
+        // Add user_id and role_id to req.user object
+        req.user = {
+            user_id: isUserExist.id,
+            role_id: isUserExist.role_id // Assuming 'role_id' is a column in the User model
+        };
+
+        next(); // Move to the next middleware/controller
     } catch (error) {
         response.message = error.message;
         response.status = 401;

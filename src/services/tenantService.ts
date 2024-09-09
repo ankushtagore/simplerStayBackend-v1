@@ -78,7 +78,6 @@ export class TenantService {
   public async inviteTenant(params: any) {
     try {
       const { tenant_id, property_id, status } = params;
-      console.log("first", tenant_id, property_id, status )
       
       // Update the tenant status to inactive for the property
       await Tenant.update({ status }, { where: { id: tenant_id, property_id } });

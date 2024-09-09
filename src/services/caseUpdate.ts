@@ -25,10 +25,12 @@ export class CaseUpdateService {
 
   public async getCaseUpdateById(id: number) {
     try {
-      const caseUpdate = await CaseUpdate.findOne({
-        where: { id },
-        include: [LegalServices, User]
-      });
+     const caseUpdate = CaseUpdate.findAll({
+      where: {
+        case_id: id
+      }
+     })
+
       return caseUpdate;
     } catch (error: any) {
       throw new Error(error.message);

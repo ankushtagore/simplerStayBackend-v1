@@ -40,19 +40,6 @@ export const CaseUpdate:any = sequelize.define('case_update', {
       },
     },
   },
-  type: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    defaultValue: 'comment',
-    validate: {
-      customValidator: (value: string) => {
-        const enums = ['comment', 'document'];
-        if (!enums.includes(value)) {
-          throw new Error('not a valid option');
-        }
-      },
-    },
-  },
   comment: {
     type: DataTypes.TEXT,
     allowNull: true,
@@ -71,10 +58,6 @@ export const CaseUpdate:any = sequelize.define('case_update', {
       }
     }
   },
-  title: {
-    type: DataTypes.STRING,
-    allowNull: true,
-  },
   status: {
     type: DataTypes.STRING,
     allowNull: true,
@@ -88,16 +71,6 @@ export const CaseUpdate:any = sequelize.define('case_update', {
       },
     },
   },
-  created_at: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
-    allowNull: false,
-  },
-  updated_at: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
-    allowNull: false,
-  },
 }, {
   timestamps: true, // Automatically manage createdAt and updatedAt
   tableName: 'case_updates',
@@ -106,6 +79,18 @@ export const CaseUpdate:any = sequelize.define('case_update', {
     { fields: ['user_id'] },
   ]
 });
+
+CaseUpdate.findAll({
+  include: [{
+    model: LegalServices,
+    as: 'legal_service',  // use the alias you defined
+  }]
+}).then(caseUpdates => {
+  console.log(caseUpdates);
+}).catch(error => {
+  console.error('Error fetching case updates with legal services:', error);
+});
+
 
 // Sync model with database
 CaseUpdate.sync({ alter: true }).then(() => {

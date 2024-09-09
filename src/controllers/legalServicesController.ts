@@ -34,16 +34,13 @@ export class LegalServicesController {
     }
   }
 
-    public async getLegalServicesByOwner(req: Request, res: Response) {
+    public async getLegalServicesByOwner(req: any, res: any) {
     try {
-            console.log("first", req.user)
       const userId = req.user.user_id;
-      const legalServices = await legalServicesService.getLegalServicesByOwner(userId);
-                  console.log("firlegalServicesst", legalServices)
-
+      const roleId = req.user.role_id;
+      const legalServices = await legalServicesService.getLegalServicesByOwner(userId, roleId);
       res.status(200).json(legalServices);
     } catch (error: any) {
-            console.log("first", error)
 
       res.status(500).json({ error: error.message });
     }

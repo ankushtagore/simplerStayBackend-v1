@@ -1,4 +1,5 @@
 import { sequelize } from "../connection";
+import { CaseUpdate } from "./caseUpdateModel";
 import { Property } from "./propertyModel";
 import { User } from "./user";
 const { DataTypes } = require('sequelize');
@@ -98,9 +99,30 @@ export const LegalServices: any = sequelize.define('legal_services', {
     tableName: "legal_services"
   });
 
+LegalServices.hasMany(CaseUpdate, {
+  foreignKey: 'case_id', 
+  as: 'case_updates', 
+  onDelete: 'CASCADE'
+});
+CaseUpdate.belongsTo(LegalServices, {
+  foreignKey: 'case_id',
+  as: 'legal_service'
+});
+
+LegalServices.findAll({
+  include: [{
+    model: CaseUpdate,
+    as: 'case_updates',  // use the alias you defined
+  }]
+}).then(legalServices => {
+  console.log(legalServices);
+}).catch(error => {
+  console.error('Error fetching legal services with case updates:', error);
+});
+
 // Sync the model with the database
 LegalServices.sync({ alter: true }).then(() => {
   console.log('LegalServices table synced.');
-}).catch((error) => {
+}).catch((error: any) => {
   console.error('Error synchronizing LegalServices model:', error);
 });

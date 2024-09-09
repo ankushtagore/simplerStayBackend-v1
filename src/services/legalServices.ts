@@ -15,7 +15,7 @@ interface LegalServiceData {
 export class LegalServicesService {
   public async createReport(serviceData: LegalServiceData) {
     try {
-      serviceData.payment_status = serviceData.payment_status || 'unpaid';
+      // serviceData.payment_status = serviceData.payment_status || 'unpaid';
       const legalService = await LegalServices.create(serviceData);
       return legalService;
     } catch (error: any) {
@@ -57,10 +57,13 @@ export class LegalServicesService {
     }
   }
 
-   public async getLegalServicesByOwner(owner_user_id: number) {
+   public async getLegalServicesByOwner(userId: number, roleId:number) {
     try {
+      const currUserId = roleId ===2 ? {owner_user_id : userId} : {tenant_user_id: userId};
       const legalServices = await LegalServices.findAll({
-        where: { owner_user_id },
+        where: currUserId,
+        attributes: ['id','report_reason', 'sender_type', 'status', 'receiver_name'], // Specify the relevant fields
+
       });
       if (!legalServices || legalServices.length === 0) {
         throw new Error('No LegalServices found for the specified owner_user_id');
