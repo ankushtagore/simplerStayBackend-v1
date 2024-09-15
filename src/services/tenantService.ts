@@ -251,7 +251,7 @@ public async upsertTenant(userId: number, tenantData: any) {
     // Check if the tenant exists with the given user_id
     const existingTenant = await Tenant.findOne({ where: { user_id: userId } });
     const tenantDetails = tenantData;
-    tenantDetails.profile_image = tenantData.image_url[0]
+    tenantDetails.profile_image = tenantData.image_url
     delete tenantDetails.image_url
 
     // Fetch the user associated with the tenant
