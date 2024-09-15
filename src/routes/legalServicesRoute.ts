@@ -1,15 +1,13 @@
-import express from "express";
-const legalServiceRoute = express.Router();
-// import * as joiSchemaValidation from '../middleware/joiSchemaValidation';
-// import * as auth from "../middleware/auth";
-// import { AddictionManagementController } from "../controllers/legalServicesController";
-// import { addAddiction } from "../apiSchema/propertySchema";
+import { Router } from "express";
+import { LegalServicesController } from "../controllers/legalServicesController";
+import * as auth from "../middleware/auth";
 
-// const addictionManagementController = new AddictionManagementController();
+const legalServicesController = new LegalServicesController();
+const legalServicesRoute = Router();
 
+legalServicesRoute.get("/", auth.validateUserToken, legalServicesController.getLegalServicesByOwner);
+legalServicesRoute.post("/create", auth.validateUserToken, legalServicesController.createReport);
+legalServicesRoute.get("/:id", auth.validateUserToken, legalServicesController.getReportDetails);
+legalServicesRoute.put("/:id", auth.validateUserToken, legalServicesController.updateReport);
 
-
-legalServiceRoute.post("/", () => console.log("hello"));
-// addictionRoute.get("/list", addictionManagementController.listAddiction);
-
-// export default addictionRoute
+export default legalServicesRoute;

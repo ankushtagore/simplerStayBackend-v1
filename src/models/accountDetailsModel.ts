@@ -22,6 +22,10 @@ export const AccountDetails: any = sequelize.define('account_details', {
         type: DataTypes.STRING,
         allowNull: true,
     },
+    bank_name: {
+        type: DataTypes.STRING,
+        allowNull: true,
+    },
     account_number: {
         type: DataTypes.STRING,
         allowNull: true,

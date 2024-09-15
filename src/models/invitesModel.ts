@@ -42,7 +42,7 @@ export const Invites: any = sequelize.define('invites', {
   },
   check_in_date: {
     type: DataTypes.DATE,
-    allowNull: false,
+    allowNull: true,
   },
   status: {
     type: DataTypes.STRING,

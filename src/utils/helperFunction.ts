@@ -137,4 +137,12 @@ export const sendPushNotification = async (response) => {
     }
 };
 
-
+export function getRole (value:number) {
+  if (value === 2) {
+    return 'owner';
+  } else if (value === 3) {
+    return 'tenant';
+  } else {
+    return 'Invalid value'; // Optional: handle other cases
+  }
+}

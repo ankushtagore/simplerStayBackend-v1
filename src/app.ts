@@ -1,41 +1,36 @@
-import * as dotenv from "dotenv";  // import environment 
+import * as dotenv from "dotenv"; // import environment
 import express from "express";
 dotenv.config();
 const app = express();
 import bodyParser from "body-parser";
-import swaggerUi from "swagger-ui-express";   // import swagger package for documentation
+import swaggerUi from "swagger-ui-express"; // import swagger package for documentation
 import swaggerDocument from "./swagger.json";
-import cors from 'cors';
+import cors from "cors";
 import { AppLogger } from "./utils/app-logger";
 import { sequelize } from "./connection";
 const path = require("path");
 const fs = require("fs");
 
 const port: any = 8003;
-let apiHitCount = 0;  // Counter to track API hits
+let apiHitCount = 0; // Counter to track API hits
 
 const options: cors.CorsOptions = {
   allowedHeaders: [
-    'Origin',
-    'X-Requested-With',
-    'Content-Type',
-    'contenttype',
-    'Accept',
-    'X-Access-Token',
-    'Authorization',
-    'authorization'
+    "Origin",
+    "X-Requested-With",
+    "Content-Type",
+    "contenttype",
+    "Accept",
+    "X-Access-Token",
+    "Authorization",
+    "authorization",
   ],
   credentials: true,
-  methods: 'GET,HEAD,OPTIONS,PUT,PATCH,POST,DELETE',
+  methods: "GET,HEAD,OPTIONS,PUT,PATCH,POST,DELETE",
   origin: "*",
 };
 
 // Middleware to log and increment API hit count
-app.use((req, res, next) => {
-  apiHitCount++;
-  console.log(`Total API Hits: ${apiHitCount}`);
-  next();
-});
 
 // Use cors middleware
 app.use(cors(options));
@@ -46,26 +41,30 @@ AppLogger.configureLogger();
 /**
  * [req] :type of request
  * [res] :type of response
- * use for set header for language default as english 
+ * use for set header for language default as english
  */
 
 // Welcome route
-app.get('/', (req, res) => {
+app.get("/", (req, res) => {
   res.send("<center><p><b>Welcome to Rentara!</b></p></center>");
 });
 
 // Basic route for checking server status
-app.get('/api', (req, res) => {
+app.get("/api", (req, res) => {
   res.send("<center><p><b>Server is working properly!</b></p></center>");
 });
 
 // Setup swagger for documentation
-app.use(`${process.env.ROUTE_PREFIX}/api/swagger`, swaggerUi.serve, swaggerUi.setup(swaggerDocument, { swaggerOptions: { docExpansion: "none" } }));
+app.use(
+  `${process.env.ROUTE_PREFIX}/api/swagger`,
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, { swaggerOptions: { docExpansion: "none" } })
+);
 
 // Ensure uploads directory exists
-if (!fs.existsSync(path.join(__dirname, 'uploads'))) {
-  fs.mkdirSync(path.join(__dirname, 'uploads'));
-  fs.chmodSync(path.join(__dirname, 'uploads'), '0777');
+if (!fs.existsSync(path.join(__dirname, "uploads"))) {
+  fs.mkdirSync(path.join(__dirname, "uploads"));
+  fs.chmodSync(path.join(__dirname, "uploads"), "0777");
 }
 
 // Additional routes and APIs
@@ -74,16 +73,17 @@ require("./routes")(app);
 sequelize
   .sync({ force: false }) // Set `force` to `true` to drop tables before recreating them
   .then(() => {
-    console.log('Tables created successfully');
+    console.log("Tables created successfully");
   })
   .catch((error) => {
-    console.error('Error creating tables:', error);
+    console.error("Error creating tables:", error);
   });
 
 /* Initialize Listener */
-app.listen(port, async () => {
-  AppLogger.info('Listening on port: ', JSON.stringify({ port }));
-}).on('error', (e) => {
-  AppLogger.info('Listening on port: ', e.message);
-});
-
+app
+  .listen(port, async () => {
+    AppLogger.info("Listening on port: ", JSON.stringify({ port }));
+  })
+  .on("error", (e) => {
+    AppLogger.info("Listening on port: ", e.message);
+  });

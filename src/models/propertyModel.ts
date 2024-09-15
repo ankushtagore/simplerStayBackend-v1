@@ -3,6 +3,7 @@ import { sequelize } from "../connection";
 import { Owner } from "./ownerModel"
 import { Tenant } from "./tenantModel";
 import { User } from "./user";
+import { TermsAndConditions } from "./termAndConditions";
 // import { Tenant } from "./tenantModel";
 
 export const Property: any = sequelize.define('properties', {
@@ -136,6 +137,7 @@ Property.sync({ alter: true }).then(() => {
 }).catch((error) => {
   console.error('Error syncing property table:', error);
 });
+// Property.hasOne(TermsAndConditions, { foreignKey: 'property_id', as: 'termsAndConditions' });
 Property.belongsTo(User, { foreignKey: 'user_id', targetKey: 'id', as: 'user' });
 // Property.belongsTo(Owner, { foreignKey: 'owner_id', targetKey: 'id', as: 'owner' });
 // Property.hasMany(Tenant, { foreignKey: 'tenant_id', targetKey: 'id', as: 'tenant' });
