@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { CaseUpdateService } from "../services/caseUpdate";
+import { getRole } from "../utils/helperFunction";
 
 const caseUpdateService = new CaseUpdateService();
 
@@ -7,6 +8,7 @@ export class CaseUpdateController {
   public async createCaseUpdate(req: Request, res: Response) {
     try {
       req.body.user_id = req.user.user_id;
+      req.body.user_type = getRole(req.user.role_id)
       const data = req.body;
       const caseUpdate = await caseUpdateService.createCaseUpdate(data);
       res.status(201).json(caseUpdate);

@@ -3,21 +3,18 @@ import { TenantService } from "../services/tenantService";
 const tenantService = new TenantService();
 
 export class TenantController {
-
-  public async signIn (req, res) {
-    try {  
-      const result = await tenantService.signIn (req.body);
+  public async signIn(req, res) {
+    try {
+      const result = await tenantService.signIn(req.body);
       return res.status(200).json(result);
-      console.log('signin', res)
-
     } catch (err) {
       return res.status(500).json({ error: err.message });
     }
-  };
+  }
 
   public addTenantDetails = async (req: any, res: any) => {
     try {
-      req.body.user_id = req.user.user_id  
+      req.body.user_id = req.user.user_id;
       const tenant = await tenantService.addTenantDetails(req.body);
       res.status(201).json(tenant);
     } catch (error) {
@@ -25,7 +22,7 @@ export class TenantController {
     }
   };
 
-   public createTenantByOwner = async (req: any, res: any) => {
+  public createTenantByOwner = async (req: any, res: any) => {
     try {
       const tenant = await tenantService.OwnerSignUpTenant(req.body);
       res.status(201).json(tenant);
@@ -44,7 +41,7 @@ export class TenantController {
 
   public getTenantById = async (req: any, res: any) => {
     try {
-      const userId = req.params.id
+      const userId = req.params.id;
       const tenant = await tenantService.getTenantById(userId);
 
       res.status(200).json(tenant);
@@ -53,9 +50,9 @@ export class TenantController {
     }
   };
 
-   public getTenantByUserId = async (req: any, res: any) => {
+  public getTenantByUserId = async (req: any, res: any) => {
     try {
-      const userId = req.user.user_id
+      const userId = req.user.user_id;
       const tenant = await tenantService.getTenantByUserId(userId);
       res.status(200).json(tenant);
     } catch (error) {
@@ -65,7 +62,7 @@ export class TenantController {
 
   public updateTenant = async (req: any, res: any) => {
     try {
-      const userId = req.user.user_id
+      const userId = req.user.user_id;
       const tenant = await tenantService.upsertTenant(userId, req.body);
       res.status(200).json(tenant);
     } catch (error) {
@@ -82,9 +79,9 @@ export class TenantController {
     }
   };
 
-      public async getTenantBySenderId(req, res) {
+  public async getTenantBySenderId(req, res) {
     try {
-      const userId = req.user.user_id
+      const userId = req.user.user_id;
       const owners = await tenantService.getTenantBySenderId(userId);
       res.json(owners);
     } catch (error) {
@@ -94,8 +91,12 @@ export class TenantController {
 
   public async inviteTenantToProperty(req, res) {
     try {
-      const { tenant_id, property_id, status} = req.body
-    const result = await tenantService.inviteTenant({ tenant_id, property_id, status });
+      const { tenant_id, property_id, status } = req.body;
+      const result = await tenantService.inviteTenant({
+        tenant_id,
+        property_id,
+        status,
+      });
       res.json(result);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -106,20 +107,26 @@ export class TenantController {
     const tenantId = parseInt(req.user.user_id, 10);
     const propertyId = parseInt(req.params.propertyId, 10);
     const ownerId = parseInt(req.body.owner_user_id, 10);
-    const status = req.body.status
-    const checkInDate = req.body.check_in_date
+    const status = req.body.status;
+    const checkInDate = req.body.check_in_date;
     try {
-      const response = await tenantService.updateTenantProperty(tenantId, propertyId, ownerId, status, checkInDate);
+      const response = await tenantService.updateTenantProperty(
+        tenantId,
+        propertyId,
+        ownerId,
+        status,
+        checkInDate
+      );
       return res.status(200).json(response);
     } catch (error) {
       return res.status(500).json({ message: error.message });
     }
   }
 
-    public async getTenantDetails(req, res) {
+  public async getTenantDetails(req, res) {
     try {
       // here we will need tenant id
-      const userId = req.user.user_id
+      const userId = req.user.user_id;
       const owners = await tenantService.getTenantDetails(userId);
       res.json(owners);
     } catch (error) {
