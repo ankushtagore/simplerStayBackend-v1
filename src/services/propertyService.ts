@@ -1,9 +1,10 @@
 import { Property } from "../models/propertyModel";
+import { Tenant } from "../models/tenantModel";
 
 export class PropertyService {
-  public async createProperty(userId:number, propertyData:any) {
+  public async createProperty(userId: number, propertyData: any) {
     try {
-      propertyData.user_id =userId
+      propertyData.user_id = userId;
       const property = await Property.create(propertyData);
       return property;
     } catch (error) {
@@ -11,18 +12,18 @@ export class PropertyService {
     }
   }
 
-  public async getProperty(propertyId:any, userId:number) {
+  public async getProperty(propertyId: any, userId: number) {
     try {
       const property = await Property.findByPk(propertyId);
       if (!property) {
-        throw new Error('Property not found');
+        throw new Error("Property not found");
       }
       // if (property.user_id !== userId) {
       //     throw new Error("You don't have the access");
       // }
       return property;
     } catch (error) {
-      throw new Error('Failed to fetch property');
+      throw new Error("Failed to fetch property");
     }
   }
 
@@ -31,58 +32,57 @@ export class PropertyService {
       const property = await Property.findAll();
       return property;
     } catch (error) {
-      throw new Error('Failed to fetch properties');
+      throw new Error("Failed to fetch properties");
     }
   }
 
-  public async updateProperty(propertyId:any, propertyData:any) {
+  public async updateProperty(propertyId: any, propertyData: any) {
     try {
       const property = await Property.findByPk(propertyId);
       if (!property) {
-        throw new Error('Property not found');
+        throw new Error("Property not found");
       }
       await property.update(propertyData);
       return property;
     } catch (error) {
-      throw new Error('Failed to update property');
+      throw new Error("Failed to update property");
     }
   }
 
-  public async deleteProperty(propertyId) {
-    try {
-      const property = await Property.findByPk(propertyId);
-      if (!property) {
-        throw new Error('Property not found');
-      }
-      await property.destroy();
-      return { message: 'Property deleted successfully' };
-    } catch (error) {
-      throw new Error('Failed to delete property');
-    }
-  }
+  // public async deleteProperty(propertyId) {
+  //   try {
+  //     const property = await Property.findByPk(propertyId);
+  //     if (!property) {
+  //       throw new Error("Property not found");
+  //     }
+  //     await property.destroy();
+  //     return { message: "Property deleted successfully" };
+  //   } catch (error) {
+  //     throw new Error("Failed to delete property");
+  //   }
+  // }
 
-  public async getOwnerBySenderId(propertyId, ownerId:number, tenantId) {
+  public async getOwnerBySenderId(propertyId, ownerId: number, tenantId) {
     try {
       const whereCondition = {};
       const parameters = [
-        { key: 'property_id', value: propertyId },
-        { key: 'user_id', value: ownerId }, // this is userid of owner
-        { key: 'tenant_id', value: tenantId }
-
+        { key: "property_id", value: propertyId },
+        { key: "user_id", value: ownerId }, // this is userid of owner
+        { key: "tenant_id", value: tenantId },
       ];
 
-      parameters.forEach(param => {
+      parameters.forEach((param) => {
         if (param.value) {
           whereCondition[param.key] = param.value;
         }
       });
 
       const property = await Property.findAll({
-        where: whereCondition
+        where: whereCondition,
       });
 
       if (!property || property.length === 0) {
-        throw new Error("property not found");
+        return [];
       }
 
       return property;
@@ -91,12 +91,12 @@ export class PropertyService {
     }
   }
 
-  public async getPropertiesByOwner(userId:number) {
+  public async getPropertiesByOwner(userId: number) {
     try {
-      const whereCondition = {user_id: userId};
+      const whereCondition = { user_id: userId };
 
       const property = await Property.findAll({
-        where: whereCondition
+        where: whereCondition,
       });
 
       if (!property || property.length === 0) {
@@ -109,4 +109,49 @@ export class PropertyService {
     }
   }
 
+  public async deactivateProperty(propertyId: any) {
+    try {
+      const property = await Property.findByPk(propertyId, {
+        include: [
+          {
+            model: Tenant,
+            as: "tenants", // Assuming there's a relationship with the tenant model
+          },
+        ],
+      });
+      if (!property) {
+        throw new Error("Property not found");
+      }
+      if (property.tenants && property.tenants.length > 0) {
+        throw new Error("Property has tenants and cannot be deactivated");
+      }
+      await property.update({ status: "deactivated" }); // Assuming 'status' is used to track active/inactive
+      return property;
+    } catch (error) {
+      throw new Error("Failed to deactivate property");
+    }
+  }
+
+  public async deleteProperty(propertyId: any) {
+    try {
+      const property = await Property.findByPk(propertyId, {
+        include: [
+          {
+            model: Tenant,
+            as: "tenants", // Assuming there's a relationship with the tenant model
+          },
+        ],
+      });
+      if (!property) {
+        throw new Error("Property not found");
+      }
+      if (property.tenants && property.tenants.length > 0) {
+        throw new Error("Property has tenants and cannot be deleted");
+      }
+      await property.destroy();
+      return { message: "Property deleted successfully" };
+    } catch (error) {
+      throw new Error("Failed to delete property");
+    }
+  }
 }

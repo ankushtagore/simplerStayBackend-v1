@@ -6,7 +6,7 @@ const legalServicesService = new LegalServicesService();
 export class LegalServicesController {
   public async createReport(req: Request, res: Response) {
     try {
-      req.body.owner_user_id = req.user.user_id
+      req.body.owner_user_id = req.user.user_id;
       const serviceData = req.body;
       const legalService = await legalServicesService.createReport(serviceData);
       res.status(201).json(legalService);
@@ -18,7 +18,9 @@ export class LegalServicesController {
   public async getReportDetails(req: Request, res: Response) {
     try {
       const { id } = req.params;
-      const legalService = await legalServicesService.getReportDetails(parseInt(id, 10));
+      const legalService = await legalServicesService.getReportDetails(
+        parseInt(id, 10)
+      );
       res.status(200).json(legalService);
     } catch (error: any) {
       res.status(404).json({ error: error.message });
@@ -34,14 +36,16 @@ export class LegalServicesController {
     }
   }
 
-    public async getLegalServicesByOwner(req: any, res: any) {
+  public async getLegalServicesByOwner(req: any, res: any) {
     try {
       const userId = req.user.user_id;
       const roleId = req.user.role_id;
-      const legalServices = await legalServicesService.getLegalServicesByOwner(userId, roleId);
+      const legalServices = await legalServicesService.getLegalServicesByOwner(
+        userId,
+        roleId
+      );
       res.status(200).json(legalServices);
     } catch (error: any) {
-
       res.status(500).json({ error: error.message });
     }
   }
@@ -50,7 +54,10 @@ export class LegalServicesController {
     try {
       const { id } = req.params;
       const serviceData = req.body;
-      const legalService = await legalServicesService.updateReport(parseInt(id, 10), serviceData);
+      const legalService = await legalServicesService.updateReport(
+        parseInt(id, 10),
+        serviceData
+      );
       res.status(200).json(legalService);
     } catch (error: any) {
       res.status(404).json({ error: error.message });
@@ -60,7 +67,9 @@ export class LegalServicesController {
   public async deleteLegalService(req: Request, res: Response) {
     try {
       const { id } = req.params;
-      const response = await legalServicesService.deleteLegalService(parseInt(id, 10));
+      const response = await legalServicesService.deleteLegalService(
+        parseInt(id, 10)
+      );
       res.status(200).json(response);
     } catch (error: any) {
       res.status(404).json({ error: error.message });
