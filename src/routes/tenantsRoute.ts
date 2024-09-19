@@ -1,21 +1,79 @@
+// routes/tenantRoutes.js
+
 import express from "express";
 import * as auth from "../middleware/auth";
-import {TenantController} from "./../controllers/tenantController"
+import { TenantController } from "./../controllers/tenantController";
+
 const tenantRoute = express.Router();
 
 const tenantController = new TenantController();
-    tenantRoute.post("/inviteTenantToProperty",  auth.validateUserToken,tenantController.inviteTenantToProperty);
-    tenantRoute.post("/signin", auth.validateUserToken, tenantController.signIn);
-    tenantRoute.post("/tenants",  auth.validateUserToken,tenantController.updateTenant);
-    tenantRoute.post("/tenant-owner", auth.validateUserToken, tenantController.createTenantByOwner);
-    // tenantRoute.get("/tenants",auth.validateUserToken, tenantController.getAllTenants);
-    tenantRoute.get("/owners-tenants",auth.validateUserToken, tenantController.getTenantBySenderId);
-    tenantRoute.get("/details",auth.validateUserToken,  tenantController.getTenantByUserId);
-    tenantRoute.get("/:tenant-id",auth.validateUserToken,  tenantController.getTenantDetails);
-    tenantRoute.get("/:id",auth.validateUserToken,  tenantController.getTenantById); // new api to fetch entire data of a tenant
-    tenantRoute.put("/",auth.validateUserToken, tenantController.updateTenant);
-    // tenantRoute.delete("/tenants/:id",auth.validateUserToken, auth.validateAdminToken,  tenantController.deleteTenant);
-    tenantRoute.put('/property/:propertyId',auth.validateUserToken, tenantController.updateTenantProperty);
 
+// Existing routes
+tenantRoute.post(
+  "/inviteTenantToProperty",
+  auth.validateUserToken,
+  tenantController.inviteTenantToProperty
+);
+tenantRoute.post("/signin", auth.validateUserToken, tenantController.signIn);
+tenantRoute.post(
+  "/tenants",
+  auth.validateUserToken,
+  tenantController.updateTenant
+);
+tenantRoute.post(
+  "/tenant-owner",
+  auth.validateUserToken,
+  tenantController.createTenantByOwner
+);
+tenantRoute.get(
+  "/owners-tenants",
+  auth.validateUserToken,
+  tenantController.getTenantBySenderId
+);
+tenantRoute.get(
+  "/details",
+  auth.validateUserToken,
+  tenantController.getTenantByUserId
+);
+tenantRoute.get(
+  "/:tenant-id",
+  auth.validateUserToken,
+  tenantController.getTenantDetails
+);
+tenantRoute.get("/:id", auth.validateUserToken, tenantController.getTenantById);
+tenantRoute.put("/", auth.validateUserToken, tenantController.updateTenant);
+tenantRoute.put(
+  "/property/:propertyId",
+  auth.validateUserToken,
+  tenantController.updateTenantProperty
+);
+
+// New routes for termination requests
+// Tenant initiates termination request
+tenantRoute.post(
+  "/terminate",
+  auth.validateUserToken,
+  tenantController.tenantInitiatesTermination
+);
+
+// Tenant responds to termination request
+tenantRoute.post(
+  "/termination-request/respond",
+  auth.validateUserToken,
+  tenantController.tenantRespondsToTermination
+);
+
+tenantRoute.post(
+  "/owner/terminate",
+  auth.validateUserToken,
+  tenantController.ownerInitiatesTermination
+);
+
+// Owner responds to termination request
+tenantRoute.post(
+  "/termination-request/owner/respond",
+  auth.validateUserToken,
+  tenantController.ownerRespondsToTermination
+);
 
 export default tenantRoute;

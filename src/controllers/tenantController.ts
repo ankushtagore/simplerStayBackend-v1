@@ -102,7 +102,6 @@ export class TenantController {
       res.status(500).json({ error: error.message });
     }
   }
-
   public async updateTenantProperty(req, res) {
     const tenantId = parseInt(req.user.user_id, 10);
     const propertyId = parseInt(req.params.propertyId, 10);
@@ -131,6 +130,86 @@ export class TenantController {
       res.json(owners);
     } catch (error) {
       res.status(500).json({ error: error.message });
+    }
+  }
+
+  public async tenantInitiatesTermination(req, res) {
+    try {
+      const tenantUserId = req.user.user_id;
+      const result = await tenantService.tenantInitiatesTermination(
+        tenantUserId
+      );
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  }
+
+  // Tenant responds to termination request
+  public async tenantRespondsToTermination(req, res) {
+    try {
+      const tenantUserId = req.user.user_id;
+      const { terminationRequestId, action } = req.body;
+      const result = await tenantService.tenantRespondsToTermination(
+        tenantUserId,
+        terminationRequestId,
+        action
+      );
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  }
+
+  // controllers/tenantController.js
+
+  public async ownerInitiatesTermination(req, res) {
+    try {
+      const ownerUserId = req.user.user_id; // Owner's user ID from the token
+      const { tenantUserId, propertyId } = req.body; // Extract tenantUserId and propertyId from the request body
+
+      if (!tenantUserId || !propertyId) {
+        return res
+          .status(400)
+          .json({ error: "tenantUserId and propertyId are required." });
+      }
+
+      const result = await tenantService.ownerInitiatesTermination(
+        ownerUserId,
+        tenantUserId,
+        propertyId
+      );
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  }
+
+  public async ownerRespondsToTermination(req, res) {
+    try {
+      const ownerUserId = req.user.user_id; // Owner's user ID from the token
+      const { terminationRequestId, action } = req.body; // Extract terminationRequestId and action from the request body
+
+      if (!terminationRequestId || !action) {
+        return res
+          .status(400)
+          .json({ error: "terminationRequestId and action are required." });
+      }
+
+      if (!["approve", "reject"].includes(action)) {
+        return res
+          .status(400)
+          .json({ error: "Invalid action. Must be 'approve' or 'reject'." });
+      }
+
+      const result = await tenantService.ownerRespondsToTermination(
+        ownerUserId,
+        terminationRequestId,
+        action
+      );
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(error.statusCode || 500).json({ error: error.message });
     }
   }
 }

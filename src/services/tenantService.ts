@@ -1,12 +1,16 @@
+import { Op } from "sequelize";
 import { sequelize } from "../connection";
 import { Invites } from "../models/invitesModel";
 import { Payment } from "../models/paymentModal";
 import { Property } from "../models/propertyModel";
 import { Tenant } from "../models/tenantModel"; // Import the Tenant model
+import { TenantPropertyHistory } from "../models/tenantPropertyHistory";
 import { User } from "../models/user";
 import * as appUtils from "../utils/appUtils";
 import * as helperFunction from "../utils/helperFunction";
 import { msg } from "../utils/message";
+import moment from "moment";
+import { TerminationRequest } from "../models/terminationRequests";
 
 // Create a service for handling CRUD operations on the Tenant model
 export class TenantService {
@@ -305,14 +309,85 @@ export class TenantService {
 
   // Delete a tenant
   public async deleteTenant(id: number) {
+    const transaction = await sequelize.transaction(); // Start a transaction
     try {
-      const tenant = await Tenant.findByPk(id);
+      // Find the tenant by ID, including related data needed for history
+      const tenant = await Tenant.findByPk(id, {
+        include: [
+          {
+            model: Property,
+            attributes: ["id", "name", "address_line_1", "city"],
+          },
+        ],
+        transaction,
+      });
+
       if (!tenant) {
         throw new Error("Tenant not found");
       }
-      await tenant.destroy();
+
+      // Check if the tenant has an active tenancy
+      if (tenant.property_id) {
+        // Create a record in the Tenancy history table
+        await TenantPropertyHistory.create(
+          {
+            tenant_id: tenant.id,
+            property_id: tenant.property_id,
+            move_in_date: tenant.move_in_date, // Adjust field names as per your model
+            move_out_date: new Date(), // Current date as move-out date
+            monthly_rent: tenant.monthly_rent,
+            lease_term: tenant.lease_term,
+            // Add other relevant fields from the tenant
+          },
+          { transaction }
+        );
+      }
+
+      // Soft-delete the tenant by updating the status
+      await tenant.update(
+        {
+          status: 3, // Assuming status '3' means deleted
+          property_id: null, // Remove association with property
+          move_in_date: null,
+          move_out_date: null,
+          monthly_rent: null,
+          lease_term: null,
+          // Clear other tenancy-specific fields if they exist
+        },
+        { transaction }
+      );
+
+      // Handle associated invites by marking them as 'cancelled' or appropriate status
+      await Invites.update(
+        { status: "cancelled" },
+        {
+          where: { receiver_id: tenant.user_id },
+          transaction,
+        }
+      );
+
+      // Handle associated payments
+      // It's advisable to keep payment records intact for historical purposes
+      // Optionally, update the status of pending payments to 'cancelled'
+      await Payment.update(
+        { status: "cancelled" },
+        {
+          where: {
+            tenant_user_id: tenant.user_id,
+            status: { [Op.in]: ["pending", "initiated"] }, // Update only relevant statuses
+          },
+          transaction,
+        }
+      );
+
+      // Commit the transaction
+      await transaction.commit();
+
+      return { message: "Tenant deleted successfully" };
     } catch (error) {
-      throw new Error("Failed to delete tenant");
+      // Rollback the transaction in case of error
+      await transaction.rollback();
+      throw new Error("Failed to delete tenant: " + error.message);
     }
   }
 
@@ -413,6 +488,317 @@ export class TenantService {
     } catch (error) {
       console.error("Error fetching tenant details:", error.message);
       throw new Error(error.message);
+    }
+  }
+
+  public async tenantInitiatesTermination(tenantUserId: number) {
+    const transaction = await sequelize.transaction();
+    try {
+      // Find active tenancy for the tenant
+      const tenancy = await TenantPropertyHistory.findOne({
+        where: {
+          tenant_id: tenantUserId,
+          move_out_date: null, // Active tenancy
+        },
+        transaction,
+      });
+
+      if (!tenancy) {
+        throw new Error("No active tenancy found for this tenant.");
+      }
+
+      // Check if there's already a pending termination request
+      const existingRequest = await TerminationRequest.findOne({
+        where: {
+          tenancy_id: tenancy.id,
+          status: "pending",
+        },
+        transaction,
+      });
+
+      if (existingRequest) {
+        throw new Error("A termination request is already pending.");
+      }
+
+      // Create a new termination request
+      const terminationRequest = await TerminationRequest.create(
+        {
+          tenancy_id: tenancy.id,
+          initiated_by_user_id: tenantUserId,
+          initiated_by_role: "tenant",
+          status: "pending",
+          requested_at: moment().toDate(),
+        },
+        { transaction }
+      );
+
+      await transaction.commit();
+
+      // Notify the owner (implementation of notification is not shown)
+      // await NotificationService.notifyOwnerOfTerminationRequest(tenancy.property_id, terminationRequest);
+
+      return {
+        message: "Termination request initiated successfully.",
+        terminationRequest,
+      };
+    } catch (error) {
+      await transaction.rollback();
+      throw new Error(
+        "Failed to initiate termination request: " + error.message
+      );
+    }
+  }
+
+  // Tenant responds to owner's termination request
+  public async tenantRespondsToTermination(
+    tenantUserId: number,
+    terminationRequestId: number,
+    action: "approve" | "reject"
+  ) {
+    const transaction = await sequelize.transaction();
+    try {
+      // Fetch the termination request
+      const terminationRequest = await TerminationRequest.findByPk(
+        terminationRequestId,
+        { transaction }
+      );
+
+      if (!terminationRequest) {
+        throw new Error("Termination request not found.");
+      }
+
+      // Fetch the tenancy
+      const tenancy = await TenantPropertyHistory.findByPk(
+        terminationRequest.tenancy_id,
+        {
+          transaction,
+        }
+      );
+
+      if (!tenancy) {
+        throw new Error("Associated tenancy not found.");
+      }
+
+      if (tenancy.tenant_id !== tenantUserId) {
+        throw new Error(
+          "You do not have permission to respond to this termination request."
+        );
+      }
+
+      if (terminationRequest.status !== "pending") {
+        throw new Error("Termination request has already been responded to.");
+      }
+
+      // Update termination request status
+      terminationRequest.status =
+        action === "approve" ? "approved" : "rejected";
+      terminationRequest.responded_at = moment().toDate();
+      await terminationRequest.save({ transaction });
+
+      if (action === "approve") {
+        // Update tenancy to set move_out_date
+        tenancy.move_out_date = moment().toDate();
+        await tenancy.save({ transaction });
+
+        // Update Tenant model
+        await Tenant.update(
+          { property_id: null },
+          { where: { id: tenancy.tenant_id }, transaction }
+        );
+
+        // Update Property model
+        const property = await Property.findByPk(tenancy.property_id, {
+          transaction,
+        });
+        property.is_occupied = false;
+        await property.save({ transaction });
+
+        // Optionally, notify owner (implementation not shown)
+        // await NotificationService.notifyOwnerOfTerminationApproval(property.owner_user_id);
+      } else {
+        // Optionally, notify owner of rejection (implementation not shown)
+        // await NotificationService.notifyOwnerOfTerminationRejection(property.owner_user_id);
+      }
+
+      await transaction.commit();
+
+      return {
+        message: `Termination request has been ${terminationRequest.status}.`,
+      };
+    } catch (error) {
+      await transaction.rollback();
+      throw new Error(
+        "Failed to respond to termination request: " + error.message
+      );
+    }
+  }
+
+  // Owner approves or rejects termination request
+  public async ownerRespondsToTermination(
+    ownerUserId: number,
+    terminationRequestId: number,
+    action: "approve" | "reject"
+  ) {
+    const transaction = await sequelize.transaction();
+    try {
+      // Fetch the termination request
+      const terminationRequest = await TerminationRequest.findByPk(
+        terminationRequestId,
+        { transaction }
+      );
+
+      if (!terminationRequest) {
+        throw new Error("Termination request not found.");
+      }
+
+      // Fetch the tenancy
+      const tenancy = await TenantPropertyHistory.findByPk(
+        terminationRequest.tenancy_id,
+        {
+          transaction,
+        }
+      );
+
+      if (!tenancy) {
+        throw new Error("Associated tenancy not found.");
+      }
+
+      // Verify owner owns the property
+      const property = await Property.findOne({
+        where: {
+          id: tenancy.property_id,
+          owner_user_id: ownerUserId,
+        },
+        transaction,
+      });
+
+      if (!property) {
+        throw new Error(
+          "You do not have permission to respond to this termination request."
+        );
+      }
+
+      if (terminationRequest.status !== "pending") {
+        throw new Error("Termination request has already been responded to.");
+      }
+
+      // Update termination request status
+      terminationRequest.status =
+        action === "approve" ? "approved" : "rejected";
+      terminationRequest.responded_at = moment().toDate();
+      await terminationRequest.save({ transaction });
+
+      if (action === "approve") {
+        // Update tenancy to set move_out_date
+        tenancy.move_out_date = moment().toDate();
+        await tenancy.save({ transaction });
+
+        // Update Tenant model
+        await Tenant.update(
+          { property_id: null },
+          { where: { id: tenancy.tenant_id }, transaction }
+        );
+
+        // Update Property model
+        property.is_occupied = false;
+        await property.save({ transaction });
+
+        // Optionally, notify tenant (implementation not shown)
+        // await NotificationService.notifyTenantOfTerminationApproval(tenancy.tenant_id);
+      } else {
+        // Optionally, notify tenant of rejection (implementation not shown)
+        // await NotificationService.notifyTenantOfTerminationRejection(tenancy.tenant_id);
+      }
+
+      await transaction.commit();
+
+      return {
+        message: `Termination request has been ${terminationRequest.status}.`,
+      };
+    } catch (error) {
+      await transaction.rollback();
+      throw new Error(
+        "Failed to respond to termination request: " + error.message
+      );
+    }
+  }
+
+  // Owner initiates termination request
+  public async ownerInitiatesTermination(
+    ownerUserId: number,
+    tenantUserId: number,
+    propertyId: number
+  ) {
+    const transaction = await sequelize.transaction();
+    try {
+      // Verify ownership of property
+      const property = await Property.findOne({
+        where: {
+          id: propertyId,
+          owner_user_id: ownerUserId,
+        },
+        transaction,
+      });
+
+      if (!property) {
+        throw new Error("Property not found or you do not own this property.");
+      }
+
+      // Find active tenancy
+      const tenancy = await TenantPropertyHistory.findOne({
+        where: {
+          tenant_id: tenantUserId,
+          property_id: propertyId,
+          move_out_date: null,
+        },
+        transaction,
+      });
+
+      if (!tenancy) {
+        throw new Error(
+          "No active tenancy found for this tenant and property."
+        );
+      }
+
+      // Check if there's already a pending termination request
+      const existingRequest = await TerminationRequest.findOne({
+        where: {
+          tenancy_id: tenancy.id,
+          status: "pending",
+        },
+        transaction,
+      });
+
+      if (existingRequest) {
+        throw new Error("A termination request is already pending.");
+      }
+
+      // Create a new termination request
+      const terminationRequest = await TerminationRequest.create(
+        {
+          tenancy_id: tenancy.id,
+          initiated_by_user_id: ownerUserId,
+          initiated_by_role: "owner",
+          status: "pending",
+          requested_at: moment().toDate(),
+        },
+        { transaction }
+      );
+
+      await transaction.commit();
+
+      // Notify the tenant (implementation not shown)
+      // await NotificationService.notifyTenantOfTerminationRequest(tenantUserId, terminationRequest);
+
+      return {
+        message: "Termination request initiated successfully.",
+        terminationRequest,
+      };
+    } catch (error) {
+      await transaction.rollback();
+      throw new Error(
+        "Failed to initiate termination request: " + error.message
+      );
     }
   }
 }
