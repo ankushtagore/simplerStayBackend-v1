@@ -1,10 +1,7 @@
-// models/terminationRequestModel.js
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
-import { Tenant } from "./tenantModel";
-import { Property } from "./propertyModel";
 import { User } from "./user";
-import { TenantPropertyHistory } from "./tenantPropertyHistory";
+import { Property } from "./propertyModel";
 
 export const TerminationRequest: any = sequelize.define(
   "TerminationRequest",
@@ -15,21 +12,25 @@ export const TerminationRequest: any = sequelize.define(
       autoIncrement: true,
       allowNull: false,
     },
-    tenancy_id: {
+    property_id: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: false, // The property associated with the termination
       references: {
-        model: TenantPropertyHistory, // Make sure 'TenantPropertyHistory' model is defined and imported
+        model: Property,
         key: "id",
       },
     },
     initiated_by_user_id: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: false, // The user who is initiating the request (tenant or owner)
       references: {
         model: User,
         key: "id",
       },
+    },
+    initiated_to_user_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
     },
     initiated_by_role: {
       type: DataTypes.STRING,
@@ -66,8 +67,10 @@ TerminationRequest.belongsTo(User, {
   foreignKey: "initiated_by_user_id",
   as: "Initiator",
 });
-TerminationRequest.belongsTo(TenantPropertyHistory, {
-  foreignKey: "tenancy_id",
+
+TerminationRequest.belongsTo(Property, {
+  foreignKey: "property_id",
+  as: "Property",
 });
 
 // Sync the model

@@ -1,4 +1,5 @@
 import * as dotenv from "dotenv"; // import environment
+
 import express from "express";
 dotenv.config();
 const app = express();
@@ -31,6 +32,11 @@ const options: cors.CorsOptions = {
 };
 
 // Middleware to log and increment API hit count
+app.use((req, res, next) => {
+  apiHitCount++;
+  console.log(`Total API Hits: ${apiHitCount}`);
+  next();
+});
 
 // Use cors middleware
 app.use(cors(options));

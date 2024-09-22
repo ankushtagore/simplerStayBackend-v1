@@ -1,10 +1,9 @@
 // models/paymentModel.js
 import { DataTypes } from "sequelize";
 import { sequelize } from "../connection";
-import { Owner } from "./ownerModel";
-import { Tenant } from "./tenantModel";
-import { Property } from "./propertyModel";
 import { User } from "./user";
+import { Property } from "./propertyModel";
+import { Tenant } from "./tenantModel";
 
 export const Payment: any = sequelize.define(
   "Payment",
@@ -17,9 +16,13 @@ export const Payment: any = sequelize.define(
     amount: {
       type: DataTypes.DECIMAL,
       allowNull: false,
+      validate: {
+        isDecimal: true,
+        min: 0,
+      },
     },
     payment_date: {
-      type: DataTypes.DATE,
+      type: DataTypes.DATEONLY, // Changed from DATE to DATEONLY
       allowNull: true,
     },
     description: {
@@ -31,7 +34,7 @@ export const Payment: any = sequelize.define(
     status: {
       type: DataTypes.STRING,
       allowNull: true,
-      defaultValue: "pending", // or another default state as needed
+      defaultValue: "pending",
       validate: {
         isIn: [
           [
@@ -41,6 +44,7 @@ export const Payment: any = sequelize.define(
             "done",
             "not successful",
             "money returned",
+            "late",
             "checking",
             "problem reported",
           ],
@@ -50,7 +54,7 @@ export const Payment: any = sequelize.define(
     payment_mode: {
       type: DataTypes.STRING,
       allowNull: true,
-      defaultValue: "cash", // or another default state as needed
+      defaultValue: "cash",
       validate: {
         isIn: [["cash", "upi", "card"]],
       },
@@ -64,24 +68,6 @@ export const Payment: any = sequelize.define(
       },
       onDelete: "CASCADE",
     },
-    // tenant_id: {
-    //   type: DataTypes.INTEGER,
-    //   allowNull: true,
-    //   references: {
-    //     model: Tenant,
-    //     key: 'user_id'
-    //   },
-    //   onDelete: 'CASCADE'
-    // },
-    // owner_id: {
-    //   type: DataTypes.INTEGER,
-    //   allowNull: true,
-    //   references: {
-    //     model: Owner,
-    //     key: 'user_id'
-    //   },
-    //   onDelete: 'CASCADE'
-    // },
     owner_user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -100,6 +86,21 @@ export const Payment: any = sequelize.define(
       },
       onDelete: "CASCADE",
     },
+    grace_period_end: {
+      // **New Field Added**
+      type: DataTypes.DATEONLY,
+      allowNull: false,
+    },
+    tenant_id: {
+      // **New Field Added**
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: Tenant,
+        key: "id",
+      },
+      onDelete: "CASCADE",
+    },
     deleted_at: {
       type: DataTypes.DATE,
       allowNull: true,
@@ -107,20 +108,36 @@ export const Payment: any = sequelize.define(
   },
   {
     tableName: "payments",
+    timestamps: true, // Ensure timestamps are enabled
+    paranoid: true, // Enable soft deletes
+    indexes: [
+      // **Added Indexes for Performance**
+      {
+        unique: false,
+        fields: ["tenant_id", "payment_date"],
+      },
+      {
+        unique: false,
+        fields: ["owner_user_id"],
+      },
+      {
+        unique: false,
+        fields: ["tenant_user_id"],
+      },
+    ],
   }
 );
 
 // Define associations
-// Payment.belongsTo(Owner, { foreignKey: 'owner_id' });
 Payment.belongsTo(Property, { foreignKey: "property_id" });
-// Payment.belongsTo(Tenant, { foreignKey: 'tenant_id' });
 Payment.belongsTo(User, { as: "OwnerUser", foreignKey: "owner_user_id" });
-Payment.belongsTo(User, { as: "Tenant", foreignKey: "tenant_user_id" });
+Payment.belongsTo(User, { as: "TenantUser", foreignKey: "tenant_user_id" });
+Payment.belongsTo(Tenant, { foreignKey: "tenant_id", as: "Tenant" });
 
 // Sync model
 Payment.sync({ alter: true })
   .then(() => {
-    console.log("Payments table synced");
+    console.log("Payments table synced with modifications");
   })
   .catch((error) => {
     console.error("Error syncing Payments table:", error);

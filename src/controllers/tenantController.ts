@@ -133,18 +133,6 @@ export class TenantController {
     }
   }
 
-  public async tenantInitiatesTermination(req, res) {
-    try {
-      const tenantUserId = req.user.user_id;
-      const result = await tenantService.tenantInitiatesTermination(
-        tenantUserId
-      );
-      res.status(200).json(result);
-    } catch (error) {
-      res.status(error.statusCode || 500).json({ error: error.message });
-    }
-  }
-
   // Tenant responds to termination request
   public async tenantRespondsToTermination(req, res) {
     try {
@@ -163,22 +151,25 @@ export class TenantController {
 
   // controllers/tenantController.js
 
-  public async ownerInitiatesTermination(req, res) {
+  public async initiateTermination(req, res) {
     try {
-      const ownerUserId = req.user.user_id; // Owner's user ID from the token
+      const userId = req.user.user_id; // Owner's user ID from the token
+      const role = req.user.role_id === 2 ? "owner" : "tenant"; // Owner's user ID from the token
+
       const { tenantUserId, propertyId } = req.body; // Extract tenantUserId and propertyId from the request body
 
-      if (!tenantUserId || !propertyId) {
+      if (!propertyId) {
         return res
           .status(400)
           .json({ error: "tenantUserId and propertyId are required." });
       }
 
-      const result = await tenantService.ownerInitiatesTermination(
-        ownerUserId,
+      const result = await tenantService.initiateTermination({
+        userId,
+        propertyId,
+        role,
         tenantUserId,
-        propertyId
-      );
+      });
       res.status(200).json(result);
     } catch (error) {
       res.status(error.statusCode || 500).json({ error: error.message });
@@ -210,6 +201,42 @@ export class TenantController {
       res.status(200).json(result);
     } catch (error) {
       res.status(error.statusCode || 500).json({ error: error.message });
+    }
+  }
+
+  public async getTerminationRequestsForProperty(req: any, res: any) {
+    try {
+      const { propertyId } = req.params;
+      const requests = await tenantService.getTerminationRequestsForProperty(
+        parseInt(propertyId)
+      );
+      res.status(200).json(requests);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
+  // Get all termination requests for a specific tenant
+  public async getTerminationRequestsForTenant(req: any, res: any) {
+    try {
+      const userId = req.user.user_id;
+      const requests = await tenantService.getTerminationRequestsForTenant(
+        parseInt(userId)
+      );
+      res.status(200).json(requests);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+  public async getTerminationRequestsForOwner(req: any, res: any) {
+    try {
+      const userId = req.user.user_id;
+      const requests = await tenantService.getTerminationRequestsForOwner(
+        parseInt(userId)
+      );
+      res.status(200).json(requests);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
     }
   }
 }

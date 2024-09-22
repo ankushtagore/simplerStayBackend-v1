@@ -71,6 +71,16 @@ export const Property: any = sequelize.define(
         },
       },
     },
+    grace_period_days: {
+      // **New Field Added**
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 5, // Default grace period of 5 days
+      validate: {
+        isInt: true,
+        min: 0,
+      },
+    },
     area: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: true,
@@ -123,8 +133,18 @@ export const Property: any = sequelize.define(
     //   },
     // },
     status: {
-      type: DataTypes.STRING,
+      type: DataTypes.STRING, // Store values as plain strings
       allowNull: true,
+      defaultValue: "",
+      validate: {
+        customValidator: (value: string) => {
+          const enums = ["active", "deleted", "inactive"]; // These are your enum values
+          if (!enums.includes(value)) {
+            // Use Array.includes() to validate.
+            throw new Error("not a valid option");
+          }
+        },
+      },
     },
   },
   {

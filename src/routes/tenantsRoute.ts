@@ -9,6 +9,25 @@ const tenantRoute = express.Router();
 const tenantController = new TenantController();
 
 // Existing routes
+
+tenantRoute.get(
+  "/property/:propertyId/termination-requests",
+  auth.validateUserToken,
+  tenantController.getTerminationRequestsForProperty
+);
+
+// GET: Fetch all termination requests for a specific tenant
+tenantRoute.get(
+  "/termination-requests",
+  auth.validateUserToken,
+  tenantController.getTerminationRequestsForTenant
+);
+tenantRoute.get(
+  "/owner/termination-requests",
+  auth.validateUserToken,
+  tenantController.getTerminationRequestsForOwner
+);
+
 tenantRoute.post(
   "/inviteTenantToProperty",
   auth.validateUserToken,
@@ -53,20 +72,7 @@ tenantRoute.put(
 tenantRoute.post(
   "/terminate",
   auth.validateUserToken,
-  tenantController.tenantInitiatesTermination
-);
-
-// Tenant responds to termination request
-tenantRoute.post(
-  "/termination-request/respond",
-  auth.validateUserToken,
-  tenantController.tenantRespondsToTermination
-);
-
-tenantRoute.post(
-  "/owner/terminate",
-  auth.validateUserToken,
-  tenantController.ownerInitiatesTermination
+  tenantController.initiateTermination
 );
 
 // Owner responds to termination request
@@ -76,4 +82,10 @@ tenantRoute.post(
   tenantController.ownerRespondsToTermination
 );
 
+// Tenant responds to termination request
+tenantRoute.post(
+  "/termination-request/respond",
+  auth.validateUserToken,
+  tenantController.tenantRespondsToTermination
+);
 export default tenantRoute;

@@ -40,6 +40,20 @@ export const TenantPropertyHistory: any = sequelize.define(
       type: DataTypes.DECIMAL,
       allowNull: true,
     },
+    status: {
+      type: DataTypes.STRING, // Store values as plain strings
+      allowNull: true,
+      defaultValue: "",
+      validate: {
+        customValidator: (value: string) => {
+          const enums = ["pending", "approved", "canceled"]; // These are your enum values
+          if (!enums.includes(value)) {
+            // Use Array.includes() to validate.
+            throw new Error("not a valid option");
+          }
+        },
+      },
+    },
     // Additional fields...
   },
   {

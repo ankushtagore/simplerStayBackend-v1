@@ -111,27 +111,33 @@ export class PropertyService {
 
   public async deactivateProperty(propertyId: any) {
     try {
-      const property = await Property.findByPk(propertyId, {
-        include: [
-          {
-            model: Tenant,
-            as: "tenants", // Assuming there's a relationship with the tenant model
-          },
-        ],
+      // Fetch tenants associated with the property
+      const tenantOnProperty = await Tenant.findAll({
+        where: {
+          property_id: propertyId,
+        },
       });
+
+      // Check if there are any tenants associated with the property
+      if (tenantOnProperty.length > 0) {
+        throw new Error("Property has tenants and cannot be deactivated");
+      }
+
+      // Find the property by ID
+      const property = await Property.findByPk(propertyId);
+
       if (!property) {
         throw new Error("Property not found");
       }
-      if (property.tenants && property.tenants.length > 0) {
-        throw new Error("Property has tenants and cannot be deactivated");
-      }
-      await property.update({ status: "deactivated" }); // Assuming 'status' is used to track active/inactive
+
+      // Deactivate the property
+      await property.update({ status: "inactive" });
+
       return property;
     } catch (error) {
-      throw new Error("Failed to deactivate property");
+      throw new Error(`Failed to deactivate property: ${error.message}`);
     }
   }
-
   public async deleteProperty(propertyId: any) {
     try {
       const property = await Property.findByPk(propertyId, {

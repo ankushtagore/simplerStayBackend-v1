@@ -86,20 +86,20 @@ export const CaseUpdate: any = sequelize.define(
   }
 );
 
-CaseUpdate.findAll({
-  include: [
-    {
-      model: LegalServices,
-      as: "legal_service", // use the alias you defined
-    },
-  ],
-})
-  .then((caseUpdates) => {
-    // console.log(caseUpdates);
-  })
-  .catch((error) => {
-    console.error("Error fetching case updates with legal services:", error);
-  });
+// CaseUpdate.findAll({
+//   include: [
+//     {
+//       model: LegalServices,
+//       as: "legal_service", // use the alias you defined
+//     },
+//   ],
+// })
+//   .then((caseUpdates) => {
+//     // console.log(caseUpdates);
+//   })
+//   .catch((error) => {
+//     console.error("Error fetching case updates with legal services:", error);
+//   });
 
 // Sync model with database
 CaseUpdate.sync({ alter: true })
