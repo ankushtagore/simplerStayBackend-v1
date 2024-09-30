@@ -6,7 +6,7 @@ const paymentService = new PaymentService();
 export class PaymentController {
   public async createPayment(req: Request, res: Response) {
     try {
-      req.body.tenant_user_id = req.user.user_id
+      req.body.tenant_user_id = req.user.user_id;
       const paymentData = req.body;
       const payment = await paymentService.createPayment(paymentData);
       res.status(201).json(payment);
@@ -15,14 +15,35 @@ export class PaymentController {
     }
   }
 
-  public async getPaymentbySenderId(req,res) {
+  public async getPaymentbySenderId(req, res) {
     try {
-      const { userType } = req.params
+      // const { userType } = req.params;
+      const userType = req.user.role_id === 2 ? "owner" : "tenant";
       // Get payment by ID using the service
-      const payment = await paymentService.getPaymentByOwnerId(userType, req.user.user_id);
+      const payment = await paymentService.getPaymentByOwnerId(
+        userType,
+        req.user.user_id
+      );
       res.json(payment);
     } catch (error) {
-      res.status(500).json({ error: error.message});
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  public async getPaymentByTenantId(req, res) {
+    try {
+      // const { userType } = req.params;
+      console.log("first", req);
+
+      const userType = "tenant";
+      // Get payment by ID using the service
+      const payment = await paymentService.getPaymentByTenantId(
+        userType,
+        req.user.user_id
+      );
+      res.json(payment);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
     }
   }
 
@@ -36,16 +57,15 @@ export class PaymentController {
     }
   }
 
-  public async getPaymentsByPropertyId(req:Request, res:Response){
-   try {
+  public async getPaymentsByPropertyId(req: Request, res: Response) {
+    try {
       const propertyId = parseInt(req.params.id);
       const payment = await paymentService.getPaymentsByPropertyId(propertyId);
       res.json(payment);
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
-};
-
+  }
 
   public async getAllPayments(req: Request, res: Response) {
     try {
@@ -60,7 +80,10 @@ export class PaymentController {
     try {
       const paymentId = parseInt(req.params.id);
       const paymentData = req.body;
-      const payment = await paymentService.updatePayment(paymentId, paymentData);
+      const payment = await paymentService.updatePayment(
+        paymentId,
+        paymentData
+      );
       res.json(payment);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -71,7 +94,7 @@ export class PaymentController {
     try {
       const paymentId = parseInt(req.params.id);
       await paymentService.deletePayment(paymentId);
-      res.json({ message: 'Payment deleted successfully' });
+      res.json({ message: "Payment deleted successfully" });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

@@ -5,12 +5,12 @@ import { User } from "../models/user";
 interface CaseUpdateData {
   case_id: number;
   user_id: number;
-  user_type: 'tenant' | 'owner' | 'legal_team';
-  type: 'comment' | 'document';
+  user_type: "tenant" | "owner" | "legal_team";
+  type: "comment" | "document";
   comment?: string;
   images?: string[];
   title?: string;
-  status?: 'pending' | 'review' | 'resolved' | 'rejected';
+  status?: "pending" | "review" | "resolved" | "rejected";
 }
 
 export class CaseUpdateService {
@@ -25,11 +25,11 @@ export class CaseUpdateService {
 
   public async getCaseUpdateById(id: number) {
     try {
-     const caseUpdate = CaseUpdate.findAll({
-      where: {
-        case_id: id
-      }
-     })
+      const caseUpdate = CaseUpdate.findAll({
+        where: {
+          case_id: id,
+        },
+      });
 
       return caseUpdate;
     } catch (error: any) {
@@ -39,7 +39,10 @@ export class CaseUpdateService {
 
   public async updateCaseUpdate(id: number, data: Partial<CaseUpdateData>) {
     try {
-      const caseUpdate = await CaseUpdate.update(data, { where: { id }, returning: true });
+      const caseUpdate = await CaseUpdate.update(data, {
+        where: { id },
+        returning: true,
+      });
       return caseUpdate[1][0]; // returns the updated object
     } catch (error: any) {
       throw new Error(error.message);

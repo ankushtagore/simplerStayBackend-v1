@@ -66,6 +66,7 @@ export class InviteService {
           tenant_name: invite.invitee_name, // Assuming `invitee_name` needs to be a part of the Tenant entity
           phone_number: invite.phone_number,
           property_id: invite.property_id,
+          move_in_date: invite.check_in_date,
           status: "active",
         });
       } else if (invite.role === "owner") {
@@ -101,7 +102,7 @@ export class InviteService {
               "city",
               "state",
               "pincode",
-              "price",
+              "monthly_rent",
               "bedrooms",
               "furnished",
               "images",
@@ -115,7 +116,8 @@ export class InviteService {
         where: { owner_user_id: invites?.[0]?.sender_id },
       });
       if (invites.length === 0) {
-        return { message: "No pending invites", invites: [] };
+        // return { message: "No pending invites", invites: [] };
+        throw new Error("No pending invites");
       }
 
       // Return the invites along with the associated property data

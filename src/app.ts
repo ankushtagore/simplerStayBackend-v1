@@ -1,4 +1,5 @@
 import * as dotenv from "dotenv"; // import environment
+
 import express from "express";
 dotenv.config();
 const app = express();
@@ -8,6 +9,7 @@ import swaggerDocument from "./swagger.json";
 import cors from "cors";
 import { AppLogger } from "./utils/app-logger";
 import { sequelize } from "./connection";
+import { gracePeriodChecker, rentScheduler } from "./schedulers/dailyRent";
 const path = require("path");
 const fs = require("fs");
 
@@ -30,7 +32,15 @@ const options: cors.CorsOptions = {
   origin: "*",
 };
 
+rentScheduler.start();
+gracePeriodChecker.start();
+
 // Middleware to log and increment API hit count
+app.use((req, res, next) => {
+  apiHitCount++;
+  console.log(`Total API Hits: ${apiHitCount}`);
+  next();
+});
 
 // Use cors middleware
 app.use(cors(options));
