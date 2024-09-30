@@ -2,7 +2,7 @@ import { Tenant } from "../models/tenantModel";
 import { Owner } from "../models/ownerModel";
 import { Payment } from "../models/paymentModal";
 import { User } from "../models/user";
-import { PaymentStatus } from "../models/PaymentStatus";
+import { PaymentStatus } from "../models/paymentStatus";
 import { Property } from "../models/propertyModel";
 
 interface PaymentData {
