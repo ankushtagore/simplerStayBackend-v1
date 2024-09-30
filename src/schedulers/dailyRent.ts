@@ -6,7 +6,7 @@ import { Payment } from "../models/paymentModal";
 import { sequelize } from "../connection";
 import moment from "moment"; // Import moment for date handling
 import { Property } from "../models/propertyModel";
-import { PaymentStatus } from "../models/PaymentStatus";
+import { PaymentStatus } from "../models/paymentStatus";
 
 // Helper function to add days to a date using moment.js
 const addDays = (date, days) => {

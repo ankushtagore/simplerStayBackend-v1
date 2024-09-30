@@ -4,7 +4,6 @@ import { sequelize } from "../connection";
 import { User } from "./user";
 import { Property } from "./propertyModel";
 import { Tenant } from "./tenantModel";
-import { PaymentStatus } from "./PaymentStatus";
 
 export const Payment: any = sequelize.define(
   "Payment",
