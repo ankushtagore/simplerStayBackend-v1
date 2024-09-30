@@ -51,7 +51,7 @@ export const Tenant: any = sequelize.define(
       allowNull: true,
     },
     lease_term: {
-      type: DataTypes.INTEGER, // Changed from STRING to INTEGER
+      type: DataTypes.DECIMAL, // Changed from STRING to INTEGER
       allowNull: true,
       // validate: {
       //   isInt: true,
@@ -110,6 +110,7 @@ export const Tenant: any = sequelize.define(
 Tenant.belongsTo(User, { foreignKey: "user_id", as: "TenantUser" });
 Tenant.belongsTo(User, { foreignKey: "owner_user_id", as: "OwnerUser" });
 Tenant.belongsTo(Property, { foreignKey: "property_id" });
+
 // Tenant.hasMany(Payment, { foreignKey: 'tenant_id' });
 
 // Sync model

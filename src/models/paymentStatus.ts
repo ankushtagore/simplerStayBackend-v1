@@ -21,20 +21,28 @@ export const PaymentStatus: any = sequelize.define(
       onDelete: "CASCADE",
     },
     status: {
-      type: DataTypes.ENUM(
-        "pending",
-        "late",
-        "paid",
-        "initiated",
-        "received",
-        "done",
-        "not successful",
-        "money returned",
-        "checking",
-        "problem reported",
-        "overdue"
-      ),
+      type: DataTypes.STRING,
       allowNull: false,
+      validate: {
+        isIn: {
+          args: [
+            [
+              "pending",
+              "late",
+              "paid",
+              "initiated",
+              "received",
+              "done",
+              "not successful",
+              "money returned",
+              "checking",
+              "problem reported",
+              "overdue",
+            ],
+          ],
+          msg: "Invalid status value",
+        },
+      },
     },
     updated_at: {
       type: DataTypes.DATE,
