@@ -72,15 +72,15 @@ export const Payment: any = sequelize.define(
       },
       onDelete: "CASCADE",
     },
-    tenant_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
-        model: Tenant,
-        key: "id",
-      },
-      onDelete: "CASCADE",
-    },
+    // tenant_id: {
+    //   type: DataTypes.INTEGER,
+    //   allowNull: false,
+    //   references: {
+    //     model: Tenant,
+    //     key: "id",
+    //   },
+    //   onDelete: "CASCADE",
+    // },
     deleted_at: {
       type: DataTypes.DATE,
       allowNull: true,
@@ -91,10 +91,10 @@ export const Payment: any = sequelize.define(
     timestamps: true,
     paranoid: true, // Enable soft deletes
     indexes: [
-      {
-        unique: false,
-        fields: ["tenant_id", "payment_date"],
-      },
+      // {
+      //   unique: false,
+      //   fields: ["tenant_id", "payment_date"],
+      // },
       {
         unique: false,
         fields: ["owner_user_id"],
@@ -111,7 +111,7 @@ export const Payment: any = sequelize.define(
 Payment.belongsTo(Property, { foreignKey: "property_id" });
 Payment.belongsTo(User, { as: "OwnerUser", foreignKey: "owner_user_id" });
 Payment.belongsTo(User, { as: "TenantUser", foreignKey: "tenant_user_id" });
-Payment.belongsTo(Tenant, { foreignKey: "tenant_id", as: "Tenant" });
+// Payment.belongsTo(Tenant, { foreignKey: "tenant_id", as: "Tenant" });
 // Payment.hasMany(PaymentStatus, { foreignKey: "payment_id", as: "Statuses" });
 
 // Sync model
