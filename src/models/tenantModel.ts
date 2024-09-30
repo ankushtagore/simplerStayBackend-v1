@@ -35,7 +35,7 @@ export const Tenant: any = sequelize.define(
     },
     monthly_rent: {
       type: DataTypes.DECIMAL,
-      allowNull: false, // Changed to false as rent should always be set
+      allowNull: true, // Changed to false as rent should always be set
       validate: {
         isDecimal: true,
         min: 0, // Rent should be a positive value
@@ -53,10 +53,10 @@ export const Tenant: any = sequelize.define(
     lease_term: {
       type: DataTypes.INTEGER, // Changed from STRING to INTEGER
       allowNull: true,
-      validate: {
-        isInt: true,
-        min: 1, // Lease term should be at least 1 month
-      },
+      // validate: {
+      //   isInt: true,
+      //   min: 1, // Lease term should be at least 1 month
+      // },
     },
     profile_image: {
       type: DataTypes.STRING,

@@ -21,7 +21,7 @@ export class TenantService {
     //   //       <li>Name: ${propertyData.name}</li>
     //   //       <li>Address: ${propertyData.address_line_1}, ${propertyData.address_line_2}, ${propertyData.city}, ${propertyData.state}, ${propertyData.pincode}, ${propertyData.country}</li>
     //   //       <li>Description: ${propertyData.description}</li>
-    //   //       <li>Price: ${propertyData.price}</li>
+    //   //       <li>Price: ${propertyData.monthly_rent}</li>
     //   //       <li>Bedrooms: ${propertyData.bedrooms}</li>
     //   //       <li>Bathrooms: ${propertyData.bathrooms}</li>
     //   //       <li>Property Type: ${propertyData.property_type}</li>
@@ -167,7 +167,7 @@ export class TenantService {
           property.state
         }, ${property.pincode}</li>
             <li>Description: ${property.description}</li>
-            <li>Price: ${property.price}</li>
+            <li>Price: ${property.monthly_rent}</li>
             <li>Bedrooms: ${property.bedrooms}</li>
             <li>Bathrooms: ${property.bathrooms}</li>
             <li>Area: ${property.area}</li>
@@ -238,7 +238,7 @@ export class TenantService {
             "name",
             "address_line_1",
             "property_type",
-            "price",
+            "monthly_rent",
           ],
         });
 

@@ -102,7 +102,7 @@ export class InviteService {
               "city",
               "state",
               "pincode",
-              "price",
+              "monthly_rent",
               "bedrooms",
               "furnished",
               "images",

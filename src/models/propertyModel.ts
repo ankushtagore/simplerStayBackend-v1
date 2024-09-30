@@ -45,7 +45,7 @@ export const Property: any = sequelize.define(
     description: {
       type: DataTypes.TEXT,
     },
-    price: {
+    monthly_rent: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: true,
     },

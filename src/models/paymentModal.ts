@@ -4,6 +4,7 @@ import { sequelize } from "../connection";
 import { User } from "./user";
 import { Property } from "./propertyModel";
 import { Tenant } from "./tenantModel";
+import { PaymentStatus } from "./PaymentStatus";
 
 export const Payment: any = sequelize.define(
   "Payment",
@@ -22,34 +23,19 @@ export const Payment: any = sequelize.define(
       },
     },
     payment_date: {
-      type: DataTypes.DATEONLY, // Changed from DATE to DATEONLY
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
+    due_date: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
+    grace_period_end: {
+      type: DataTypes.DATEONLY,
       allowNull: true,
     },
     description: {
       type: DataTypes.TEXT,
-    },
-    image: {
-      type: DataTypes.STRING,
-    },
-    status: {
-      type: DataTypes.STRING,
-      allowNull: true,
-      defaultValue: "pending",
-      validate: {
-        isIn: [
-          [
-            "pending",
-            "initiated",
-            "received",
-            "done",
-            "not successful",
-            "money returned",
-            "late",
-            "checking",
-            "problem reported",
-          ],
-        ],
-      },
     },
     payment_mode: {
       type: DataTypes.STRING,
@@ -86,13 +72,7 @@ export const Payment: any = sequelize.define(
       },
       onDelete: "CASCADE",
     },
-    grace_period_end: {
-      // **New Field Added**
-      type: DataTypes.DATEONLY,
-      allowNull: false,
-    },
     tenant_id: {
-      // **New Field Added**
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
@@ -108,10 +88,9 @@ export const Payment: any = sequelize.define(
   },
   {
     tableName: "payments",
-    timestamps: true, // Ensure timestamps are enabled
+    timestamps: true,
     paranoid: true, // Enable soft deletes
     indexes: [
-      // **Added Indexes for Performance**
       {
         unique: false,
         fields: ["tenant_id", "payment_date"],
@@ -133,6 +112,7 @@ Payment.belongsTo(Property, { foreignKey: "property_id" });
 Payment.belongsTo(User, { as: "OwnerUser", foreignKey: "owner_user_id" });
 Payment.belongsTo(User, { as: "TenantUser", foreignKey: "tenant_user_id" });
 Payment.belongsTo(Tenant, { foreignKey: "tenant_id", as: "Tenant" });
+// Payment.hasMany(PaymentStatus, { foreignKey: "payment_id", as: "Statuses" });
 
 // Sync model
 Payment.sync({ alter: true })
