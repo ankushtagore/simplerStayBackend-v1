@@ -54,7 +54,13 @@ export class FinancialService {
         const latestStatus = latestStatusRecord
           ? latestStatusRecord.status
           : "unknown";
-        const amount = parseFloat(payment.amount.toString());
+        if (payment.amount_due === null || payment.amount_due === undefined) {
+          console.warn(
+            `Payment ID ${payment.id} has null or undefined amount_due.`
+          );
+          return; // Skip this payment in calculations
+        }
+        const amount = parseFloat(payment.amount_due.toString());
 
         if (["paid", "received", "done"].includes(latestStatus)) {
           totalAmountPaid += amount;

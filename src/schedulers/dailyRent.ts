@@ -163,7 +163,7 @@ const rentScheduler = cron.schedule(
 
             if (property?.monthly_rent) {
               newPayments.push({
-                amount: property.monthly_rent,
+                amount_due: property.monthly_rent,
                 payment_date: dueDateStr,
                 due_date: dueDateStr,
                 grace_period_end: gracePeriodEndStr,

@@ -36,7 +36,7 @@ export const PaymentTransactions: any = sequelize.define(
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false,
       references: {
-        model: "Payments", // Name of the table
+        model: Payment, // Name of the table
         key: "id",
       },
       onUpdate: "CASCADE",
@@ -46,7 +46,7 @@ export const PaymentTransactions: any = sequelize.define(
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false,
       references: {
-        model: "PaymentRequests", // Name of the table
+        model: PaymentRequest, // Name of the table
         key: "id",
       },
       onUpdate: "CASCADE",

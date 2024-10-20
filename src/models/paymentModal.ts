@@ -54,14 +54,14 @@ export const Payment: any = sequelize.define(
         min: 0,
       },
     },
-    amount: {
-      type: DataTypes.DECIMAL,
-      allowNull: termsRoute,
-      validate: {
-        isDecimal: true,
-        min: 0,
-      },
-    },
+    // amount: {
+    //   type: DataTypes.DECIMAL,
+    //   allowNull: termsRoute,
+    //   validate: {
+    //     isDecimal: true,
+    //     min: 0,
+    //   },
+    // },
     balance: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
@@ -70,6 +70,11 @@ export const Payment: any = sequelize.define(
         isDecimal: true,
         min: 0,
       },
+    },
+    credit: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: false,
+      defaultValue: 0.0,
     },
     property_id: {
       type: DataTypes.INTEGER,

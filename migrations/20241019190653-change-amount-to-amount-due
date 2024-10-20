@@ -1,0 +1,52 @@
+"use strict";
+
+module.exports = {
+  up: async (queryInterface, Sequelize) => {
+    /**
+     * Rename the `amount` column to `amount_due` in the `payments` table.
+     */
+    await queryInterface.renameColumn("payments", "amount", "amount_due");
+
+    /**
+     * If the `amount` column had specific constraints, indexes, or foreign key relationships,
+     * ensure to reapply or adjust them for the `amount_due` column as needed.
+     * For example, if there was a validation or an index:
+     */
+
+    // Example: Add a validation constraint (if not handled at the model level)
+    // Note: Sequelize doesn't support adding validations via migrations directly.
+    // Validations should be handled in the model definition.
+
+    // Example: Rename Indexes related to the `amount` column
+    // const [indexes] = await queryInterface.showIndex('payments');
+    // for (const index of indexes) {
+    //   if (index.fields.includes('amount')) {
+    //     await queryInterface.removeIndex('payments', index.name);
+    //     const newIndexName = index.name.replace('amount', 'amount_due');
+    //     await queryInterface.addIndex('payments', ['amount_due'], { name: newIndexName });
+    //   }
+    // }
+  },
+
+  down: async (queryInterface, Sequelize) => {
+    /**
+     * Rename the `amount_due` column back to `amount` in the `payments` table.
+     */
+    await queryInterface.renameColumn("payments", "amount_due", "amount");
+
+    /**
+     * Revert any additional changes made in the `up` method.
+     * For example, rename indexes back to their original names.
+     */
+
+    // Example: Rename Indexes related to the `amount_due` column back to `amount`
+    // const [indexes] = await queryInterface.showIndex('payments');
+    // for (const index of indexes) {
+    //   if (index.fields.includes('amount_due')) {
+    //     await queryInterface.removeIndex('payments', index.name);
+    //     const originalIndexName = index.name.replace('amount_due', 'amount');
+    //     await queryInterface.addIndex('payments', ['amount'], { name: originalIndexName });
+    //   }
+    // }
+  },
+};

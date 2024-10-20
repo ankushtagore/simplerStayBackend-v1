@@ -74,12 +74,15 @@ export const Tenant: any = sequelize.define(
     user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      unique: true, // Add unique constraint
       references: {
-        model: User,
+        model: User, // Ensure table name is lowercase
         key: "id",
       },
-      unique: true, // Add unique constraint here
+      onDelete: "CASCADE",
+      onUpdate: "CASCADE",
     },
+
     property_id: {
       type: DataTypes.INTEGER,
       allowNull: true,
