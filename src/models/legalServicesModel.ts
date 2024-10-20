@@ -1,3 +1,4 @@
+// models/legalServicesModel.js
 import { sequelize } from "../connection";
 import { CaseUpdate } from "./caseUpdateModel";
 import { Property } from "./propertyModel";
@@ -49,7 +50,7 @@ export const LegalServices: any = sequelize.define(
       type: DataTypes.STRING,
       allowNull: true,
       validate: {
-        customValidator: (value: string) => {
+        customValidator: (value) => {
           const enums = ["tenant", "owner"];
           if (!enums.includes(value)) {
             throw new Error("not a valid option");
@@ -74,7 +75,7 @@ export const LegalServices: any = sequelize.define(
       allowNull: true,
       defaultValue: "pending",
       validate: {
-        customValidator: (value: string) => {
+        customValidator: (value) => {
           const enums = ["pending", "review", "resolved", "rejected"];
           if (!enums.includes(value)) {
             throw new Error("not a valid option");
@@ -108,6 +109,9 @@ export const LegalServices: any = sequelize.define(
   }
 );
 
+// Associations
+
+// LegalServices has many CaseUpdates
 LegalServices.hasMany(CaseUpdate, {
   foreignKey: "case_id",
   as: "case_updates",
@@ -118,26 +122,31 @@ CaseUpdate.belongsTo(LegalServices, {
   as: "legal_service",
 });
 
-LegalServices.findAll({
-  include: [
-    {
-      model: CaseUpdate,
-      as: "case_updates", // use the alias you defined
-    },
-  ],
-})
-  .then((legalServices) => {
-    // console.log(legalServices);
-  })
-  .catch((error) => {
-    console.error("Error fetching legal services with case updates:", error);
-  });
+// LegalServices belongs to User as Owner
+LegalServices.belongsTo(User, {
+  foreignKey: "owner_user_id",
+  as: "Owner",
+});
+User.hasMany(LegalServices, {
+  foreignKey: "owner_user_id",
+  as: "OwnedLegalServices",
+});
+
+// LegalServices belongs to User as Tenant
+LegalServices.belongsTo(User, {
+  foreignKey: "tenant_user_id",
+  as: "Tenant",
+});
+User.hasMany(LegalServices, {
+  foreignKey: "tenant_user_id",
+  as: "TenantLegalServices",
+});
 
 // Sync the model with the database
 LegalServices.sync({ alter: true })
   .then(() => {
     console.log("LegalServices table synced.");
   })
-  .catch((error: any) => {
+  .catch((error) => {
     console.error("Error synchronizing LegalServices model:", error);
   });

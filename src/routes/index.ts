@@ -1,5 +1,6 @@
 import accountDetailsRoute from "./accountDetailsRoute";
 import caseUpdateRoute from "./caseUpdateRoute";
+import financialSummaryRoute from "./financialSummaryRoute";
 import invitesRoute from "./invitesRoute";
 import legalServicesRoute from "./legalServicesRoute";
 import maintenanceRoute from "./maintenanceRoute";
@@ -10,7 +11,6 @@ import tenantRoute from "./tenantsRoute";
 import termsRoute from "./termAndConditionRoute";
 import userRoute from "./userRoute";
 // import tenantOwnerPropertyRoute from "./viewsRoute";
-
 
 // const ROUTE_PREFIX = process.env.ROUTE_PREFIX;
 module.exports = function (app) {
@@ -25,10 +25,7 @@ module.exports = function (app) {
   app.use(`/legal-services`, legalServicesRoute);
   app.use(`/case-update`, caseUpdateRoute);
   app.use(`/terms`, termsRoute);
+  app.use(`/financial-summary`, financialSummaryRoute);
 
   // app.use(`/views`, tenantOwnerPropertyRoute);
-
-
-  
-
 };

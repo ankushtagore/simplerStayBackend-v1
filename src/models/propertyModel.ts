@@ -63,10 +63,10 @@ export const Property: any = sequelize.define(
       defaultValue: "",
       validate: {
         customValidator: (value: string) => {
-          const enums = ["house", "flat", "shops", "others", "warehouse"]; // These are your enum values
+          const enums = ["house", "flat", "shop", "others"]; // These are your enum values
           if (!enums.includes(value)) {
             // Use Array.includes() to validate.
-            throw new Error("not a valid option");
+            throw new Error("not a valid property_type option");
           }
         },
       },
@@ -94,7 +94,7 @@ export const Property: any = sequelize.define(
           const enums = ["furnished", "semi_furnished", "unfurnished"]; // These are your enum values
           if (!enums.includes(value)) {
             // Use Array.includes() to validate.
-            throw new Error("not a valid option");
+            throw new Error("not a valid furnish option");
           }
         },
       },
@@ -141,7 +141,7 @@ export const Property: any = sequelize.define(
           const enums = ["active", "deleted", "inactive"]; // These are your enum values
           if (!enums.includes(value)) {
             // Use Array.includes() to validate.
-            throw new Error("not a valid option");
+            throw new Error("not a valid status option");
           }
         },
       },
