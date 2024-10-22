@@ -28,6 +28,8 @@ interface PaymentData {
     | "money returned"
     | "checking"
     | "problem reported"
+    | "credit"
+    | "partial"
     | "initiated";
   payment_mode?: string; // Changed to string to match earlier validation
   property_id?: number;
@@ -71,15 +73,18 @@ export class PaymentService {
    * Create a new payment and set initial status to "initiated".
    * @param paymentData - Data for the new payment
    * @returns The created payment
-   */ public async getPaymentRequest(ownerUserId: number) {
+   */ public async getPaymentRequest(
+    ownerUserId: number,
+    tenantUserId: number
+  ) {
     try {
       const payment = await PaymentRequest.findAll({
-        where: { owner_user_id: ownerUserId },
+        where: { owner_user_id: ownerUserId, tenant_user_id: tenantUserId },
       });
 
-      if (!payment) {
-        throw new Error("Payment Request not found");
-      }
+      // if (!payment) {
+      //   throw new Error("Payment Request not found");
+      // }
       return payment;
     } catch (error: any) {
       throw new Error("Failed to fetch payment request");
@@ -289,92 +294,79 @@ export class PaymentService {
         throw new Error("Payment request not found or already processed.");
       }
 
-      // Step 2: Fetch existing Payment with balance > 0
-      let payment = await Payment.findOne({
+      // Step 2: Fetch all pending Payments, ordered by due_date
+      const payments = await Payment.findAll({
         where: {
           tenant_user_id: paymentRequest.tenant_user_id,
           property_id: paymentRequest.property_id,
-          balance: { [Op.gt]: 0 },
         },
+        include: [
+          {
+            model: PaymentStatus,
+            as: "Statuses",
+            where: { status: "pending" },
+            required: true,
+            separate: true,
+            limit: 1,
+            order: [["updated_at", "DESC"]],
+          },
+        ],
         order: [["due_date", "ASC"]], // Oldest due date first
         transaction,
+        // lock: transaction.LOCK.UPDATE,
       });
 
-      const paymentAmount = parseFloat(paymentRequest.requested_amount);
+      // Handle case where no pending payments are found
+      if (!payments || payments.length === 0) {
+        throw new Error(
+          "No pending payments found for this tenant and property."
+        );
+      }
 
-      if (payment) {
-        // Existing pending payment found
-        const newTotalPaid = parseFloat(payment.total_paid) + paymentAmount;
-        const newBalance = payment.balance - paymentAmount;
+      let paymentAmount = parseFloat(paymentRequest.requested_amount);
+      if (isNaN(paymentAmount) || paymentAmount <= 0) {
+        throw new Error("Invalid payment amount.");
+      }
 
-        if (newBalance < 0) {
-          // Payment exceeds the current balance; calculate the excess as credit
-          const excessAmount = Math.abs(newBalance);
-
-          // Update Payment
-          payment.total_paid = newTotalPaid.toFixed(2);
-          payment.balance = "0.00"; // Balance is fully paid
-          payment.credit = (parseFloat(payment.credit) + excessAmount).toFixed(
-            2
-          ); // Add excess to credit
-          payment.status = "paid";
-          await payment.save({ transaction });
-
-          // Log Status Change
-          await PaymentStatus.create(
-            {
-              payment_id: payment.id,
-              status: "paid",
-              updated_at: moment().toDate(),
-            },
-            { transaction }
-          );
-
-          // Log the excess as a separate credit transaction (Optional)
-          await PaymentStatus.create(
-            {
-              payment_id: payment.id,
-              status: "credit",
-              updated_at: moment().toDate(),
-            },
-            { transaction }
-          );
-
-          // Update FinancialSummary with the payment and credit
-          await financialService.updateFinancialSummary(
-            payment.tenant_user_id,
-            payment.property_id,
-            payment.owner_user_id,
-            transaction
-          );
-        } else {
-          // Payment does not exceed the balance; regular partial or full payment
-          payment.total_paid = newTotalPaid.toFixed(2);
-          payment.balance = newBalance.toFixed(2);
-          payment.status = newBalance === 0 ? "paid" : "partial";
-          await payment.save({ transaction });
-
-          // Create PaymentStatus entry
-          await PaymentStatus.create(
-            {
-              payment_id: payment.id,
-              status: payment.status,
-              updated_at: moment().toDate(),
-            },
-            { transaction }
-          );
-
-          // Update FinancialSummary
-          await financialService.updateFinancialSummary(
-            payment.tenant_user_id,
-            payment.property_id,
-            payment.owner_user_id,
-            transaction
-          );
+      // Apply paymentAmount to each pending payment
+      for (const payment of payments) {
+        if (paymentAmount <= 0) {
+          break; // No more payment amount to apply
         }
-      } else {
-        // No pending payments; treat as advance payment
-        // Check if there's existing credit to apply
+
+        const amountDue = parseFloat(payment.amount_due);
+        const currentTotalPaid = parseFloat(payment.total_paid);
+        const paymentBalance = amountDue - currentTotalPaid;
+
+        if (paymentAmount >= paymentBalance) {
+          // Payment amount covers this payment fully
+          payment.total_paid = amountDue.toFixed(2);
+          payment.balance = "0.00";
+          payment.status = "paid";
+          paymentAmount -= paymentBalance;
+        } else {
+          // Payment amount partially covers this payment and update status in table
+          payment.total_paid = (currentTotalPaid + paymentAmount).toFixed(2);
+          payment.balance = (paymentBalance - paymentAmount).toFixed(2);
+          payment.status = "partial";
+          paymentAmount = 0;
+        }
+
+        await payment.save({ transaction });
+
+        await PaymentStatus.create(
+          {
+            payment_id: payment.id,
+            status: payment.status,
+            updated_at: moment().toDate(),
+          },
+          { transaction }
+        );
+      }
+
+      // If there's any payment amount left, add it as credit
+      if (paymentAmount > 0) {
+        // Update existing credit or create a new one
         const existingCreditPayment = await Payment.findOne({
           where: {
             tenant_user_id: paymentRequest.tenant_user_id,
@@ -382,130 +374,50 @@ export class PaymentService {
             credit: { [Op.gt]: 0 },
           },
           transaction,
+          lock: transaction.LOCK.UPDATE,
         });
 
         if (existingCreditPayment) {
-          // Apply existing credit to the new payment
-          const existingCredit = parseFloat(existingCreditPayment.credit);
-          const newBalance = paymentAmount - existingCredit;
-
-          if (newBalance < 0) {
-            // PaymentAmount is less than existing credit; reduce credit
-            existingCreditPayment.credit = (
-              existingCredit - paymentAmount
-            ).toFixed(2);
-            await existingCreditPayment.save({ transaction });
-
-            // Create PaymentStatus as credit adjustment
-            await PaymentStatus.create(
-              {
-                payment_id: existingCreditPayment.id,
-                status: "credit_adjustment",
-                updated_at: moment().toDate(),
-              },
-              { transaction }
-            );
-
-            // No new Payment needed as the credit covers the payment
-          } else {
-            // PaymentAmount covers the credit and exceeds it; use all credit and create a new Payment for the remaining amount
-            existingCreditPayment.credit = "0.00"; // Clear existing credit
-            await existingCreditPayment.save({ transaction });
-
-            // Create PaymentStatus for credit used
-            await PaymentStatus.create(
-              {
-                payment_id: existingCreditPayment.id,
-                status: "credit_used",
-                updated_at: moment().toDate(),
-              },
-              { transaction }
-            );
-
-            // Create new Payment with the remaining amount
-            const newPayment = await Payment.create(
-              {
-                tenant_user_id: paymentRequest.tenant_user_id,
-                property_id: paymentRequest.property_id,
-                owner_user_id: paymentRequest.owner_user_id,
-                amount_due: paymentAmount.toFixed(2), // Total obligation
-                total_paid: newBalance.toFixed(2), // Amount paid towards the obligation
-                balance: "0.00", // Balance remains zero after payment
-                credit: "0.00", // No credit initially
-                due_date: moment()
-                  .add(1, "months")
-                  .startOf("month")
-                  .format("YYYY-MM-DD"),
-                description: `Advance payment for ${moment()
-                  .add(1, "months")
-                  .format("MMMM YYYY")}`,
-                payment_mode: paymentRequest.payment_mode || "cash",
-                status: newBalance === 0 ? "paid" : "partial",
-              },
-              { transaction }
-            );
-
-            // Create PaymentStatus entry for the new payment
-            await PaymentStatus.create(
-              {
-                payment_id: newPayment.id,
-                status: newPayment.status,
-                updated_at: moment().toDate(),
-              },
-              { transaction }
-            );
-
-            // Update FinancialSummary
-            await financialService.updateFinancialSummary(
-              newPayment.tenant_user_id,
-              newPayment.property_id,
-              newPayment.owner_user_id,
-              transaction
-            );
-          }
+          existingCreditPayment.credit = (
+            parseFloat(existingCreditPayment.credit) + paymentAmount
+          ).toFixed(2);
+          await existingCreditPayment.save({ transaction });
         } else {
-          // No existing credit; create a new Payment as an advance payment
-          const newPayment = await Payment.create(
+          // Create a new Payment record to hold the credit
+          const creditPayment = await Payment.create(
             {
               tenant_user_id: paymentRequest.tenant_user_id,
               property_id: paymentRequest.property_id,
               owner_user_id: paymentRequest.owner_user_id,
-              amount_due: paymentAmount.toFixed(2), // Total obligation
-              total_paid: paymentAmount.toFixed(2), // Full payment
-              balance: "0.00", // No balance remains
-              credit: "0.00", // No credit initially
-              due_date: moment()
-                .add(1, "months")
-                .startOf("month")
-                .format("YYYY-MM-DD"),
-              description: `Advance payment for ${moment()
-                .add(1, "months")
-                .format("MMMM YYYY")}`,
+              amount_due: "0.00",
+              total_paid: "0.00",
+              balance: "0.00",
+              credit: paymentAmount.toFixed(2),
+              due_date: null,
+              description: "Credit from overpayment",
               payment_mode: paymentRequest.payment_mode || "cash",
-              status: "paid",
+              status: "credit",
             },
             { transaction }
           );
-
-          // Create PaymentStatus entry
           await PaymentStatus.create(
             {
-              payment_id: newPayment.id,
-              status: "paid",
+              payment_id: creditPayment.id,
+              status: "credit",
               updated_at: moment().toDate(),
             },
             { transaction }
           );
-
-          // Update FinancialSummary
-          await financialService.updateFinancialSummary(
-            newPayment.tenant_user_id,
-            newPayment.property_id,
-            newPayment.owner_user_id,
-            transaction
-          );
         }
       }
+
+      // Update FinancialSummary
+      await financialService.updateFinancialSummary(
+        paymentRequest.tenant_user_id,
+        paymentRequest.property_id,
+        paymentRequest.owner_user_id,
+        transaction
+      );
 
       // Step 3: Update PaymentRequest status to 'approved'
       paymentRequest.status = "approved";
@@ -521,7 +433,6 @@ export class PaymentService {
       throw new Error(`Approval failed: ${error.message}`);
     }
   }
-
   /**
    * Retrieve the latest status of a payment.
    * @param paymentId - ID of the payment
@@ -778,7 +689,6 @@ export class PaymentService {
           },
         ],
       });
-      console.log("paymentsWithStatus", financialData);
       return financialData;
       // return {
       //   payments: paymentsWithStatus,
@@ -822,7 +732,7 @@ export class PaymentService {
             as: "Statuses",
             separate: true, // Fetch associated PaymentStatus records separately
             limit: 1, // Limit to the latest status
-            order: [["updated_at", "DESC"]], // Order by updated_at descending
+            order: [["updated_at", "ASC"]], // Order by updated_at descending
           },
           // Removed FinancialSummary inclusion to fix the error
         ],
@@ -841,6 +751,7 @@ export class PaymentService {
           grace_period_end: payment.grace_period_end,
           description: payment.description,
           payment_mode: payment.payment_mode,
+          credit: payment.credit,
           property_id: payment.property_id,
           tenant_user_id: payment.tenant_user_id,
           deleted_at: payment.deleted_at,
@@ -865,7 +776,7 @@ export class PaymentService {
       //     },
       //   ],
       // });
-      console.log("paymentsWithStatus", paymentsWithStatus);
+      console.log("paymentsWithStatus>>>>>>>>>>", paymentsWithStatus);
       return paymentsWithStatus;
       // return {
       //   payments: paymentsWithStatus,

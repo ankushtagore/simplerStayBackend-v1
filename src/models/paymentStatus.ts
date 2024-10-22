@@ -39,6 +39,7 @@ export const PaymentStatus: any = sequelize.define(
               "partial",
               "problem reported",
               "overdue",
+              "credit",
               "rejected", // Added "rejected" status
             ],
           ],

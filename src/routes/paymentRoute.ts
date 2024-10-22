@@ -6,7 +6,7 @@ const paymentRoute = express.Router();
 const paymentController = new PaymentController();
 
 paymentRoute.get(
-  "/requests",
+  "/requests/:tenantUserId",
   auth.validateUserToken,
   paymentController.getPaymentRequest
 );

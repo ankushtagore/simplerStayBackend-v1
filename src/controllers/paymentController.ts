@@ -83,8 +83,12 @@ export class PaymentController {
   public async getPaymentRequest(req: Request, res: Response) {
     try {
       console.log("first", req);
+      const tenantUserId = parseInt(req.params.tenantUserId);
 
-      const payment = await paymentService.getPaymentRequest(req.user.user_id);
+      const payment = await paymentService.getPaymentRequest(
+        req.user.user_id,
+        tenantUserId
+      );
       res.json(payment);
     } catch (error: any) {
       res.status(500).json({ error: error.message });

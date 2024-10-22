@@ -55,6 +55,11 @@ export const FinancialSummary: any = sequelize.define(
       allowNull: false,
       defaultValue: 0.0,
     },
+    total_credit: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: false,
+      defaultValue: "0.00",
+    },
     updated_at: {
       type: DataTypes.DATE,
       allowNull: false,

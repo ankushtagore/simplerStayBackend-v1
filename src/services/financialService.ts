@@ -5,12 +5,8 @@ import { Payment } from "../models/paymentModal";
 import { PaymentStatus } from "../models/paymentStatus";
 import { FinancialSummary } from "../models/financialSummary";
 
-/**
- * FinancialService handles operations related to financial summaries.
- */
 export class FinancialService {
   /**
-   * Recalculates and updates the financial summary for a tenant, property, and owner.
    * @param tenantUserId - ID of the tenant
    * @param propertyId - ID of the property
    * @param ownerUserId - ID of the owner
@@ -46,6 +42,7 @@ export class FinancialService {
       // Initialize financial metrics
       let totalAmountDue = 0;
       let totalAmountPaid = 0;
+      let totalCredit = 0;
       let totalAmountPending = 0;
 
       // Analyze each payment
@@ -54,34 +51,35 @@ export class FinancialService {
         const latestStatus = latestStatusRecord
           ? latestStatusRecord.status
           : "unknown";
-        if (payment.amount_due === null || payment.amount_due === undefined) {
-          console.warn(
-            `Payment ID ${payment.id} has null or undefined amount_due.`
-          );
-          return; // Skip this payment in calculations
-        }
-        const amount = parseFloat(payment.amount_due.toString());
 
-        if (["paid", "received", "done"].includes(latestStatus)) {
-          totalAmountPaid += amount;
+        // Parse numeric fields safely
+        const amountDue = parseFloat(payment.amount_due?.toString() || "0");
+        const totalPaid = parseFloat(payment.total_paid?.toString() || "0");
+        const currentBalance = parseFloat(payment.balance?.toString() || "0");
+        const credit = parseFloat(payment.credit?.toString() || "0");
+
+        if (["paid", "received", "done", "credit"].includes(latestStatus)) {
+          totalAmountPaid += totalPaid;
+          totalCredit += credit;
+        } else if (["partial"].includes(latestStatus)) {
+          totalAmountDue += currentBalance;
         } else if (
           [
             "pending",
             "overdue",
             "late",
-            // "initiated",
             "not successful",
             "checking",
             "problem reported",
           ].includes(latestStatus)
         ) {
-          totalAmountDue += amount;
+          totalAmountDue += amountDue - totalPaid;
         }
-        // Rejected payments are ignored in due and paid calculations
+        // Rejected or unknown statuses are ignored in due and paid calculations
       });
 
       // Calculate pending amount
-      totalAmountPending = totalAmountDue - totalAmountPaid;
+      totalAmountPending = totalAmountDue - totalAmountPaid - totalCredit;
 
       // Upsert the financial summary
       await FinancialSummary.upsert(
@@ -89,9 +87,10 @@ export class FinancialService {
           tenant_user_id: tenantUserId,
           property_id: propertyId,
           owner_user_id: ownerUserId,
-          total_amount_due: totalAmountDue,
-          total_amount_paid: totalAmountPaid,
-          total_amount_pending: totalAmountPending,
+          total_amount_due: totalAmountDue.toFixed(2),
+          total_amount_paid: totalAmountPaid.toFixed(2),
+          total_credit: totalCredit.toFixed(2),
+          total_amount_pending: totalAmountPending.toFixed(2),
           updated_at: new Date(),
         },
         {
@@ -111,7 +110,7 @@ export class FinancialService {
         `Failed to update financial summary: ${
           error instanceof Error ? error.message : String(error)
         }`
-      ); // Enhanced error message
+      );
     }
   }
 
