@@ -48,4 +48,33 @@ export class UserManagementController {
       res.status(400).json({ error: error.message });
     }
   }
+
+  public async registerUser(req, res) {
+    try {
+      const { name, email, phone_number, city } = req.body;
+
+      // Input Validation
+      if (!name || !email || !phone_number || !city) {
+        return res.status(400).json({ message: "All fields are required." });
+      }
+
+      // Register User
+      const user = await userManagementService.registerUser(
+        name,
+        email,
+        phone_number,
+        city
+      );
+
+      return res.status(201).json({
+        message: "Registration successful.",
+      });
+    } catch (error) {
+      console.error("Registration Error:", error.message);
+      if (error.message === "Email is already registered.") {
+        return res.status(400).json({ message: error.message });
+      }
+      return res.status(500).json({ message: "Internal Server Error." });
+    }
+  }
 }
