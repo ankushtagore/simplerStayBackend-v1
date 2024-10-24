@@ -36,8 +36,11 @@ export const PaymentStatus: any = sequelize.define(
               "not successful",
               "money returned",
               "checking",
+              "partial",
               "problem reported",
               "overdue",
+              "credit",
+              "rejected", // Added "rejected" status
             ],
           ],
           msg: "Invalid status value",

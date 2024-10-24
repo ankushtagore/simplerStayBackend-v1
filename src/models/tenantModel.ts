@@ -33,15 +33,6 @@ export const Tenant: any = sequelize.define(
       type: DataTypes.STRING(50),
       allowNull: true,
     },
-    monthly_rent: {
-      type: DataTypes.DECIMAL,
-      allowNull: true, // Changed to false as rent should always be set
-      validate: {
-        isDecimal: true,
-        min: 0, // Rent should be a positive value
-      },
-    },
-
     move_in_date: {
       type: DataTypes.DATEONLY,
       allowNull: true,
@@ -78,15 +69,20 @@ export const Tenant: any = sequelize.define(
         model: User, // Referencing the User model directly
         key: "id",
       },
+      unique: false, // Assuming an owner can have multiple tenants
     },
     user_id: {
       type: DataTypes.INTEGER,
-      allowNull: true,
+      allowNull: false,
+      unique: true, // Add unique constraint
       references: {
-        model: User,
+        model: User, // Ensure table name is lowercase
         key: "id",
       },
+      onDelete: "CASCADE",
+      onUpdate: "CASCADE",
     },
+
     property_id: {
       type: DataTypes.INTEGER,
       allowNull: true,

@@ -4,6 +4,7 @@ import { sequelize } from "../connection";
 import { User } from "./user";
 import { Property } from "./propertyModel";
 import { Tenant } from "./tenantModel";
+import termsRoute from "../routes/termAndConditionRoute";
 
 export const Payment: any = sequelize.define(
   "Payment",
@@ -13,9 +14,9 @@ export const Payment: any = sequelize.define(
       primaryKey: true,
       autoIncrement: true,
     },
-    amount: {
+    amount_due: {
       type: DataTypes.DECIMAL,
-      allowNull: false,
+      allowNull: true,
       validate: {
         isDecimal: true,
         min: 0,
@@ -43,6 +44,37 @@ export const Payment: any = sequelize.define(
       validate: {
         isIn: [["cash", "upi", "card"]],
       },
+    },
+    total_paid: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: false,
+      defaultValue: 0.0,
+      validate: {
+        isDecimal: true,
+        min: 0,
+      },
+    },
+    // amount: {
+    //   type: DataTypes.DECIMAL,
+    //   allowNull: termsRoute,
+    //   validate: {
+    //     isDecimal: true,
+    //     min: 0,
+    //   },
+    // },
+    balance: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: false,
+      defaultValue: 0.0,
+      validate: {
+        isDecimal: true,
+        min: 0,
+      },
+    },
+    credit: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: false,
+      defaultValue: 0.0,
     },
     property_id: {
       type: DataTypes.INTEGER,

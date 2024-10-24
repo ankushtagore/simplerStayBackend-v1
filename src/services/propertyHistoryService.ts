@@ -12,7 +12,7 @@ async function recordTenantHistory(tenantId: number) {
 
   // Calculate outstanding amount
   const outstandingAmount = payments.reduce(
-    (sum, payment) => sum + parseFloat(payment.amount),
+    (sum, payment) => sum + parseFloat(payment.amount_due),
     0
   );
 

@@ -1,0 +1,24 @@
+"use strict";
+
+module.exports = {
+  up: async (queryInterface, Sequelize) => {
+    /**
+     * Remove the `payment_transactions` column from the `payments` table.
+     */
+    await queryInterface.removeColumn("payments", "payment_transactions");
+  },
+
+  down: async (queryInterface, Sequelize) => {
+    /**
+     * Add the `payment_transactions` column back to the `payments` table.
+     * Assuming it was of type JSONB and not nullable with a default empty array.
+     * Adjust the type and constraints based on your original schema.
+     */
+    await queryInterface.addColumn("payments", "payment_transactions", {
+      type: Sequelize.JSONB,
+      allowNull: false,
+      defaultValue: [],
+      comment: "Stores payment transactions as JSONB",
+    });
+  },
+};
