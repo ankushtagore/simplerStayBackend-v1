@@ -14,6 +14,7 @@ import { Tenant } from "../models/tenantModel";
 import { PropertyService } from "./propertyService";
 import { Owner } from "../models/ownerModel";
 import { OAuth2Client } from "google-auth-library";
+import { NewsLetter } from "../models/newsletterModel";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 export class UserManagementService {
@@ -493,5 +494,28 @@ export class UserManagementService {
       returning: true,
       new: true,
     });
+  }
+  public async registerUser(
+    name: string,
+    email: string,
+    phone_number: number,
+    city: string
+  ) {
+    try {
+      const existingUser = await NewsLetter.findOne({ where: { email } });
+      if (existingUser) {
+        throw new Error("Email is already registered.");
+      }
+      // Create new user
+      const user = await NewsLetter.create({
+        name,
+        email,
+        phone_number,
+        city,
+      });
+      return user;
+    } catch (error) {
+      console.log(error.message);
+    }
   }
 }
