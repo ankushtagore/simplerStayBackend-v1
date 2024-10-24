@@ -730,15 +730,13 @@ export class PaymentService {
           {
             model: PaymentStatus,
             as: "Statuses",
-            separate: true, // Fetch associated PaymentStatus records separately
-            limit: 1, // Limit to the latest status
-            order: [["updated_at", "ASC"]], // Order by updated_at descending
+            separate: true,
+            limit: 1,
+            order: [["updated_at", "DESC"]],
           },
-          // Removed FinancialSummary inclusion to fix the error
         ],
       });
 
-      // Map payments to include the latest status
       const paymentsWithStatus = payments.map((payment: any) => {
         const latestStatus = payment.Statuses[0]
           ? payment.Statuses[0].status

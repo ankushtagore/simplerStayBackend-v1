@@ -43,7 +43,7 @@ paymentRoute.get(
   auth.validateUserToken,
   paymentController.getPaymentDetailsOfTenant
 );
-paymentRoute.get("/", auth.validateUserToken, paymentController.getAllPayments);
+// paymentRoute.get("/", auth.validateUserToken, paymentController.getAllPayments);
 // paymentRoute.delete("/payment/:id", auth.validateUserToken, paymentController.deletePayment);
 
 export default paymentRoute;
