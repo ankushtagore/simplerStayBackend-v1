@@ -8,6 +8,7 @@ import { Property } from "../models/propertyModel";
 import { PaymentStatus } from "../models/paymentStatus";
 import { Payment } from "../models/paymentModal";
 import financialService from "../services/financialService";
+import { PaymentTransactions } from "../models/paymentTransactions";
 
 // Set default timezone for moment.js
 moment.tz.setDefault("Asia/Kolkata");
@@ -18,8 +19,11 @@ const addDays = (date, days) => {
 };
 
 // Rent Scheduler: Runs every 30 seconds to handle rent payments and grace periods
+// Rent Scheduler: Runs every 16th of the month to handle rent payments
 const rentScheduler = cron.schedule(
-  "0 0 0 */15 * *", // Runs every 16th
+  "0 0 0 15 * *", // Runs every 16th of the month
+
+  // "0 0 0 16 * *", // Runs every 16th of the month
   async () => {
     console.log("Running rent check scheduler...");
 
@@ -50,8 +54,6 @@ const rentScheduler = cron.schedule(
             : null;
           const property = tenant?.property; // Access the associated Property model
           const gracePeriodDays = property?.grace_period_days || 5; // Default to 5 if not set
-
-          console.log("first property", tenant?.property);
 
           // Deactivate tenant if move-out date has passed
           if (moveOutDate && today.isAfter(moveOutDate)) {
@@ -107,49 +109,33 @@ const rentScheduler = cron.schedule(
             });
 
             if (existingPayment) {
-              // Fetch the latest PaymentStatus
-              const latestStatus = await PaymentStatus.findOne({
-                where: { payment_id: existingPayment.id },
-                order: [["updated_at", "DESC"]],
-                transaction,
-              });
-
               // Determine if the payment is already paid
-              const isPaid = latestStatus && latestStatus.status === "paid";
+              const isPaid = existingPayment.status === "paid";
 
               if (!isPaid) {
-                // If no status exists or the latest status is not 'paid', create 'pending'
-                if (!latestStatus) {
-                  await PaymentStatus.create(
+                // If the status is not 'paid', update it to 'pending' if necessary
+                if (existingPayment.status !== "pending") {
+                  existingPayment.status = "pending";
+                  await existingPayment.save({ transaction });
+
+                  // Log Status Change Transaction
+                  await PaymentTransactions.create(
                     {
                       payment_id: existingPayment.id,
-                      status: "pending",
-                      updated_at: moment().format("YYYY-MM-DD"),
+                      payment_request_id: null,
+                      amount: "0.00",
+                      transaction_date: new Date(),
+                      description: `Status changed to pending`,
+                      transaction_type: "status_change",
                     },
                     { transaction }
                   );
+
                   console.log(
-                    `[${moment().format()}] Created 'pending' status for Payment ID ${
+                    `[${moment().format()}] Updated status to 'pending' for Payment ID ${
                       existingPayment.id
                     }.`
                   );
-                } else {
-                  // Optionally, update the status to 'pending' if it's not already
-                  if (latestStatus.status !== "pending") {
-                    await PaymentStatus.create(
-                      {
-                        payment_id: existingPayment.id,
-                        status: "pending",
-                        updated_at: moment().format("YYYY-MM-DD"),
-                      },
-                      { transaction }
-                    );
-                    console.log(
-                      `[${moment().format()}] Updated 'pending' status for Payment ID ${
-                        existingPayment.id
-                      }.`
-                    );
-                  }
                 }
               }
 
@@ -157,14 +143,16 @@ const rentScheduler = cron.schedule(
               continue;
             }
 
-            // Create a payment entry for the month only if rent is not paid
+            // Create a payment entry for the month
             const dueDateStr = paymentMonth.format("YYYY-MM-DD");
-            const gracePeriodEndStr = addDays(dueDateStr, gracePeriodDays);
+            const gracePeriodEndStr = moment(dueDateStr)
+              .add(gracePeriodDays, "days")
+              .format("YYYY-MM-DD");
 
             if (property?.monthly_rent) {
               newPayments.push({
                 amount_due: property.monthly_rent,
-                payment_date: dueDateStr,
+                payment_date: paymentDateStr,
                 due_date: dueDateStr,
                 grace_period_end: gracePeriodEndStr,
                 description: `Monthly rent for ${paymentMonth.format(
@@ -175,6 +163,9 @@ const rentScheduler = cron.schedule(
                 tenant_user_id: tenant?.user_id,
                 property_id: tenant?.property_id,
                 tenant_id: tenant?.id, // Use tenant ID
+                total_paid: "0.00",
+                balance: property.monthly_rent,
+                status: "pending",
               });
             }
 
@@ -187,25 +178,30 @@ const rentScheduler = cron.schedule(
 
           // Bulk create payments
           if (newPayments.length > 0) {
-            // Create payments first
-            console.log("newPayments", newPayments);
+            // Create payments
             const createdPayments = await Payment.bulkCreate(newPayments, {
               transaction,
             });
-            console.log("createdPayments", createdPayments);
-            // Create associated 'pending' statuses
-            const paymentStatuses = createdPayments.map((payment) => ({
+
+            // Log status change for each new payment
+            const paymentTransactions = createdPayments.map((payment) => ({
               payment_id: payment.id,
-              status: "pending",
-              updated_at: moment().format("YYYY-MM-DD"),
+              payment_request_id: null,
+              amount: "0.00",
+              transaction_date: new Date(),
+              status: payment?.status,
             }));
 
-            await PaymentStatus.bulkCreate(paymentStatuses, { transaction });
+            await PaymentTransactions.bulkCreate(paymentTransactions, {
+              transaction,
+            });
 
             console.log(
               `Bulk rent payments created for Tenant ID: ${tenant?.user_id}, Count: ${newPayments.length}`
             );
           }
+
+          // Update Financial Summary
           try {
             if (tenant?.property_id) {
               await financialService.updateFinancialSummary(
@@ -249,9 +245,9 @@ const rentScheduler = cron.schedule(
   }
 );
 
-// Grace Period Checker: Runs every 30 seconds
+// Grace Period Checker: Runs every 5 days
 const gracePeriodChecker = cron.schedule(
-  "0 0 0 1-31/5 * *", // every 5 days
+  "0 0 0 */5 * *", // Runs every 5 days
   async () => {
     console.log("Running grace period check...");
 
@@ -267,30 +263,29 @@ const gracePeriodChecker = cron.schedule(
             grace_period_end: {
               [Op.lt]: today, // Grace period has ended
             },
+            status: "pending",
           },
-          include: [
-            {
-              model: PaymentStatus,
-              as: "Statuses",
-              where: {
-                status: "pending",
-              },
-              required: true,
-            },
-          ],
           transaction,
         });
 
         for (const payment of overduePayments) {
           // Update payment status to 'late'
-          await PaymentStatus.create(
+          payment.status = "late";
+          await payment.save({ transaction });
+
+          // Log Status Change Transaction
+          await PaymentTransactions.create(
             {
               payment_id: payment.id,
-              status: "late",
-              updated_at: today,
+              payment_request_id: null,
+              amount: "0.00",
+              transaction_date: new Date(),
+              status: payment?.status,
             },
             { transaction }
           );
+
+          // Update Financial Summary
           if (payment?.property_id) {
             await financialService.updateFinancialSummary(
               payment?.tenant_user_id,
@@ -299,6 +294,7 @@ const gracePeriodChecker = cron.schedule(
               transaction
             );
           }
+
           console.log(`Payment ID ${payment?.id} is now marked as late.`);
 
           // Optional: Notify tenant and owner about the late payment

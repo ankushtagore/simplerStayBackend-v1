@@ -73,6 +73,7 @@ export class PaymentService {
    * Create a new payment and set initial status to "initiated".
    * @param paymentData - Data for the new payment
    * @returns The created payment
+   *
    */ public async getPaymentRequest(
     ownerUserId: number,
     tenantUserId: number
@@ -121,18 +122,18 @@ export class PaymentService {
           tenant_user_id: paymentData.tenant_user_id,
           property_id: paymentData.property_id,
         },
-        include: [
-          {
-            model: PaymentStatus,
-            as: "Statuses",
-            separate: true,
-            order: [["updated_at", "DESC"]],
-            limit: 1,
-            where: {
-              status: ["pending", "partial"],
-            },
-          },
-        ],
+        // include: [
+        //   {
+        //     model: PaymentStatus,
+        //     as: "Statuses",
+        //     separate: true,
+        //     order: [["updated_at", "DESC"]],
+        //     limit: 1,
+        //     where: {
+        //       status: ["pending", "partial"],
+        //     },
+        //   },
+        // ],
         order: [["due_date", "ASC"]],
         transaction,
       });
@@ -177,14 +178,6 @@ export class PaymentService {
         const newStatus = newTotalPaid >= monthlyRent ? "initiated" : "partial";
 
         // Create a new PaymentStatus record
-        await PaymentStatus.create(
-          {
-            payment_id: payment.id,
-            status: newStatus,
-            updated_at: moment().toDate(),
-          },
-          { transaction }
-        );
 
         // Update the financial summary
         await financialService.updateFinancialSummary(
@@ -299,29 +292,19 @@ export class PaymentService {
         where: {
           tenant_user_id: paymentRequest.tenant_user_id,
           property_id: paymentRequest.property_id,
+          status: "pending", // Directly filter by status
         },
-        include: [
-          {
-            model: PaymentStatus,
-            as: "Statuses",
-            where: { status: "pending" },
-            required: true,
-            separate: true,
-            limit: 1,
-            order: [["updated_at", "DESC"]],
-          },
-        ],
         order: [["due_date", "ASC"]], // Oldest due date first
         transaction,
-        // lock: transaction.LOCK.UPDATE,
+        // lock: transaction.LOCK.UPDATE, // Removed to prevent 'FOR UPDATE' errors
       });
 
       // Handle case where no pending payments are found
-      if (!payments || payments.length === 0) {
-        throw new Error(
-          "No pending payments found for this tenant and property."
-        );
-      }
+      // if (!payments || payments.length === 0) {
+      //   throw new Error(
+      //     "No pending payments found for this tenant and property."
+      //   );
+      // }
 
       let paymentAmount = parseFloat(paymentRequest.requested_amount);
       if (isNaN(paymentAmount) || paymentAmount <= 0) {
@@ -338,27 +321,40 @@ export class PaymentService {
         const currentTotalPaid = parseFloat(payment.total_paid);
         const paymentBalance = amountDue - currentTotalPaid;
 
+        let transactionAmount = 0;
+        let transactionDescription = "";
+        let transactionType: "payment" | "status_change" | "credit" = "payment";
+
         if (paymentAmount >= paymentBalance) {
           // Payment amount covers this payment fully
           payment.total_paid = amountDue.toFixed(2);
           payment.balance = "0.00";
           payment.status = "paid";
+          transactionAmount = paymentBalance; // Amount applied to this payment
           paymentAmount -= paymentBalance;
+          transactionDescription = "Full payment applied";
+          transactionType = "payment";
         } else {
-          // Payment amount partially covers this payment and update status in table
+          // Payment amount partially covers this payment
           payment.total_paid = (currentTotalPaid + paymentAmount).toFixed(2);
           payment.balance = (paymentBalance - paymentAmount).toFixed(2);
           payment.status = "partial";
+          transactionAmount = paymentAmount; // Remaining payment amount
+          transactionDescription = "Partial payment applied";
+          transactionType = "payment";
           paymentAmount = 0;
         }
 
         await payment.save({ transaction });
 
-        await PaymentStatus.create(
+        // Log Payment Transaction
+        await PaymentTransactions.create(
           {
             payment_id: payment.id,
-            status: payment.status,
-            updated_at: moment().toDate(),
+            payment_request_id: requestId,
+            amount: transactionAmount.toFixed(2),
+            transaction_date: new Date(),
+            status: payment.status, // e.g., "Full payment applied"
           },
           { transaction }
         );
@@ -382,6 +378,18 @@ export class PaymentService {
             parseFloat(existingCreditPayment.credit) + paymentAmount
           ).toFixed(2);
           await existingCreditPayment.save({ transaction });
+
+          // Log Credit Transaction
+          await PaymentTransactions.create(
+            {
+              payment_id: existingCreditPayment.id,
+              payment_request_id: requestId,
+              amount: paymentAmount.toFixed(2),
+              transaction_date: new Date(),
+              status: "credit",
+            },
+            { transaction }
+          );
         } else {
           // Create a new Payment record to hold the credit
           const creditPayment = await Payment.create(
@@ -389,9 +397,9 @@ export class PaymentService {
               tenant_user_id: paymentRequest.tenant_user_id,
               property_id: paymentRequest.property_id,
               owner_user_id: paymentRequest.owner_user_id,
-              amount_due: "0.00",
-              total_paid: "0.00",
-              balance: "0.00",
+              amount_due: parseFloat("0.00"),
+              total_paid: parseFloat("0.00"),
+              balance: parseFloat("0.00"),
               credit: paymentAmount.toFixed(2),
               due_date: null,
               description: "Credit from overpayment",
@@ -400,11 +408,15 @@ export class PaymentService {
             },
             { transaction }
           );
-          await PaymentStatus.create(
+
+          // Log Credit Creation Transaction
+          await PaymentTransactions.create(
             {
               payment_id: creditPayment.id,
-              status: "credit",
-              updated_at: moment().toDate(),
+              payment_request_id: requestId,
+              amount: paymentAmount.toFixed(2),
+              transaction_date: new Date(),
+              credit: "credit",
             },
             { transaction }
           );
@@ -433,24 +445,25 @@ export class PaymentService {
       throw new Error(`Approval failed: ${error.message}`);
     }
   }
+
   /**
    * Retrieve the latest status of a payment.
-   * @param paymentId - ID of the payment
-   * @param transaction - Current database transaction
-   * @returns The latest status as a string
-   */
-  private async getLatestPaymentStatus(
-    paymentId: number,
-    transaction: Transaction
-  ): Promise<string> {
-    const latestStatusRecord = await PaymentStatus.findOne({
-      where: { payment_id: paymentId },
-      order: [["updated_at", "DESC"]],
-      transaction,
-    });
+  //  * @param paymentId - ID of the payment
+  //  * @param transaction - Current database transaction
+  //  * @returns The latest status as a string
+  //  */
+  // private async getLatestPaymentStatus(
+  //   paymentId: number,
+  //   transaction: Transaction
+  // ): Promise<string> {
+  //   const latestStatusRecord = await PaymentStatus.findOne({
+  //     where: { payment_id: paymentId },
+  //     order: [["updated_at", "DESC"]],
+  //     transaction,
+  //   });
 
-    return latestStatusRecord ? latestStatusRecord.status : "unknown";
-  }
+  //   return latestStatusRecord ? latestStatusRecord.status : "unknown";
+  // }
 
   /**
    * Retrieve financial summaries for a specific owner and property.
@@ -470,15 +483,15 @@ export class PaymentService {
           {
             model: Payment,
             as: "Payments",
-            include: [
-              {
-                model: PaymentStatus,
-                as: "Statuses",
-                separate: true,
-                limit: 1,
-                order: [["updated_at", "DESC"]],
-              },
-            ],
+            // include: [
+            //   {
+            //     model: PaymentStatus,
+            //     as: "Statuses",
+            //     separate: true,
+            //     limit: 1,
+            //     order: [["updated_at", "DESC"]],
+            //   },
+            // ],
           },
         ],
       });
@@ -491,17 +504,18 @@ export class PaymentService {
               tenant_user_id: summary.tenant_user_id,
               property_id: summary.property_id,
               owner_user_id: summary.owner_user_id,
+              status: "initiated",
             },
-            include: [
-              {
-                model: PaymentStatus,
-                as: "Statuses",
-                where: { status: "initiated" },
-                required: false,
-                separate: true,
-                order: [["updated_at", "DESC"]],
-              },
-            ],
+            // include: [
+            //   {
+            //     model: PaymentStatus,
+            //     as: "Statuses",
+            //     where: { status: "initiated" },
+            //     required: false,
+            //     separate: true,
+            //     order: [["updated_at", "DESC"]],
+            //   },
+            // ],
             transaction: null, // No transaction needed here
           });
 
@@ -631,42 +645,42 @@ export class PaymentService {
             as: "TenantUser", // Ensure this alias matches your association
             attributes: ["id", "name", "email", "phone_number", "address"], // Select necessary fields
           },
-          {
-            model: PaymentStatus,
-            as: "Statuses",
-            separate: true, // Fetch associated PaymentStatus records separately
-            limit: 1, // Limit to the latest status
-            order: [["updated_at", "DESC"]], // Order by updated_at descending
-          },
+          // {
+          //   model: PaymentStatus,
+          //   as: "Statuses",
+          //   separate: true, // Fetch associated PaymentStatus records separately
+          //   limit: 1, // Limit to the latest status
+          //   order: [["updated_at", "DESC"]], // Order by updated_at descending
+          // },
           // Removed FinancialSummary inclusion to fix the error
         ],
       });
 
       // Map payments to include the latest status
-      const paymentsWithStatus = payments.map((payment: any) => {
-        const latestStatus = payment.Statuses[0]
-          ? payment.Statuses[0].status
-          : "unknown";
-        return {
-          id: payment.id,
-          amount: payment.amount_due,
-          payment_date: payment.payment_date,
-          due_date: payment.due_date,
-          grace_period_end: payment.grace_period_end,
-          description: payment.description,
-          payment_mode: payment.payment_mode,
-          property_id: payment.property_id,
-          owner_user_id: payment.owner_user_id,
-          tenant_user_id: payment.tenant_user_id,
-          tenant_id: payment.tenant_id,
-          deleted_at: payment.deleted_at,
-          createdAt: payment.createdAt,
-          updatedAt: payment.updatedAt,
-          TenantUser: payment.TenantUser,
-          status: latestStatus,
-          // Removed financialSummary from each payment
-        };
-      });
+      // const paymentsWithStatus = payments.map((payment: any) => {
+      //   const latestStatus = payment.Statuses[0]
+      //     ? payment.Statuses[0].status
+      //     : "unknown";
+      //   return {
+      //     id: payment?.id,
+      //     amount: payment?.amount_due,
+      //     payment_date: payment?.payment_date,
+      //     due_date: payment?.due_date,
+      //     grace_period_end: payment?.grace_period_end,
+      //     description: payment?.description,
+      //     payment_mode: payment?.payment_mode,
+      //     property_id: payment?.property_id,
+      //     owner_user_id: payment?.owner_user_id,
+      //     tenant_user_id: payment?.tenant_user_id,
+      //     tenant_id: payment?.tenant_id,
+      //     deleted_at: payment?.deleted_at,
+      //     createdAt: payment?.createdAt,
+      //     updatedAt: payment?.updatedAt,
+      //     TenantUser: payment?.TenantUser,
+      //     status: payments?.status,
+      //     // Removed financialSummary from each payment
+      //   };
+      // });
 
       // Fetch FinancialSummary separately and include it in the response
       const financialData = await FinancialSummary.findAll({
@@ -726,21 +740,18 @@ export class PaymentService {
       // Fetch payments based on the condition
       const payments = await Payment.findAll({
         where: whereCondition,
-        include: [
-          {
-            model: PaymentStatus,
-            as: "Statuses",
-            separate: true,
-            limit: 1,
-            order: [["updated_at", "DESC"]],
-          },
-        ],
+        // include: [
+        //   {
+        //     model: PaymentStatus,
+        //     as: "Statuses",
+        //     separate: true,
+        //     limit: 1,
+        //     order: [["updated_at", "DESC"]],
+        //   },
+        // ],
       });
 
       const paymentsWithStatus = payments.map((payment: any) => {
-        const latestStatus = payment.Statuses[0]
-          ? payment.Statuses[0].status
-          : "unknown";
         return {
           id: payment.id,
           amount: payment.amount_due,
@@ -755,7 +766,7 @@ export class PaymentService {
           deleted_at: payment.deleted_at,
           createdAt: payment.createdAt,
           updatedAt: payment.updatedAt,
-          status: latestStatus,
+          status: payment.status,
           // Removed financialSummary from each payment
         };
       });
@@ -803,14 +814,14 @@ export class PaymentService {
       const payments = await Payment.findAll({
         where: { tenant_user_id: tenantUserId },
         include: [
-          {
-            model: PaymentStatus,
-            as: "Statuses",
-            attributes: ["status", "updated_at"],
-            separate: true,
-            limit: 1,
-            order: [["updated_at", "DESC"]],
-          },
+          // {
+          //   model: PaymentStatus,
+          //   as: "Statuses",
+          //   attributes: ["status", "updated_at"],
+          //   separate: true,
+          //   limit: 1,
+          //   order: [["updated_at", "DESC"]],
+          // },
           {
             model: Property,
             attributes: ["id", "name", "address"], // Include property details if needed
@@ -821,9 +832,9 @@ export class PaymentService {
 
       // Format the response to include current status
       const formattedPayments = payments.map((payment) => {
-        const latestStatus = payment.Statuses[0]
-          ? payment.Statuses[0].status
-          : "Pending";
+        // const latestStatus = payment.Statuses[0]
+        //   ? payment.Statuses[0].status
+        //   : "Pending";
         return {
           id: payment.id,
           amount: payment.amount_due,
@@ -833,7 +844,7 @@ export class PaymentService {
           description: payment.description,
           payment_mode: payment.payment_mode,
           property: payment.Property,
-          current_status: latestStatus,
+          current_status: payment.status,
           createdAt: payment.createdAt,
           updatedAt: payment.updatedAt,
         };

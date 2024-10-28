@@ -44,28 +44,28 @@ export const PaymentTransactions: any = sequelize.define(
     },
     payment_request_id: {
       type: DataTypes.INTEGER.UNSIGNED,
-      allowNull: false,
-      references: {
-        model: PaymentRequest, // Name of the table
-        key: "id",
-      },
-      onUpdate: "CASCADE",
-      onDelete: "CASCADE",
+      allowNull: true,
+      // references: {
+      //   model: PaymentRequest, // Name of the table
+      //   key: "id",
+      // },
+      // onUpdate: "CASCADE",
+      // onDelete: "CASCADE",
     },
     amount: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
-      validate: {
-        isDecimal: true,
-        min: 0.01,
-      },
+      // validate: {
+      //   isDecimal: true,
+      //   // min: 0.01,
+      // },
     },
     transaction_date: {
       type: DataTypes.DATE,
       allowNull: false,
       defaultValue: DataTypes.NOW,
     },
-    description: {
+    status: {
       type: DataTypes.STRING(255),
       allowNull: true,
     },
@@ -88,10 +88,10 @@ export const PaymentTransactions: any = sequelize.define(
         name: "idx_payment_id",
         fields: ["payment_id"],
       },
-      {
-        name: "idx_payment_request_id",
-        fields: ["payment_request_id"],
-      },
+      // {
+      //   name: "idx_payment_request_id",
+      //   fields: ["payment_request_id"],
+      // },
     ],
   }
 );
@@ -102,10 +102,10 @@ PaymentTransactions.belongsTo(Payment, {
   as: "Payment",
 });
 
-PaymentTransactions.belongsTo(PaymentRequest, {
-  foreignKey: "payment_request_id",
-  as: "PaymentRequest",
-});
+// PaymentTransactions.belongsTo(PaymentRequest, {
+//   foreignKey: "payment_request_id",
+//   as: "PaymentRequest",
+// });
 
 // Sync model
 PaymentTransactions.sync({ alter: true })

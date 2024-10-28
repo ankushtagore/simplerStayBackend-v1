@@ -85,6 +85,33 @@ export const Payment: any = sequelize.define(
       },
       onDelete: "CASCADE",
     },
+    status: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: {
+        isIn: {
+          args: [
+            [
+              "pending",
+              "late",
+              "paid",
+              "initiated",
+              "received",
+              "done",
+              "not successful",
+              "money returned",
+              "checking",
+              "partial",
+              "problem reported",
+              "overdue",
+              "credit",
+              "rejected",
+            ],
+          ],
+          msg: "Invalid status value",
+        },
+      },
+    },
     owner_user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,

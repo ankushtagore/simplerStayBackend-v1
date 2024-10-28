@@ -27,15 +27,6 @@ export class FinancialService {
           property_id: propertyId,
           owner_user_id: ownerUserId,
         },
-        include: [
-          {
-            model: PaymentStatus,
-            as: "Statuses",
-            separate: true,
-            order: [["updated_at", "DESC"]],
-            limit: 1, // Get the latest status
-          },
-        ],
         transaction,
       });
 
@@ -47,39 +38,31 @@ export class FinancialService {
 
       // Analyze each payment
       payments.forEach((payment) => {
-        const latestStatusRecord = payment.Statuses[0];
-        const latestStatus = latestStatusRecord
-          ? latestStatusRecord.status
-          : "unknown";
+        const status = payment.status;
 
         // Parse numeric fields safely
         const amountDue = parseFloat(payment.amount_due?.toString() || "0");
         const totalPaid = parseFloat(payment.total_paid?.toString() || "0");
-        const currentBalance = parseFloat(payment.balance?.toString() || "0");
         const credit = parseFloat(payment.credit?.toString() || "0");
 
-        if (["paid", "received", "done", "credit"].includes(latestStatus)) {
-          totalAmountPaid += totalPaid;
-          totalCredit += credit;
-        } else if (["partial"].includes(latestStatus)) {
-          totalAmountDue += currentBalance;
-        } else if (
-          [
-            "pending",
-            "overdue",
-            "late",
-            "not successful",
-            "checking",
-            "problem reported",
-          ].includes(latestStatus)
-        ) {
-          totalAmountDue += amountDue - totalPaid;
+        totalAmountPaid += totalPaid;
+        totalCredit += credit;
+
+        if (!["paid", "credit"].includes(status)) {
+          // Payment is not fully settled
+          totalAmountDue += amountDue;
         }
-        // Rejected or unknown statuses are ignored in due and paid calculations
+
+        // No need to handle "partial" status separately
       });
 
       // Calculate pending amount
       totalAmountPending = totalAmountDue - totalAmountPaid - totalCredit;
+
+      // Ensure that totalAmountPending is not negative
+      if (totalAmountPending < 0) {
+        totalAmountPending = 0;
+      }
 
       // Upsert the financial summary
       await FinancialSummary.upsert(

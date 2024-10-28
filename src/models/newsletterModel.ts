@@ -12,6 +12,7 @@ export const NewsLetter: any = sequelize.define(
     phone_number: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      defaultValue: null,
     },
     city: {
       type: DataTypes.STRING(200),
