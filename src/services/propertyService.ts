@@ -62,7 +62,11 @@ export class PropertyService {
   //   }
   // }
 
-  public async getOwnerBySenderId(propertyId, ownerId: number, tenantId) {
+  public async getOwnerBySenderId(
+    propertyId: number,
+    ownerId: number,
+    tenantId: number
+  ) {
     try {
       const whereCondition = {};
       const parameters = [

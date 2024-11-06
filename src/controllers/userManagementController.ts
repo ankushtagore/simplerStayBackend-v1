@@ -49,6 +49,32 @@ export class UserManagementController {
     }
   }
 
+  public async forgotPassword(req, res) {
+    try {
+      req.body.email = req.body.email.trim();
+      const resp = await userManagementService.forgotPassword(req.body.email);
+      res.status(200).json(resp);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
+  public async resetPassword(req, res) {
+    try {
+      let { otp, email, newPassword } = req.body;
+
+      email = email.trim();
+      const resp = await userManagementService.resetPassword(
+        email,
+        otp,
+        newPassword
+      );
+      res.status(200).json(resp);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
   public async registerUser(req, res) {
     try {
       const { name, email, phone_number, city } = req.body;

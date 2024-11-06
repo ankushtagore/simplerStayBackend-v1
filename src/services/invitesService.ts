@@ -7,11 +7,16 @@ import { Invites } from "../models/invitesModel";
 import { User } from "../models/user";
 import { Property } from "../models/propertyModel";
 import { TermsAndConditions } from "../models/termAndConditions";
+import {
+  existingUserInviteTemplate,
+  newUserInviteTemplate,
+} from "../templates/invitationTemplates";
 
 export class InviteService {
   public async sendInvite(userId: number, inviteData: any) {
     try {
       const token = uuidv4();
+      let emailParams;
       const invite = await Invites.create({
         receiver_id: inviteData.receiver_id || null,
         receiver_email: inviteData.receiver_email || null,
@@ -25,24 +30,22 @@ export class InviteService {
         status: "pending",
         token: token,
       });
+      const propertyDetails = await Property.findByPk(inviteData.property_id);
 
-      if (inviteData.receiver_email) {
-        const emailParams = {
-          to: inviteData.receiver_email,
-          subject: "You have been invited to RentAra",
-          html: `
-            <p>Hello ${inviteData.invitee_name || ""},</p>
-            <p>You have been invited to RentAra for the property with ID: ${
-              inviteData.property_id
-            }.</p>
-            <p>Please click on the following link to accept the invite: <a href="http://example.com/confirm-invite/${token}">Accept Invite</a></p>
-            <p>Thank you,</p>
-          `,
+      if (inviteData.receiver_id) {
+        emailParams = {
+          to: inviteData.receiver_email || inviteData.email,
+          subject: `${inviteData.sender_name} invited you ${propertyDetails?.address_line_1}, property in RentAra`,
+          html: existingUserInviteTemplate(invite, inviteData, propertyDetails),
         };
-
-        await sendEmail(emailParams);
+      } else {
+        emailParams = {
+          to: inviteData.receiver_email || inviteData.email,
+          subject: `${inviteData.sender_name} invited you in RentAra to rent ${propertyDetails?.address_line_1}, property`,
+          html: newUserInviteTemplate(invite, inviteData, propertyDetails),
+        };
       }
-
+      await sendEmail(emailParams);
       return { message: "Invite sent successfully!" };
     } catch (error) {
       throw new Error(error.message);

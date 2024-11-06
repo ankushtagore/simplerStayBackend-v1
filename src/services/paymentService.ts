@@ -299,13 +299,6 @@ export class PaymentService {
         // lock: transaction.LOCK.UPDATE, // Removed to prevent 'FOR UPDATE' errors
       });
 
-      // Handle case where no pending payments are found
-      // if (!payments || payments.length === 0) {
-      //   throw new Error(
-      //     "No pending payments found for this tenant and property."
-      //   );
-      // }
-
       let paymentAmount = parseFloat(paymentRequest.requested_amount);
       if (isNaN(paymentAmount) || paymentAmount <= 0) {
         throw new Error("Invalid payment amount.");
