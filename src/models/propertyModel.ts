@@ -49,6 +49,10 @@ export const Property: any = sequelize.define(
       type: DataTypes.DECIMAL(10, 2),
       allowNull: true,
     },
+    security_deposit: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: true,
+    },
     bedrooms: {
       type: DataTypes.INTEGER,
       allowNull: true,

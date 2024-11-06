@@ -1,4 +1,5 @@
 import { User } from "../models/user";
+import { v4 as uuidv4 } from "uuid";
 import _ from "lodash";
 import * as appUtils from "../utils/appUtils";
 import * as constants from "../utils/constant";
@@ -15,6 +16,14 @@ import { PropertyService } from "./propertyService";
 import { Owner } from "../models/ownerModel";
 import { OAuth2Client } from "google-auth-library";
 import { NewsLetter } from "../models/newsletterModel";
+import { otpEmailTemplate } from "../templates/invitationTemplates";
+import crypto from "crypto";
+import bcrypt from "bcrypt";
+
+interface ResetPasswordResponse {
+  success: boolean;
+  message: string;
+}
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 export class UserManagementService {
@@ -269,6 +278,7 @@ export class UserManagementService {
           "phone_number",
           "role_id",
           "status",
+          "image_url",
         ],
       });
 
@@ -309,7 +319,7 @@ export class UserManagementService {
       }
 
       await tableName.create(params);
-      await propertyService.updateProperty(reqData.property_id, tenantDetails);
+      // await propertyService.updateProperty(reqData.property_id, tenantDetails);
       return { message: "New account created successfully!" };
     } catch (err) {
       console.log(err);
@@ -516,6 +526,87 @@ export class UserManagementService {
       return user;
     } catch (error) {
       console.log(error.message);
+    }
+  }
+  public async forgotPassword(email: string) {
+    try {
+      const user = await User.findOne({ where: { email: email } });
+
+      if (user) {
+        // Generate a 6-digit OTP
+        const otp = this.generateOTP();
+
+        // Hash the OTP before storing
+        const hashedOTP = await bcrypt.hash(otp, 10);
+
+        // Set OTP and expiry (10 minutes)
+        user.otp = hashedOTP;
+        user.otp_expiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 1 day
+
+        await user.save();
+
+        // Send OTP via email
+        const emailParams = {
+          to: email,
+          subject: `Password Change OTP(${otp}) for RentAra`,
+          html: otpEmailTemplate(user.name, otp),
+        };
+
+        await helperFunction.sendEmail(emailParams);
+        return {
+          success: true,
+          message: "Check OTP in the email.",
+        };
+      }
+      throw new Error("Check the email account");
+    } catch (error) {
+      console.error("Error in forgotPassword:", error);
+      throw new Error(
+        "An error occurred while processing the password reset request."
+      );
+    }
+  }
+
+  private generateOTP(): string {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+  }
+
+  // Reset Password Service Method
+  public async resetPassword(
+    email: string,
+    otp: string,
+    newPassword: string
+  ): Promise<ResetPasswordResponse> {
+    try {
+      const user = await User.findOne({ where: { email: email.trim() } });
+      if (!user || !user.otp || !user.otp_expiry) {
+        throw new Error("Invalid OTP or email.");
+      }
+      // Check if OTP is expired
+      if (user.otp_expiry < new Date()) {
+        throw new Error("OTP has expired. Please request a new one.");
+      }
+      // Verify OTP
+      const isOTPValid = await bcrypt.compare(otp, user.otp);
+      if (!isOTPValid) {
+        throw new Error("Invalid OTP.");
+      }
+      // Hash the new password
+      const hashedPassword = await bcrypt.hash(newPassword, 12);
+      user.password = hashedPassword;
+      // Clear OTP fields
+      user.otp = null;
+      user.otp_expiry = null;
+      await user.save();
+      return {
+        success: true,
+        message: "Your password has been reset successfully.",
+      };
+    } catch (error) {
+      console.error("Error in resetPassword:", error);
+      throw new Error(
+        error?.message || "An error occurred while resetting the password."
+      );
     }
   }
 }

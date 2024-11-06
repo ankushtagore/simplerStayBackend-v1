@@ -39,6 +39,9 @@ userRoute.put(
   auth.validateUserToken,
   userManagementController.changePassword
 );
+
+userRoute.post("/forgot-password", userManagementController.forgotPassword);
+userRoute.post("/reset-password", userManagementController.resetPassword);
 userRoute.post(
   "/sign-in",
   // joiSchemaValidation.validateBody(signIn),
