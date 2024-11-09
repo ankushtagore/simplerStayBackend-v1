@@ -43,6 +43,13 @@ userRoute.put(
 userRoute.post("/forgot-password", userManagementController.forgotPassword);
 userRoute.post("/reset-password", userManagementController.resetPassword);
 userRoute.post(
+  "/delete-account",
+  auth.validateUserToken,
+  userManagementController.deleteMyAccount
+);
+userRoute.post("/delete-account-web", userManagementController.deleteMyAccount);
+
+userRoute.post(
   "/sign-in",
   // joiSchemaValidation.validateBody(signIn),
   userManagementController.signIn

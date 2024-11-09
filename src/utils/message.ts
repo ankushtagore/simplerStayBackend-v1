@@ -214,4 +214,12 @@ export const msg = {
   CONTENT_EXIST_IN_PLAYLIST: "Content already exists in playlist",
   SOBERCOUNT_UPDATED: "Sober count updated successfully.",
   SOBERCOUNT_ALREADY_ACTIVATED: "Sober count already actived.",
+  ALREADY_SCHEDULED_FOR_DELETION: "Account deletion is already scheduled.",
+  DELETION_SCHEDULED:
+    "Your account is scheduled for deletion and will be permanently deleted after 2 weeks. You can cancel this deletion within the next 14 days by logging back in.",
+  FAILED_TO_DELETE_ACCOUNT: "Failed to delete account.",
+  NO_DELETION_SCHEDULED: "No account deletion is scheduled.",
+  DELETION_CANCELLED: "Your account deletion has been cancelled.",
+  DELETION_PENDING:
+    "Your account is scheduled for deletion. Please cancel the deletion within 14 days if this was a mistake.",
 };

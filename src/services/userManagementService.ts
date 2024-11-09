@@ -390,7 +390,7 @@ export class UserManagementService {
     }
   }
 
-  public async signIn(request: any) {
+  public async signIn(request) {
     try {
       if (
         _.isEmpty(request.body.email.trim()) ||
@@ -398,7 +398,7 @@ export class UserManagementService {
       ) {
         throw new Error(msg.REQUEST_VALIDATION_MESSAGE);
       }
-      let query: any = {};
+      let query = {};
 
       query[Op.or] = [
         {
@@ -415,6 +415,8 @@ export class UserManagementService {
         "password",
         "role_id",
         "image_url",
+        "is_deletion_scheduled",
+        "deletion_scheduled_at",
       ];
       let userExist = await User.findOne({
         where: query,
@@ -423,6 +425,7 @@ export class UserManagementService {
       if (_.isEmpty(userExist)) {
         throw new Error(msg.INVALID_EMAIL_USERNAME);
       }
+
       const validPassword = await appUtils.comparePassword(
         request.body.password,
         userExist.password
@@ -430,10 +433,31 @@ export class UserManagementService {
       if (!validPassword) {
         throw new Error(msg.WRONG_PASSWORD);
       }
+
+      // Check if deletion is scheduled and within the grace period
+      if (userExist.is_deletion_scheduled) {
+        const now = new Date();
+        const deletionDate = new Date(userExist.deletion_scheduled_at);
+
+        if (now < deletionDate) {
+          // Automatically cancel deletion
+          await User.update(
+            {
+              deletion_scheduled_at: null,
+              is_deletion_scheduled: false,
+            },
+            { where: { id: userExist.id } }
+          );
+
+          // Optionally, send an email notifying the user that deletion was canceled
+          await helperFunction.sendEmail(userExist);
+        }
+      }
+
       let token = await helperFunction.generateAuthToken(userExist, "365d");
       return { UserData: userExist, token };
     } catch (error) {
-      AppLogger.error("error in sigin", error);
+      AppLogger.error("error in signIn", error);
       throw new Error(error.message);
     }
   }
@@ -467,15 +491,76 @@ export class UserManagementService {
     }
   }
   /**************** DELETE MY ACCOUNT API ******************** */
-  public async deleteMyAccount(params: any, user: any) {
+
+  public async deleteMyAccount(request) {
     try {
-      let userExist = await User.findOne({ where: { id: user.uid } });
-      if (!userExist) {
-        throw new Error(msg.USERNOTFOUND);
+      let { email, password, userId } = request;
+
+      // Check if email and password are provided, or userId is provided
+      if ((!email || !password) && !userId) {
+        throw new Error("Please provide either email and password or userId.");
       }
-      return User.destroy({ where: { id: user.uid } });
+
+      let userExist;
+      // Find user by email and password if provided, otherwise by userId
+      if (email && password) {
+        email = email.trim();
+
+        let attributes = [
+          "id",
+          "name",
+          "email",
+          "password",
+          "is_deletion_scheduled",
+          "deletion_scheduled_at",
+        ];
+        userExist = await User.findOne({ where: { email }, attributes });
+
+        if (!userExist) {
+          throw new Error("Invalid email or password.");
+        }
+
+        const validPassword = await appUtils.comparePassword(
+          password,
+          userExist.password
+        );
+        if (!validPassword) {
+          throw new Error("Invalid email or password.");
+        }
+      } else {
+        userExist = await User.findOne({ where: { id: userId } });
+        if (!userExist) {
+          throw new Error("User not found.");
+        }
+      }
+
+      // Check if account deletion is already scheduled
+      if (userExist.is_deletion_scheduled) {
+        throw new Error("Account deletion is already scheduled.");
+      }
+
+      // Schedule deletion for 2 weeks from now
+      const deletionScheduledAt = new Date();
+      deletionScheduledAt.setDate(deletionScheduledAt.getDate() + 14); // 14 days
+
+      await User.update(
+        {
+          is_deletion_scheduled: true,
+          deletion_scheduled_at: deletionScheduledAt,
+        },
+        { where: { id: userExist.id } }
+      );
+
+      // Optionally, send an email notifying the user of the scheduled deletion
+      await helperFunction.sendEmail(userExist);
+
+      return {
+        message:
+          "Account deletion scheduled successfully. It will be deleted after 2 weeks unless canceled.",
+      };
     } catch (error) {
-      throw new Error(error);
+      AppLogger.error("error in deleteAccount", error);
+      throw new Error(error.message);
     }
   }
 
