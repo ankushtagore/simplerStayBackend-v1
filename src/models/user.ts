@@ -82,6 +82,15 @@ export const User: any = sequelize.define(
       allowNull: false,
       defaultValue: literal("CURRENT_TIMESTAMP"),
     },
+    deletion_scheduled_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    is_deletion_scheduled: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     tableName: "users",

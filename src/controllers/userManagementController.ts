@@ -21,6 +21,19 @@ export class UserManagementController {
     }
   }
 
+  public async deleteMyAccount(req, res) {
+    try {
+      const payload = req.body;
+      if (req?.user?.user_id) {
+        req.body.userId = req?.user?.user_id;
+      }
+      const resp = await userManagementService.deleteMyAccount(payload);
+      res.status(201).json(resp);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
   public async addTenantByOwner(req, res) {
     try {
       const resp = await userManagementService.addTenantByOwner(req);

@@ -9,7 +9,11 @@ import swaggerDocument from "./swagger.json";
 import cors from "cors";
 import { AppLogger } from "./utils/app-logger";
 import { sequelize } from "./connection";
-import { gracePeriodChecker, rentScheduler } from "./schedulers/dailyRent";
+import {
+  gracePeriodChecker,
+  rentScheduler,
+  scheduleDeletionTask,
+} from "./schedulers/dailyRent";
 const path = require("path");
 const fs = require("fs");
 
@@ -34,6 +38,7 @@ const options: cors.CorsOptions = {
 
 rentScheduler.start();
 gracePeriodChecker.start();
+scheduleDeletionTask();
 
 // Middleware to log and increment API hit count
 app.use((req, res, next) => {

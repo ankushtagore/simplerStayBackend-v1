@@ -9,6 +9,9 @@ import { PaymentStatus } from "../models/paymentStatus";
 import { Payment } from "../models/paymentModal";
 import financialService from "../services/financialService";
 import { PaymentTransactions } from "../models/paymentTransactions";
+import { AppLogger } from "../utils/app-logger";
+import { User } from "../models/user";
+import { sendEmail } from "../utils/helperFunction";
 
 // Set default timezone for moment.js
 moment.tz.setDefault("Asia/Kolkata");
@@ -316,4 +319,55 @@ const gracePeriodChecker = cron.schedule(
   }
 );
 
-export { rentScheduler, gracePeriodChecker };
+async function deleteScheduledAccounts() {
+  // AppLogger.info("Running scheduled task: deleteScheduledAccounts");
+
+  try {
+    const now = new Date();
+    const usersToDelete = await User.findAll({
+      where: {
+        is_deletion_scheduled: true,
+        deletion_scheduled_at: {
+          [Op.lte]: now,
+        },
+      },
+    });
+
+    if (usersToDelete.length === 0) {
+      // AppLogger.info("No user accounts scheduled for deletion at this time.");
+      return;
+    }
+
+    for (const user of usersToDelete) {
+      await User.destroy({ where: { id: user.id } });
+      // AppLogger.info(`Deleted user account: ${user.id} (${user.email})`);
+
+      // Send deletion completed email
+      await sendEmail(user);
+    }
+
+    AppLogger.info(
+      "Scheduled account deletions completed successfully.",
+      usersToDelete
+    );
+  } catch (error) {
+    AppLogger.error("Error during scheduled account deletions:", error);
+  }
+}
+
+/**
+ * Initializes the cron job to run the deletion task daily at midnight.
+ */
+function scheduleDeletionTask() {
+  // Schedule the task to run daily at midnight (00:00)
+  cron.schedule("0 0 * * *", () => {
+    deleteScheduledAccounts();
+  });
+
+  // AppLogger.info(
+  //   "Scheduled account deletion task initialized to run daily at midnight.",
+  //   "ds"
+  // );
+}
+
+export { rentScheduler, gracePeriodChecker, scheduleDeletionTask };
