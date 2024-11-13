@@ -26,9 +26,9 @@ export class InviteController {
     try {
       const userId = req.user.user_id;
       const inviteDetails = await invitesService.getInvites(userId);
-    //   if (!inviteDetails || inviteDetails.length === 0) {
-    //     return res.status(404).json({ message: "Account details not found" });
-    //   }
+      //   if (!inviteDetails || inviteDetails.length === 0) {
+      //     return res.status(404).json({ message: "Account details not found" });
+      //   }
       res.status(200).json(inviteDetails);
     } catch (error) {
       res.status(500).json({ message: error.message });
