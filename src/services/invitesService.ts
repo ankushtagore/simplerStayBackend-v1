@@ -35,12 +35,16 @@ export class InviteService {
       if (inviteData.receiver_id) {
         emailParams = {
           to: inviteData.receiver_email || inviteData.email,
+          from: "support@rentara.in",
+          rentaraAS: "RentAra Invite",
           subject: `${inviteData.sender_name} invited you ${propertyDetails?.address_line_1}, property in RentAra`,
           html: existingUserInviteTemplate(invite, inviteData, propertyDetails),
         };
       } else {
         emailParams = {
           to: inviteData.receiver_email || inviteData.email,
+          from: "support@rentara.in",
+          rentaraAS: "RentAra Invite",
           subject: `${inviteData.sender_name} invited you in RentAra to rent ${propertyDetails?.address_line_1}, property`,
           html: newUserInviteTemplate(invite, inviteData, propertyDetails),
         };
@@ -118,13 +122,21 @@ export class InviteService {
       const terms = await TermsAndConditions.findOne({
         where: { owner_user_id: invites?.[0]?.sender_id },
       });
+      const senderDetails = await User.findByPk(invites?.[0]?.sender_id);
+      console.log("senderDetails", senderDetails);
+
       if (invites.length === 0) {
         // return { message: "No pending invites", invites: [] };
         throw new Error("No pending invites");
       }
 
       // Return the invites along with the associated property data
-      return { message: "Invites found", invites, terms: terms };
+      return {
+        message: "Invites found",
+        invites,
+        terms: terms,
+        ownerName: senderDetails?.name,
+      };
     } catch (error) {
       // Handle any unexpected errors
       return { message: "An error occurred", error: error.message };

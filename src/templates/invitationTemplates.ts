@@ -28,7 +28,7 @@ const existingUserInviteTemplate = (
   const senderName = "John Doe"; // Replace with fetched data: await fetchUserById(inviteRecord.sender_id).name
 
   // Generate the confirmation link using the token
-  const confirmationLink = `https://rentara.com/confirm?token=${inviteRecord.token}`;
+  const confirmationLink = `https://rentara.in/confirm?token=${inviteRecord.token}`;
 
   return `
     <!DOCTYPE html>
@@ -167,7 +167,7 @@ const existingUserInviteTemplate = (
           <a href="${confirmationLink}" class="cta-button">Accept Invitation</a>
           <!-- Additional Information -->
           <p>
-            If you have any questions or need assistance, feel free to reach out to us at <a href="mailto:support@rentara.com">support@rentara.com</a> or call us at +918171556685.
+            If you have any questions or need assistance, feel free to reach out to us at <a href="mailto:support@rentara.in">support@rentara.in</a> or call us at +918171556685.
           </p>
           <p>
             Welcome to your new home!
@@ -180,11 +180,11 @@ const existingUserInviteTemplate = (
         <!-- Footer -->
         <div class="footer">
           <p>
-            <a href="https://rentara.com/unsubscribe" target="_blank">Unsubscribe</a> |
-            <a href="https://rentara.com/unsubscribe/preferences" target="_blank">Unsubscribe Preferences</a>
+            <a href="https://rentara.in/unsubscribe" target="_blank">Unsubscribe</a> |
+            <a href="https://rentara.in/unsubscribe/preferences" target="_blank">Unsubscribe Preferences</a>
           </p>
           <p>
-            RentAra Inc., 1234 Main Street, Anytown, USA
+            RentAra Inc., Shri ram building, Marine lines, Mumbai-400002
           </p>
         </div>
       </div>
@@ -201,10 +201,10 @@ const existingUserInviteTemplate = (
  */
 const newUserInviteTemplate = (inviteData, inviteRecord, propertyDetails) => {
   // Similar structure as existingUserInviteTemplate
-  const inviteeName = "Veer"; // Replace with fetched data
+  const inviteeName = ""; // Replace with fetched data
   const propertyAddress = "1234 Elm Street, Springfield, IL"; // Replace with fetched data
   const senderName = "John Doe"; // Replace with fetched data
-  const confirmationLink = `https://rentara.com/confirm?token=${inviteRecord.token}`;
+  const confirmationLink = `https://rentara.in/confirm?token=${inviteRecord.token}`;
 
   return `
     <!DOCTYPE html>
@@ -304,16 +304,35 @@ const newUserInviteTemplate = (inviteData, inviteRecord, propertyDetails) => {
         <div class="content">
           <h1>Hello ${inviteeName},</h1>
           <p>
-            You've been invited to join RentAra as a Tenant! RentAra is a platform designed to make managing your rental properties effortless and efficient.
+            ${
+              inviteData?.sender_name
+            } invited you to join RentAra as a Tenant! RentAra is a platform designed to make your life effortless and efficient when living on rent.
           </p>
+              <p>
+            We're excited to have you join RentAra App for the property located at <strong>${
+              propertyDetails?.address_line_1
+            }</strong>. This platform is designed to make your rental experience seamless and enjoyable.
+          </p>
+          <!-- Property Details -->
+          <div class="property-details">
+            <h2>Property Details:</h2>
+            <p><strong>Address:</strong> ${propertyDetails?.address_line_1}</p>
+                        <p><strong>City :</strong> ${propertyDetails?.city}</p>
+
+            <p><strong>Check-In Date:</strong> ${moment(
+              inviteData.check_in_date
+            ).format("DD/MM/YYYY")}</p>
+            <p><strong>Role:</strong> ${
+              inviteData.role.charAt(0).toUpperCase() + inviteData.role.slice(1)
+            }</p>
+          </div>
           <!-- Benefits Section -->
           <div class="benefits">
             <h2>Why Choose RentAra?</h2>
             <ul>
-              <li>Streamlined Communication: Easily communicate with your tenants.</li>
+              <li>Streamlined Communication: Easily communicate with your Landlord.</li>
               <li>Secure Payments: Manage and track rent payments with ease.</li>
-              <li>Maintenance Management: Handle maintenance requests efficiently.</li>
-              <li>Comprehensive Dashboard: Access all your property information in one place.</li>
+              <li>Maintenance Management: send maintenance requests to owner efficiently.</li>
             </ul>
           </div>
           <!-- Next Steps -->
@@ -329,24 +348,24 @@ const newUserInviteTemplate = (inviteData, inviteRecord, propertyDetails) => {
           <a href="${confirmationLink}" class="cta-button">Create Account</a>
           <!-- Additional Information -->
           <p>
-            If you have any questions or need assistance, feel free to reach out to us at <a href="mailto:support@rentara.com">support@rentara.com</a> or call us at +918171556685.
+            If you have any questions or need assistance, feel free to reach out to us at <a href="mailto:support@rentara.in">support@rentara.in</a> or call us at +918171556685.
           </p>
           <p>
             We're excited to have you on board!
           </p>
           <p>
             Best Regards,<br>
-            ${senderName || "RentAra Team"}
+            ${inviteData?.sender_name || "RentAra Team"}
           </p>
         </div>
         <!-- Footer -->
         <div class="footer">
           <p>
-            <a href="https://rentara.com/unsubscribe" target="_blank">Unsubscribe</a> |
-            <a href="https://rentara.com/unsubscribe/preferences" target="_blank">Unsubscribe Preferences</a>
+            <a href="https://rentara.in/unsubscribe" target="_blank">Unsubscribe</a> |
+            <a href="https://rentara.in/unsubscribe/preferences" target="_blank">Unsubscribe Preferences</a>
           </p>
           <p>
-            RentAra Inc., 1234 Main Street, Anytown, USA
+            RentAra Inc., Shri ram building, Marine lines, Mumbai-400002
           </p>
         </div>
       </div>
@@ -441,8 +460,8 @@ const otpEmailTemplate = (userName: string, otp: string) => `
       </div>
       <div class="footer">
         <p>
-          <a href="https://rentara.com/unsubscribe" target="_blank">Unsubscribe</a> |
-          <a href="https://rentara.com/unsubscribe/preferences" target="_blank">Unsubscribe Preferences</a>
+          <a href="https://rentara.in/unsubscribe" target="_blank">Unsubscribe</a> |
+          <a href="https://rentara.in/unsubscribe/preferences" target="_blank">Unsubscribe Preferences</a>
         </p>
         <p>
           RentAra Inc., Shri ram building, Marine lines, Mumbai
