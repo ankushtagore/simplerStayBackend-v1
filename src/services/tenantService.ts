@@ -418,14 +418,16 @@ export class TenantService {
       }
 
       // Update tenant's property_id, status, and owner_user_id
-      tenant.property_id = propertyId;
-      tenant.status = status;
-      tenant.owner_user_id = ownerId;
-      tenant.move_in_date = checkInDate;
+      if (status === 1) {
+        tenant.property_id = propertyId;
+        tenant.status = status;
+        tenant.owner_user_id = ownerId;
+        tenant.move_in_date = checkInDate;
+
+        await tenant.save({ transaction });
+      }
 
       // Save the tenant record
-      await tenant.save({ transaction });
-
       // Find the invite by receiver_id (userId), property_id, and sender_id (ownerId)
       const invite = await Invites.findOne({
         where: {

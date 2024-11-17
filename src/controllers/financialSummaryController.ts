@@ -26,4 +26,16 @@ export class FinancialSummaryController {
       return res.status(500).json({ message: "Internal server error." });
     }
   }
+
+  public async getOwnerPaymentSummary(req, res) {
+    try {
+      const userId = req.user.user_id;
+      const totalFinOwner = await financialService.getOwnerPaymentSummary(
+        userId
+      );
+      res.status(200).json(totalFinOwner);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  }
 }
