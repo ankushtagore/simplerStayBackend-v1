@@ -24,9 +24,10 @@ const addDays = (date, days) => {
 // Rent Scheduler: Runs every 30 seconds to handle rent payments and grace periods
 // Rent Scheduler: Runs every 16th of the month to handle rent payments
 const rentScheduler = cron.schedule(
-  "0 0 0 15 * *", // Runs every 16th of the month
+  // "0 0 0 15 * *", // Runs every 16th of the month
+  // "*/30 * * * * *", // Runs every 30 seconds
 
-  // "0 0 0 16 * *", // Runs every 16th of the month
+  "0 0 0 16 * *", // Runs every 16th of the month
   async () => {
     console.log("Running rent check scheduler...");
 
@@ -51,16 +52,32 @@ const rentScheduler = cron.schedule(
         const today = moment().startOf("day"); // Ensure time is set to start of the day
 
         for (const tenant of tenants) {
-          const moveInDate = moment(tenant?.move_in_date, "YYYY-MM-DD");
-          const moveOutDate = tenant?.move_out_date
-            ? moment(tenant?.move_out_date, "YYYY-MM-DD")
+          // Parse move_in_date
+          let moveInDate = moment(tenant?.move_in_date, "YYYY-MM-DD", true);
+          if (!moveInDate.isValid()) {
+            moveInDate = null;
+          }
+
+          // Parse move_out_date
+          let moveOutDate = tenant?.move_out_date
+            ? moment(tenant?.move_out_date, "YYYY-MM-DD", true)
             : null;
+          if (moveOutDate && !moveOutDate.isValid()) {
+            moveOutDate = null;
+          }
+
           const property = tenant?.property; // Access the associated Property model
           const gracePeriodDays = property?.grace_period_days || 5; // Default to 5 if not set
 
           // Deactivate tenant if move-out date has passed
           if (moveOutDate && today.isAfter(moveOutDate)) {
-            await Tenant.update({ status: 2 }, { transaction });
+            await Tenant.update(
+              { status: 2 },
+              {
+                where: { id: tenant.id },
+                transaction,
+              }
+            );
             console.log(
               `Tenant ID ${tenant?.user_id} deactivated due to move-out date.`
             );
@@ -68,8 +85,16 @@ const rentScheduler = cron.schedule(
           }
 
           // Skip tenants who haven't moved in yet
-          if (today.isBefore(moveInDate)) {
+          if (moveInDate && today.isBefore(moveInDate)) {
             console.log(`Tenant ID ${tenant?.user_id} has not yet moved in.`);
+            continue;
+          }
+
+          // If moveInDate is null, cannot proceed
+          if (!moveInDate) {
+            console.log(
+              `Invalid move-in date for Tenant ID ${tenant?.user_id}.`
+            );
             continue;
           }
 
@@ -106,7 +131,7 @@ const rentScheduler = cron.schedule(
             const existingPayment = await Payment.findOne({
               where: {
                 tenant_user_id: tenant?.user_id,
-                payment_date: paymentDateStr,
+                payment_date: paymentDateStr || null,
               },
               transaction,
             });
@@ -154,7 +179,7 @@ const rentScheduler = cron.schedule(
 
             if (property?.monthly_rent) {
               newPayments.push({
-                amount_due: property.monthly_rent,
+                amount_due: property?.monthly_rent,
                 payment_date: paymentDateStr,
                 due_date: dueDateStr,
                 grace_period_end: gracePeriodEndStr,
@@ -167,7 +192,7 @@ const rentScheduler = cron.schedule(
                 property_id: tenant?.property_id,
                 tenant_id: tenant?.id, // Use tenant ID
                 total_paid: "0.00",
-                balance: property.monthly_rent,
+                balance: property?.monthly_rent,
                 status: "pending",
               });
             }
@@ -193,6 +218,8 @@ const rentScheduler = cron.schedule(
               amount: "0.00",
               transaction_date: new Date(),
               status: payment?.status,
+              transaction_type: "status_change",
+              description: `Status set to ${payment?.status}`,
             }));
 
             await PaymentTransactions.bulkCreate(paymentTransactions, {

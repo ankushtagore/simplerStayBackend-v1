@@ -11,10 +11,10 @@ export const sendEmail = async (params) => {
 
     // Initialize `msg` with default properties
     const msg = {
-      to: "anktag@gmail.com",
+      to: params?.to,
       from: {
-        email: process.env.SENDGRID_FROM_EMAIL,
-        name: "Ankush Tagore (RenTara)",
+        email: params?.from || process.env.SENDGRID_FROM_EMAIL,
+        name: params?.rentaraAS || "Ankush Tagore from RentAra",
       },
       subject: params.subject,
       html: params.html,

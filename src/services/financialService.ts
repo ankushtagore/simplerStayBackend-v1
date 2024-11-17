@@ -1,9 +1,10 @@
 // services/financialService.ts
 
-import { Transaction } from "sequelize";
+import { Sequelize, Transaction } from "sequelize";
 import { Payment } from "../models/paymentModal";
 import { PaymentStatus } from "../models/paymentStatus";
 import { FinancialSummary } from "../models/financialSummary";
+import { sequelize } from "../connection";
 
 export class FinancialService {
   /**
@@ -104,6 +105,7 @@ export class FinancialService {
    * @param ownerUserId - ID of the owner
    * @returns Promise resolving to FinancialSummary object or null if not found
    */
+
   public async getFinancialSummary(
     tenantUserId: number,
     propertyId: number,
@@ -137,6 +139,54 @@ export class FinancialService {
           error instanceof Error ? error.message : String(error)
         }`
       ); // Enhanced error message
+    }
+  }
+
+  public async getOwnerPaymentSummary(ownerUserId: number) {
+    try {
+      const summary = await FinancialSummary.findOne({
+        attributes: [
+          [
+            Sequelize.fn("SUM", Sequelize.col("total_amount_due")),
+            "totalAmountDue",
+          ],
+          [
+            Sequelize.fn("SUM", Sequelize.col("total_amount_paid")),
+            "totalAmountPaid",
+          ],
+          [
+            Sequelize.fn("SUM", Sequelize.col("total_amount_pending")),
+            "totalAmountPending",
+          ],
+          [Sequelize.fn("SUM", Sequelize.col("total_credit")), "totalCredit"],
+        ],
+        where: { owner_user_id: ownerUserId },
+        raw: true,
+      });
+
+      if (!summary || Object.values(summary).every((value) => value === null)) {
+        console.log(
+          `No financial owner summary found for Owner ID: ${ownerUserId}.`
+        );
+        return null;
+      }
+
+      return {
+        totalAmountDue: parseFloat(summary.totalAmountDue) || 0.0,
+        totalAmountPaid: parseFloat(summary.totalAmountPaid) || 0.0,
+        totalAmountPending: parseFloat(summary.totalAmountPending) || 0.0,
+        totalCredit: parseFloat(summary.totalCredit) || 0.0,
+      };
+    } catch (error) {
+      console.error(
+        `Error retrieving financial owner summary for Owner ID: ${ownerUserId}:`,
+        error
+      );
+      throw new Error(
+        `Failed to retrieve financial summary: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
     }
   }
 }
