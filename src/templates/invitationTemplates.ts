@@ -138,7 +138,7 @@ const existingUserInviteTemplate = (
                         <p><strong>City :</strong> ${propertyDetails?.city}</p>
 
             <p><strong>Check-In Date:</strong> ${formatDate(
-              inviteData.check_in_date
+              inviteData?.check_in_date
             )}</p>
             <p><strong>Role:</strong> ${
               inviteData.role.charAt(0).toUpperCase() + inviteData.role.slice(1)
@@ -320,7 +320,7 @@ const newUserInviteTemplate = (inviteData, inviteRecord, propertyDetails) => {
                         <p><strong>City :</strong> ${propertyDetails?.city}</p>
 
             <p><strong>Check-In Date:</strong> ${moment(
-              inviteData.check_in_date
+              inviteData?.check_in_date
             ).format("DD/MM/YYYY")}</p>
             <p><strong>Role:</strong> ${
               inviteData.role.charAt(0).toUpperCase() + inviteData.role.slice(1)
