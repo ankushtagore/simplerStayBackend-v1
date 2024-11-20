@@ -49,8 +49,7 @@ app.use((req, res, next) => {
 
 // Use cors middleware
 app.use(cors(options));
-app.use(bodyParser.urlencoded({ extended: false, limit: "50mb" }));
-app.use(bodyParser.json({ limit: "50mb" }));
+
 AppLogger.configureLogger();
 
 /**

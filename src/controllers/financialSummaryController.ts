@@ -4,7 +4,7 @@ import { getRole } from "../utils/helperFunction";
 import financialService from "../services/financialService";
 
 export class FinancialSummaryController {
-  public async getFinancialSummary(req: Request, res: Response) {
+  public async getFinancialSummary(req, res) {
     const { propertyId, ownerUserId } = req.query;
     const tenantUserId = req.user.user_id;
 

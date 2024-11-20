@@ -27,6 +27,12 @@ userRoute.post(
   // joiSchemaValidation.validateBody(signUp),
   userManagementController.signUp
 );
+userRoute.post(
+  "/add-device",
+  auth.validateUserToken,
+  // joiSchemaValidation.validateBody(signUp),
+  userManagementController.addDevice
+);
 userRoute.post("/add-tenant", userManagementController.addTenantByOwner);
 userRoute.post(
   "/find-user",

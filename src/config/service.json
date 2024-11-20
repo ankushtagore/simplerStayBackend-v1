@@ -1,0 +1,40 @@
+{
+  "project_number": "431250242620",
+  "project_id": "rentara1",
+  "storage_bucket": "rentara1.firebasestorage.app",
+  "mobilesdk_app_id": "1:431250242620:android:f43f50aa9f93ba84b79739",
+  "current_key": "AIzaSyDJv8pPwbOtHJJxixjxml42bdQaFXfePkk",
+  "private_key": "AIzaSyDJv8pPwbOtHJJxixjxml42bdQaFXfePkk",
+  "client_email": "rentaraofficial@gmail.com",
+
+  "project_info": {
+    "project_number": "431250242620",
+    "project_id": "rentara1",
+    "storage_bucket": "rentara1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:431250242620:android:f43f50aa9f93ba84b79739",
+        "android_client_info": {
+          "package_name": "com.rentara"
+        }
+      },
+      "oauth_client": [""],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJv8pPwbOtHJJxixjxml42bdQaFXfePkk"
+        }
+      ],
+      "services": {
+        "messaging_service": {
+          "status": 1
+        },
+        "appinvite_service": {
+          "other_platform_oauth_client": [""]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

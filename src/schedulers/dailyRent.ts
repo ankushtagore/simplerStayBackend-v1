@@ -65,8 +65,8 @@ const rentScheduler = cron.schedule(
           if (moveOutDate && !moveOutDate.isValid()) {
             moveOutDate = null;
           }
-
-          const property = tenant?.property; // Access the associated Property model
+          // Access the associated Property model included in tenant model
+          const property = tenant?.property;
           const gracePeriodDays = property?.grace_period_days || 5; // Default to 5 if not set
 
           // Deactivate tenant if move-out date has passed
@@ -106,7 +106,7 @@ const rentScheduler = cron.schedule(
             monthDiff = moveOutDate.diff(moveInDate, "months");
           }
 
-          // Ensure monthDiff is not negative
+          // Ensure monthDiff (number of months since move-in date) is not negative
           if (monthDiff < 0) {
             console.log(
               `No payments to process for Tenant ID ${tenant?.user_id}.`
