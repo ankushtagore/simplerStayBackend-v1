@@ -18,30 +18,20 @@ export class AppLogger {
 
   private static SetLogger() {
     const transport = new transports.DailyRotateFile({
-      dirname: './logs/',
+      dirname: "./logs/",
       filename: path.join(AppLogger.logDirectory, "starter-%DATE%.log"),
-      datePattern: 'YYYY-MM-DD',
-      maxSize: '20m',
-      maxFiles: '15d',
-      level: 'debug'
+      datePattern: "YYYY-MM-DD",
+      maxSize: "20m",
+      maxFiles: "15d",
+      level: "debug",
     });
 
     this.logger = createLogger({
-      level: 'debug',
-      format: combine(
-        timestamp(),
-        errors({ stack: true }),
-        json()
-      ),
-      transports: [
-        new transports.Console(),
-        transport
-      ]
+      level: "debug",
+      format: combine(timestamp(), errors({ stack: true }), json()),
+      transports: [new transports.Console(), transport],
     });
   }
-
-
-
 
   public static configureLogger() {
     this.CreateLogFolderIfNotExists();

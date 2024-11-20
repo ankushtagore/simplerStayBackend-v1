@@ -1,8 +1,19 @@
+import { addDeviceToken } from "../services/deviceTokenService";
 import { UserManagementService } from "../services/userManagementService";
 
 const userManagementService = new UserManagementService();
 
 export class UserManagementController {
+  public async addDevice(req, res) {
+    try {
+      req.body.userId = req.user.user_id;
+      const result = await addDeviceToken(req.body);
+      return res.status(200).json(result);
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
+    }
+  }
+
   public async signIn(req, res) {
     try {
       const result = await userManagementService.signIn(req);

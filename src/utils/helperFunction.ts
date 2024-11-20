@@ -1,20 +1,86 @@
-const jwt = require("jsonwebtoken");
-const sgMail = require("@sendgrid/mail");
-const axios = require("axios");
+// utils/helperFunction.ts
+
+import sgMail from "@sendgrid/mail";
+import axios from "axios";
+import { notificationJson } from "../config/notificationsConfig";
 import { AppLogger } from "./app-logger";
+import { DeviceToken } from "../models/deviceTokenModel"; // Adjust the path as necessary
+import admin from "../config/firebase";
+// import admin from "firebase-admin";
 
-sgMail.setApiKey(process.env.SENDGRID_API_KEY); // Check if API key matches environment variable
+// Initialize SendGrid
+sgMail.setApiKey(process.env.SENDGRID_API_KEY || "");
 
+// Send Notification using Firebase Admin SDK
+export const sendNotification = async (deviceTokens, notificationData) => {
+  try {
+    // Ensure deviceTokens is an array
+    const tokensArray = Array.isArray(deviceTokens)
+      ? deviceTokens
+      : [deviceTokens];
+
+    const message = {
+      tokens: tokensArray,
+      notification: {
+        title: notificationData.title,
+        body: notificationData.body,
+        // image: process.env.NotificationIcon, // Optional: Add an image URL if needed
+      },
+      data: notificationData.data || {},
+      // android: {
+      //   priority: "high",
+      // },
+      apns: {
+        payload: {
+          aps: {
+            sound: "default",
+          },
+        },
+      },
+    };
+
+    const response = await admin
+      .messaging()
+      .sendEachForMulticast(message, true);
+    console.log("response---------", response?.error);
+    // AppLogger.info("Notification(s) sent successfully:", response);
+
+    // Handle failed tokens
+    if (response.failureCount > 0) {
+      const failedTokens: string[] = [];
+      response.responses.forEach((resp, idx) => {
+        if (!resp.success) {
+          failedTokens.push(tokensArray[idx]);
+        }
+      });
+
+      if (failedTokens.length > 0) {
+        // Remove failed tokens from the database
+        await DeviceToken.destroy({
+          where: { token: failedTokens },
+        });
+        AppLogger.info(
+          `Removed ${failedTokens.length} invalid device token(s) from the database.`,
+          {}
+        );
+      }
+    }
+
+    return response;
+  } catch (error) {
+    AppLogger.error("Error sending notification(s):", error);
+    throw error;
+  }
+};
+
+// Send Email using SendGrid
 export const sendEmail = async (params) => {
   try {
-    console.log("Email params:", params); // Debugging
-
-    // Initialize `msg` with default properties
-    const msg = {
-      to: params?.to,
-      from: {
-        email: params?.from || process.env.SENDGRID_FROM_EMAIL,
-        name: params?.rentaraAS || "Ankush Tagore from RentAra",
+    const msg: sgMail.MailDataRequired = {
+      to: params.to,
+      from: params.from || {
+        email: process.env.SENDGRID_FROM_EMAIL || "",
+        name: "Ankush Tagore from RentAra",
       },
       subject: params.subject,
       html: params.html,
@@ -22,136 +88,122 @@ export const sendEmail = async (params) => {
     };
 
     const emailRes = await sgMail.send(msg);
-    console.log("Email sent successfully:", emailRes); // Optional logging
+    AppLogger.info("Email sent successfully:", emailRes);
     return emailRes;
-  } catch (error) {
+  } catch (error: any) {
     if (error.response) {
-      console.error("SendGrid Error:", error.response.body.errors);
+      AppLogger.error("SendGrid Error:", error.response.body.errors);
       throw new Error(error.response.body.errors[0].message);
     }
+    AppLogger.error("Error sending email:", error);
     throw new Error(
       error.message || "An error occurred while sending the email."
     );
   }
 };
 
-export const generateAuthToken = (user, time) => {
-  let obj;
-  if (time)
-    obj = {
+// Generate Authentication Token
+export const generateAuthToken = (user: { id: number }, time?: string) => {
+  let options;
+  if (time) {
+    options = {
       expiresIn: time,
     };
-  return new Promise((resolve, reject) => {
-    let token = jwt
-      .sign(
-        {
-          id: user.id,
-          // moduleWisePermissions:user.moduleWisePermissions
-        },
-        process.env.SECRET_KEY,
-        obj
-      )
-      .toString();
-    resolve(token);
-  }).catch((err) => {
-    AppLogger.error("error in generating token", err);
-  });
-};
+  }
 
-export const generateForgotPasswordToken = (user, time) => {
-  let obj;
-  if (time)
-    obj = {
-      expiresIn: time,
-    };
-  return new Promise((resolve, reject) => {
-    let token = jwt
-      .sign(
-        {
-          id: user.id,
-        },
-        process.env.FORGOT_PASSWORD_SECRET_KEY,
-        obj
-      )
-      .toString();
-    resolve(token);
-  }).catch((err) => {
-    AppLogger.error("error in generating token", err);
-  });
-};
-
-export const httpRequestHandler = async (
-  url: string,
-  method: string = "GET",
-  data: any = null
-) => {
-  return new Promise((resolve, reject) => {
-    let request: any = {
-      method,
-      url,
-    };
-    if (method != "GET") {
-      request = {
-        ...request,
-        data,
-      };
-    }
-    axios(request)
-      .then((response) => {
-        resolve(response.data);
+  return new Promise<string>((resolve, reject) => {
+    const token = admin
+      .auth()
+      .createCustomToken(user.id.toString()) // Using Firebase custom tokens instead of JWT
+      .then((customToken) => {
+        resolve(customToken);
       })
       .catch((err) => {
-        reject(err.response.data.message);
+        AppLogger.error("Error in generating auth token:", err);
+        reject(err);
       });
   });
 };
 
-export const sendMailNotification = async (params, attribute) => {
+// Generate Forgot Password Token (Consider using Firebase's built-in password reset)
+export const generateForgotPasswordToken = async (
+  user: { id: number },
+  time?: string
+) => {
+  // Firebase Admin SDK does not support generating password reset tokens directly.
+  // Consider using Firebase Authentication's password reset email feature instead.
+  // Alternatively, you can generate a custom token or use another method.
+  // Here's a placeholder implementation:
   try {
-    const user = <any>{};
-    user.to = params.map((data) => {
-      return data.email;
-    });
-    user.html = attribute.html;
-    user.text = attribute.text;
-    user.subject = attribute.subject;
-    user.name = attribute.name;
-    await sendEmail(user);
+    const customToken = await admin
+      .auth()
+      .createCustomToken(user.id.toString());
+    return customToken;
   } catch (error) {
-    throw new Error(error);
+    AppLogger.error("Error in generating forgot password token:", error);
+    throw error;
   }
 };
 
-/**function for push notification */
-export const sendPushNotification = async (response) => {
+// HTTP Request Handler using Axios
+export const httpRequestHandler = async (
+  url: string,
+  method: "GET" | "POST" | "PUT" | "DELETE" = "GET",
+  data: any = null
+) => {
   try {
-    let message = <any>{};
-    message.notification = {
+    const response = await axios({
+      method,
+      url,
+      data: method !== "GET" ? data : undefined,
+    });
+    return response.data;
+  } catch (err: any) {
+    AppLogger.error("HTTP Request Error:", err);
+    throw new Error(
+      err.response?.data?.message ||
+        "An error occurred during the HTTP request."
+    );
+  }
+};
+
+// Send Mail Notification
+export const sendMailNotification = async (params: any, attribute: any) => {
+  try {
+    let user: EmailParams = {
+      to: params.map((data: any) => data.email),
+      html: attribute.html,
+      subject: attribute.subject,
+      // Add other fields as necessary
+    };
+    await sendEmail(user);
+  } catch (error) {
+    AppLogger.error("Error in sendMailNotification:", error);
+    throw error;
+  }
+};
+
+// Send Push Notification
+export const sendPushNotification = async (response: any) => {
+  try {
+    const message: NotificationData = {
       title: response.title,
       body: response.body,
-      image: process.env.NotificationIcon,
       data: {
         ...response.data,
         title: response.title,
         body: response.body,
       },
-      content_available: true,
-      priority: "high",
-      sound: "default",
     };
-    message.data = {
-      ...response.data,
-      title: response.title,
-      body: response.body,
-      // image: process.env.NotificationIcon,
-    };
-    message.registration_ids = response.to;
+    await sendNotification(response.to, message);
   } catch (err) {
-    return err;
+    AppLogger.error("Error sending push notification:", err);
+    throw err;
   }
 };
 
-export function getRole(value: number) {
+// Utility Function to Get Role
+export function getRole(value: number): string {
   if (value === 2) {
     return "owner";
   } else if (value === 3) {

@@ -1,5 +1,6 @@
 import accountDetailsRoute from "./accountDetailsRoute";
 import caseUpdateRoute from "./caseUpdateRoute";
+import deviceNotificationRoute from "./deviceNotificationRoute";
 import financialSummaryRoute from "./financialSummaryRoute";
 import invitesRoute from "./invitesRoute";
 import legalServicesRoute from "./legalServicesRoute";
@@ -26,6 +27,7 @@ module.exports = function (app) {
   app.use(`/case-update`, caseUpdateRoute);
   app.use(`/terms`, termsRoute);
   app.use(`/financial-summary`, financialSummaryRoute);
+  app.use(`/device-notifications`, deviceNotificationRoute);
 
   // app.use(`/views`, tenantOwnerPropertyRoute);
 };

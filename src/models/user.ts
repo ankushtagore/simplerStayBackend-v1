@@ -1,6 +1,7 @@
 import { DataTypes, literal } from "sequelize";
 import { sequelize } from "../connection";
 import { Role } from "./roles";
+import { DeviceToken } from "./deviceTokenModel";
 
 export const User: any = sequelize.define(
   "users",
@@ -98,6 +99,7 @@ export const User: any = sequelize.define(
   }
 );
 User.belongsTo(Role, { foreignKey: "role_id" });
+// User.hasMany(DeviceToken, { foreignKey: "user_id", as: "deviceTokens" });
 
 User.sync({ alter: true })
   .then(() => {
