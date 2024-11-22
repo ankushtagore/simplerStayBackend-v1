@@ -12,6 +12,7 @@ export const msg = {
   DEACTIVATE_ACCOUNT: "Account deactivated",
   UNAUTHORISED_ACCOUNT: "Unauthorised account",
   INVAILD_PASSWORD: "Incorrect Password",
+  INVALID_TOKEN_FORMAT: "Check token format",
   CURRENT_PASSWORD_ALREADY_USED:
     "current password has already been used earlier",
   REQUEST_VALIDATION_MESSAGE: "Required field missing",

@@ -52,6 +52,16 @@ app.use(cors(options));
 
 AppLogger.configureLogger();
 
+// For URL-encoded data
+app.use(express.urlencoded({ extended: true }));
+
+// For JSON data with size limit
+app.use(
+  express.json({
+    limit: "5mb",
+  })
+);
+
 /**
  * [req] :type of request
  * [res] :type of response
