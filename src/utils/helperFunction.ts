@@ -6,6 +6,8 @@ import { notificationJson } from "../config/notificationsConfig";
 import { AppLogger } from "./app-logger";
 import { DeviceToken } from "../models/deviceTokenModel"; // Adjust the path as necessary
 import admin from "../config/firebase";
+import jwt from "jsonwebtoken";
+
 // import admin from "firebase-admin";
 
 // Initialize SendGrid
@@ -39,10 +41,8 @@ export const sendNotification = async (deviceTokens, notificationData) => {
       },
     };
 
-    const response = await admin
-      .messaging()
-      .sendEachForMulticast(message, true);
-    console.log("response---------", response?.error);
+    const response = await admin.messaging().sendEachForMulticast(message);
+    console.log("response---------", response);
     // AppLogger.info("Notification(s) sent successfully:", response);
 
     // Handle failed tokens
@@ -103,46 +103,49 @@ export const sendEmail = async (params) => {
 };
 
 // Generate Authentication Token
-export const generateAuthToken = (user: { id: number }, time?: string) => {
-  let options;
-  if (time) {
-    options = {
+export const generateAuthToken = (user, time) => {
+  let obj;
+  if (time)
+    obj = {
       expiresIn: time,
     };
-  }
-
-  return new Promise<string>((resolve, reject) => {
-    const token = admin
-      .auth()
-      .createCustomToken(user.id.toString()) // Using Firebase custom tokens instead of JWT
-      .then((customToken) => {
-        resolve(customToken);
-      })
-      .catch((err) => {
-        AppLogger.error("Error in generating auth token:", err);
-        reject(err);
-      });
+  return new Promise((resolve, reject) => {
+    let token = jwt
+      .sign(
+        {
+          id: user.id,
+          // moduleWisePermissions:user.moduleWisePermissions
+        },
+        process.env.SECRET_KEY,
+        obj
+      )
+      .toString();
+    resolve(token);
+  }).catch((err) => {
+    AppLogger.error("error in generating token", err);
   });
 };
 
-// Generate Forgot Password Token (Consider using Firebase's built-in password reset)
-export const generateForgotPasswordToken = async (
-  user: { id: number },
-  time?: string
-) => {
-  // Firebase Admin SDK does not support generating password reset tokens directly.
-  // Consider using Firebase Authentication's password reset email feature instead.
-  // Alternatively, you can generate a custom token or use another method.
-  // Here's a placeholder implementation:
-  try {
-    const customToken = await admin
-      .auth()
-      .createCustomToken(user.id.toString());
-    return customToken;
-  } catch (error) {
-    AppLogger.error("Error in generating forgot password token:", error);
-    throw error;
-  }
+export const generateForgotPasswordToken = (user, time) => {
+  let obj;
+  if (time)
+    obj = {
+      expiresIn: time,
+    };
+  return new Promise((resolve, reject) => {
+    let token = jwt
+      .sign(
+        {
+          id: user.id,
+        },
+        process.env.FORGOT_PASSWORD_SECRET_KEY,
+        obj
+      )
+      .toString();
+    resolve(token);
+  }).catch((err) => {
+    AppLogger.error("error in generating token", err);
+  });
 };
 
 // HTTP Request Handler using Axios
