@@ -299,8 +299,8 @@ const gracePeriodChecker = cron.schedule(
         });
 
         for (const payment of overduePayments) {
-          // Update payment status to 'late'
-          payment.status = "late";
+          // Update payment status to 'pending & due'
+          payment.status = "pending & due";
           await payment.save({ transaction });
 
           // Log Status Change Transaction
@@ -325,9 +325,11 @@ const gracePeriodChecker = cron.schedule(
             );
           }
 
-          console.log(`Payment ID ${payment?.id} is now marked as late.`);
+          console.log(
+            `Payment ID ${payment?.id} is now marked as pending & due.`
+          );
 
-          // Optional: Notify tenant and owner about the late payment
+          // Optional: Notify tenant and owner about the pending & due payment
           // await sendLatePaymentNotification(payment);
         }
 

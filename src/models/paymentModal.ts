@@ -93,7 +93,7 @@ export const Payment: any = sequelize.define(
           args: [
             [
               "pending",
-              "late",
+              "pending & due",
               "paid",
               "initiated",
               "received",
@@ -104,6 +104,7 @@ export const Payment: any = sequelize.define(
               "partial",
               "problem reported",
               "overdue",
+              "surplus_credit", // Include new status
               "credit",
               "rejected",
             ],
