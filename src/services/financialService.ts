@@ -21,48 +21,59 @@ export class FinancialService {
     transaction: Transaction
   ): Promise<void> {
     try {
-      // Fetch all payments for the tenant, property, and owner
-      const payments = await Payment.findAll({
+      // Fetch sums from payments
+      const paymentSums = await Payment.findOne({
+        attributes: [
+          [
+            Sequelize.literal(`
+            COALESCE(SUM(CASE WHEN status NOT IN ('credit', 'surplus_credit') THEN amount_due ELSE 0 END), 0)
+          `),
+            "totalAmountDue",
+          ],
+          [
+            Sequelize.literal(`
+            COALESCE(SUM(CASE WHEN status NOT IN ('credit', 'surplus_credit') THEN total_paid ELSE 0 END), 0)
+          `),
+            "totalAmountPaid",
+          ],
+          [
+            Sequelize.literal(`
+            COALESCE(SUM(CASE WHEN status = 'credit' THEN credit ELSE 0 END), 0)
+          `),
+            "totalCredit",
+          ],
+          [
+            Sequelize.literal(`
+            COALESCE(SUM(CASE WHEN status = 'surplus_credit' THEN credit ELSE 0 END), 0)
+          `),
+            "surplusCredit",
+          ],
+        ],
         where: {
           tenant_user_id: tenantUserId,
           property_id: propertyId,
           owner_user_id: ownerUserId,
         },
         transaction,
+        raw: true,
       });
 
-      // Initialize financial metrics
-      let totalAmountDue = 0;
-      let totalAmountPaid = 0;
-      let totalCredit = 0;
+      const totalAmountDue = parseFloat(paymentSums.totalAmountDue) || 0.0;
+      const totalAmountPaid = parseFloat(paymentSums.totalAmountPaid) || 0.0;
+      const totalCredit = parseFloat(paymentSums.totalCredit) || 0.0;
+      const surplusCredit = parseFloat(paymentSums.surplusCredit) || 0.0;
+
+      // Calculate net balance
+      const netBalance = totalAmountDue - totalAmountPaid - totalCredit;
+
       let totalAmountPending = 0;
+      let updatedSurplusCredit = surplusCredit;
 
-      // Analyze each payment
-      payments.forEach((payment) => {
-        const status = payment.status;
-
-        // Parse numeric fields safely
-        const amountDue = parseFloat(payment.amount_due?.toString() || "0");
-        const totalPaid = parseFloat(payment.total_paid?.toString() || "0");
-        const credit = parseFloat(payment.credit?.toString() || "0");
-
-        totalAmountPaid += totalPaid;
-        totalCredit += credit;
-
-        if (!["paid", "credit"].includes(status)) {
-          // Payment is not fully settled
-          totalAmountDue += amountDue;
-        }
-
-        // No need to handle "partial" status separately
-      });
-
-      // Calculate pending amount
-      totalAmountPending = totalAmountDue - totalAmountPaid - totalCredit;
-
-      // Ensure that totalAmountPending is not negative
-      if (totalAmountPending < 0) {
+      if (netBalance >= 0) {
+        totalAmountPending = netBalance;
+      } else {
         totalAmountPending = 0;
+        updatedSurplusCredit += -netBalance; // Add surplus overpayment
       }
 
       // Upsert the financial summary
@@ -75,6 +86,7 @@ export class FinancialService {
           total_amount_paid: totalAmountPaid.toFixed(2),
           total_credit: totalCredit.toFixed(2),
           total_amount_pending: totalAmountPending.toFixed(2),
+          surplus_credit: updatedSurplusCredit.toFixed(2),
           updated_at: new Date(),
         },
         {

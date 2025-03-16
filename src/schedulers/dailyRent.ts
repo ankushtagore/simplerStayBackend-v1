@@ -24,10 +24,10 @@ const addDays = (date, days) => {
 // Rent Scheduler: Runs every 30 seconds to handle rent payments and grace periods
 // Rent Scheduler: Runs every 16th of the month to handle rent payments
 const rentScheduler = cron.schedule(
-  // "0 0 0 15 * *", // Runs every 16th of the month
+  "0 0 0 15 * *", // Runs every 16th of the month
   // "*/30 * * * * *", // Runs every 30 seconds
 
-  "0 0 0 16 * *", // Runs every 16th of the month
+  // "0 0 0 16 * *", // Runs every 16th of the month
   async () => {
     console.log("Running rent check scheduler...");
 
@@ -299,8 +299,8 @@ const gracePeriodChecker = cron.schedule(
         });
 
         for (const payment of overduePayments) {
-          // Update payment status to 'late'
-          payment.status = "late";
+          // Update payment status to 'pending & due'
+          payment.status = "pending & due";
           await payment.save({ transaction });
 
           // Log Status Change Transaction
@@ -325,9 +325,11 @@ const gracePeriodChecker = cron.schedule(
             );
           }
 
-          console.log(`Payment ID ${payment?.id} is now marked as late.`);
+          console.log(
+            `Payment ID ${payment?.id} is now marked as pending & due.`
+          );
 
-          // Optional: Notify tenant and owner about the late payment
+          // Optional: Notify tenant and owner about the pending & due payment
           // await sendLatePaymentNotification(payment);
         }
 

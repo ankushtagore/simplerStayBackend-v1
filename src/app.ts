@@ -94,14 +94,14 @@ if (!fs.existsSync(path.join(__dirname, "uploads"))) {
 // Additional routes and APIs
 require("./routes")(app);
 
-sequelize
-  .sync({ force: false }) // Set `force` to `true` to drop tables before recreating them
-  .then(() => {
-    console.log("Tables created successfully");
-  })
-  .catch((error) => {
-    console.error("Error creating tables:", error);
-  });
+// sequelize
+//   .sync({ force: false }) // Set `force` to `true` to drop tables before recreating them
+//   .then(() => {
+//     console.log("Tables created successfully");
+//   })
+//   .catch((error) => {
+//     console.error("Error creating tables:", error);
+//   });
 
 /* Initialize Listener */
 app

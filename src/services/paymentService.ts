@@ -292,7 +292,9 @@ export class PaymentService {
         where: {
           tenant_user_id: paymentRequest.tenant_user_id,
           property_id: paymentRequest.property_id,
-          status: "pending", // Directly filter by status
+          status: {
+            [Op.in]: ["pending", "pending & due"], // Use Op.in for multiple values
+          },
         },
         order: [["due_date", "ASC"]], // Oldest due date first
         transaction,
@@ -638,42 +640,8 @@ export class PaymentService {
             as: "TenantUser", // Ensure this alias matches your association
             attributes: ["id", "name", "email", "phone_number", "address"], // Select necessary fields
           },
-          // {
-          //   model: PaymentStatus,
-          //   as: "Statuses",
-          //   separate: true, // Fetch associated PaymentStatus records separately
-          //   limit: 1, // Limit to the latest status
-          //   order: [["updated_at", "DESC"]], // Order by updated_at descending
-          // },
-          // Removed FinancialSummary inclusion to fix the error
         ],
       });
-
-      // Map payments to include the latest status
-      // const paymentsWithStatus = payments.map((payment: any) => {
-      //   const latestStatus = payment.Statuses[0]
-      //     ? payment.Statuses[0].status
-      //     : "unknown";
-      //   return {
-      //     id: payment?.id,
-      //     amount: payment?.amount_due,
-      //     payment_date: payment?.payment_date,
-      //     due_date: payment?.due_date,
-      //     grace_period_end: payment?.grace_period_end,
-      //     description: payment?.description,
-      //     payment_mode: payment?.payment_mode,
-      //     property_id: payment?.property_id,
-      //     owner_user_id: payment?.owner_user_id,
-      //     tenant_user_id: payment?.tenant_user_id,
-      //     tenant_id: payment?.tenant_id,
-      //     deleted_at: payment?.deleted_at,
-      //     createdAt: payment?.createdAt,
-      //     updatedAt: payment?.updatedAt,
-      //     TenantUser: payment?.TenantUser,
-      //     status: payments?.status,
-      //     // Removed financialSummary from each payment
-      //   };
-      // });
 
       // Fetch FinancialSummary separately and include it in the response
       const financialData = await FinancialSummary.findAll({

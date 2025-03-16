@@ -28,7 +28,7 @@ export const PaymentStatus: any = sequelize.define(
           args: [
             [
               "pending",
-              "late",
+              "pending & due",
               "paid",
               "initiated",
               "received",
