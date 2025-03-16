@@ -14,6 +14,39 @@ import {
   rentScheduler,
   scheduleDeletionTask,
 } from "./schedulers/dailyRent";
+import pino from 'pino';
+import logkit from 'logkitx';
+
+// Create the main logger instance
+const logger = pino({
+  level: process.env.LOG_LEVEL || 'info',
+  transport: process.env.NODE_ENV === 'development' ? {
+    options: {
+      colorize: true,
+      translateTime: 'SYS:standard',
+      ignore: 'pid,hostname,module',
+      messageFormat: '{module} - {msg}',
+      singleLine: true
+    }
+  } : undefined
+}, process.stderr);
+
+// Configure logkitx
+logkit(logger, {
+  auto: true,
+  map: {
+    'app:server': 'info',
+    'app:auth': 'debug',
+    'app:error': 'error',
+    'app:request': 'debug',
+    'app:response': 'debug',
+    'express:router': 'debug',
+    'mongoose:*': 'debug',
+    '*': 'trace'
+  },
+  levels: ['trace', 'error', 'debug', 'fatal', 'warn', 'info'],
+  format: 'logfmt'
+});
 const path = require("path");
 const fs = require("fs");
 
@@ -94,14 +127,14 @@ if (!fs.existsSync(path.join(__dirname, "uploads"))) {
 // Additional routes and APIs
 require("./routes")(app);
 
-sequelize
-  .sync({ force: false }) // Set `force` to `true` to drop tables before recreating them
-  .then(() => {
-    console.log("Tables created successfully");
-  })
-  .catch((error) => {
-    console.error("Error creating tables:", error);
-  });
+// sequelize
+//   .sync({ force: false }) // Set `force` to `true` to drop tables before recreating them
+//   .then(() => {
+//     console.log("Tables created successfully");
+//   })
+//   .catch((error) => {
+//     console.error("Error creating tables:", error);
+//   });
 
 /* Initialize Listener */
 app

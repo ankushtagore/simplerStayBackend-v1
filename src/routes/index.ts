@@ -11,6 +11,7 @@ import propertyRoute from "./propertyRoute";
 import tenantRoute from "./tenantsRoute";
 import termsRoute from "./termAndConditionRoute";
 import userRoute from "./userRoute";
+import newsletterRoute from "./newsletterRoutes";
 // import tenantOwnerPropertyRoute from "./viewsRoute";
 
 // const ROUTE_PREFIX = process.env.ROUTE_PREFIX;
@@ -28,6 +29,7 @@ module.exports = function (app) {
   app.use(`/terms`, termsRoute);
   app.use(`/financial-summary`, financialSummaryRoute);
   app.use(`/device-notifications`, deviceNotificationRoute);
+  app.use(`/newsletters`, newsletterRoute);
 
   // app.use(`/views`, tenantOwnerPropertyRoute);
 };
