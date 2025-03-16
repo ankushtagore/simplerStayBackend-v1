@@ -24,10 +24,10 @@ const addDays = (date, days) => {
 // Rent Scheduler: Runs every 30 seconds to handle rent payments and grace periods
 // Rent Scheduler: Runs every 16th of the month to handle rent payments
 const rentScheduler = cron.schedule(
-  // "0 0 0 15 * *", // Runs every 16th of the month
+  "0 0 0 15 * *", // Runs every 16th of the month
   // "*/30 * * * * *", // Runs every 30 seconds
 
-  "0 0 0 16 * *", // Runs every 16th of the month
+  // "0 0 0 16 * *", // Runs every 16th of the month
   async () => {
     console.log("Running rent check scheduler...");
 
